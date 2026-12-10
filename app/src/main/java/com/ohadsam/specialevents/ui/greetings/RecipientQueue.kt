@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
@@ -30,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.ohadsam.specialevents.R
+import com.ohadsam.specialevents.ui.common.AppIcons
 import com.ohadsam.specialevents.ui.common.permissionDeniedToast
 import com.ohadsam.specialevents.data.SendChannel
 import com.ohadsam.specialevents.domain.groups.Recipient
@@ -67,7 +66,7 @@ fun RecipientQueue(state: GreetingState, viewModel: GreetingViewModel, subject: 
             val done = r.key in list.done
             Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (done) Icon(Icons.Outlined.CheckCircle, contentDescription = stringResource(R.string.greeting_list_done), tint = MaterialTheme.colorScheme.primary)
+                    if (done) Icon(AppIcons.Success, contentDescription = stringResource(R.string.greeting_list_done), tint = MaterialTheme.colorScheme.primary)
                     Column(Modifier.weight(1f)) {
                         Text(r.label, style = MaterialTheme.typography.titleSmall)
                         Text(listOfNotNull(r.phone, r.email).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -12,10 +12,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.ExpandLess
-import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -37,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.ohadsam.specialevents.R
 import com.ohadsam.specialevents.domain.TextSearch
+import com.ohadsam.specialevents.ui.common.AppIcons
 
 /** The whole user guide: every help topic as an expandable card, searchable. Opens with [initialTopic] expanded. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -52,7 +49,7 @@ fun GuideScreen(initialTopic: HelpTopic?, onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.guide_title)) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.action_back)) } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(AppIcons.Back, contentDescription = stringResource(R.string.action_back)) } },
             )
         },
     ) { padding ->
@@ -70,7 +67,7 @@ fun GuideScreen(initialTopic: HelpTopic?, onBack: () -> Unit) {
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(stringResource(topic.title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                            Icon(if (open) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, contentDescription = null)
+                            Icon(if (open) AppIcons.ChevronUp else AppIcons.ChevronDown, contentDescription = null)
                         }
                         AnimatedVisibility(open) {
                             Text(stringResource(topic.body), Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), style = MaterialTheme.typography.bodyMedium)

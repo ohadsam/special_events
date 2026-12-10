@@ -2,6 +2,7 @@ package com.ohadsam.specialevents.ui.common
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.ui.graphics.vector.ImageVector
 import com.ohadsam.specialevents.R
 import com.ohadsam.specialevents.calendar.AdarInLeapYear
 import com.ohadsam.specialevents.calendar.AnniversaryGift
@@ -146,6 +147,12 @@ fun TzeitMethod.labelRes(): Int = when (this) {
     TzeitMethod.DEGREES_7_083 -> R.string.tzeit_7_083
     TzeitMethod.MINUTES_42 -> R.string.tzeit_42
     TzeitMethod.MINUTES_72 -> R.string.tzeit_72
+}
+
+fun DisplayMode.icon(): ImageVector = when (this) {
+    DisplayMode.CARDS -> AppIcons.DisplayCards
+    DisplayMode.COMPACT -> AppIcons.DisplayCompact
+    DisplayMode.GRID -> AppIcons.DisplayTiles
 }
 
 @StringRes

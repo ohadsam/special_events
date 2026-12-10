@@ -1,5 +1,6 @@
 package com.ohadsam.specialevents.ui.groups
 
+import com.ohadsam.specialevents.ui.common.AppIcons
 import com.ohadsam.specialevents.ui.help.HelpTopic
 import com.ohadsam.specialevents.ui.help.HelpButton
 import androidx.compose.foundation.background
@@ -22,7 +23,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -105,7 +105,7 @@ fun GroupEditorScreen(viewModel: GroupEditorViewModel, onClose: () -> Unit, onSh
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(if (state.isNew) R.string.group_new else R.string.group_edit)) },
-                navigationIcon = { IconButton(onClick = back) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.action_back)) } },
+                navigationIcon = { IconButton(onClick = back) { Icon(AppIcons.Back, contentDescription = stringResource(R.string.action_back)) } },
                 actions = {
                     HelpButton(HelpTopic.GROUPS)
                     TextButton(onClick = { viewModel.save() }, enabled = !state.busy) { Text(stringResource(R.string.action_save)) }

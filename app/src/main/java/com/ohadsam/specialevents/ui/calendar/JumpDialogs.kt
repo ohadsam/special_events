@@ -7,9 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -33,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.ohadsam.specialevents.R
 import com.ohadsam.specialevents.domain.SpecialEvent
 import com.ohadsam.specialevents.domain.views.EventJump
+import com.ohadsam.specialevents.ui.common.AppIcons
 import com.ohadsam.specialevents.ui.common.defaultEmoji
 import java.time.LocalDate
 import java.time.Month
@@ -79,9 +77,9 @@ fun MonthYearPickerDialog(initial: LocalDate, onPick: (LocalDate) -> Unit, onDis
         onDismissRequest = onDismiss,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { year-- }) { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, contentDescription = stringResource(R.string.calendar_previous_year)) }
+                IconButton(onClick = { year-- }) { Icon(AppIcons.ChevronStart, contentDescription = stringResource(R.string.calendar_previous_year)) }
                 Text(year.toString(), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                IconButton(onClick = { year++ }) { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = stringResource(R.string.calendar_next_year)) }
+                IconButton(onClick = { year++ }) { Icon(AppIcons.ChevronEnd, contentDescription = stringResource(R.string.calendar_next_year)) }
             }
         },
         text = {

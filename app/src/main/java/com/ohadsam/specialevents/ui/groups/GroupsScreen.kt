@@ -1,5 +1,7 @@
 package com.ohadsam.specialevents.ui.groups
 
+import com.ohadsam.specialevents.ui.common.AppIcons
+import com.ohadsam.specialevents.ui.common.Illustration
 import com.ohadsam.specialevents.ui.help.HelpTopic
 import com.ohadsam.specialevents.ui.help.HelpButton
 import androidx.compose.foundation.background
@@ -17,9 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -49,14 +48,14 @@ fun GroupsScreen(viewModel: GroupsViewModel, onBack: () -> Unit, onOpenGroup: (L
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.groups_title)) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.action_back)) } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(AppIcons.Back, contentDescription = stringResource(R.string.action_back)) } },
                 actions = { HelpButton(HelpTopic.GROUPS) },
             )
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { onOpenGroup(0) },
-                icon = { Icon(Icons.Outlined.Add, contentDescription = null) },
+                icon = { Icon(AppIcons.Add, contentDescription = null) },
                 text = { Text(stringResource(R.string.groups_new)) },
             )
         },
@@ -66,7 +65,14 @@ fun GroupsScreen(viewModel: GroupsViewModel, onBack: () -> Unit, onOpenGroup: (L
             return@Scaffold
         }
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (state.rows.isEmpty()) item { Text(stringResource(R.string.groups_empty), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            if (state.rows.isEmpty()) {
+                item {
+                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Illustration(R.drawable.il_no_groups, 140.dp)
+                        Text(stringResource(R.string.groups_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
             items(state.rows, key = { it.group.id }) { row ->
                 Row(
                     Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable { onOpenGroup(row.group.id) },

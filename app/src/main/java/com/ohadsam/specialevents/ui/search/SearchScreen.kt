@@ -19,12 +19,8 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
@@ -71,6 +67,7 @@ import com.ohadsam.specialevents.domain.search.GlobalKind
 import com.ohadsam.specialevents.domain.search.SavedSearch
 import com.ohadsam.specialevents.domain.search.SearchStep
 import com.ohadsam.specialevents.domain.search.SearchSuggestions
+import com.ohadsam.specialevents.ui.common.AppIcons
 import com.ohadsam.specialevents.ui.common.GregorianDatePickerDialog
 import com.ohadsam.specialevents.ui.common.Illustration
 import com.ohadsam.specialevents.ui.common.gregorianShort
@@ -94,7 +91,7 @@ fun SearchScreen(viewModel: SearchViewModel, onBack: () -> Unit, onOpenEvent: (L
     Scaffold(
         topBar = {
             TopAppBar(
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.action_back)) } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(AppIcons.Back, contentDescription = stringResource(R.string.action_back)) } },
                 title = {
                     TextField(
                         value = typed,
@@ -114,10 +111,10 @@ fun SearchScreen(viewModel: SearchViewModel, onBack: () -> Unit, onOpenEvent: (L
                 },
                 actions = {
                     if (state.hasQuery) {
-                        IconButton(onClick = { saving = true }) { Icon(Icons.Outlined.Star, contentDescription = stringResource(R.string.search_save)) }
-                        IconButton(onClick = viewModel::clear) { Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.search_clear)) }
+                        IconButton(onClick = { saving = true }) { Icon(AppIcons.MilestoneStar, contentDescription = stringResource(R.string.search_save)) }
+                        IconButton(onClick = viewModel::clear) { Icon(AppIcons.Close, contentDescription = stringResource(R.string.search_clear)) }
                     }
-                    IconButton(onClick = { filtersOpen = !filtersOpen }) { Icon(Icons.Outlined.Tune, contentDescription = stringResource(R.string.search_filters)) }
+                    IconButton(onClick = { filtersOpen = !filtersOpen }) { Icon(AppIcons.ViewOptions, contentDescription = stringResource(R.string.search_filters)) }
                     HelpButton(HelpTopic.SEARCH)
                 },
             )
@@ -182,7 +179,7 @@ private fun StepChips(state: SearchState, vm: SearchViewModel) {
                 selected = true,
                 onClick = { vm.removeStep(i) },
                 label = { Text(step.label) },
-                trailingIcon = { Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.search_remove_step, step.label)) },
+                trailingIcon = { Icon(AppIcons.Close, contentDescription = stringResource(R.string.search_remove_step, step.label)) },
             )
         }
         state.live.forEach { step -> AssistChip(onClick = {}, label = { Text(step.label) }) }

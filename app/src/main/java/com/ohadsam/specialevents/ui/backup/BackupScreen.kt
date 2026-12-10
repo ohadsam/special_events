@@ -1,5 +1,6 @@
 package com.ohadsam.specialevents.ui.backup
 
+import com.ohadsam.specialevents.ui.common.AppIcons
 import com.ohadsam.specialevents.ui.help.HelpTopic
 import com.ohadsam.specialevents.ui.help.HelpButton
 import android.content.Intent
@@ -18,8 +19,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -107,7 +106,7 @@ fun BackupScreen(viewModel: BackupViewModel, onBack: () -> Unit, openUri: String
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.backup_title)) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.action_back)) } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(AppIcons.Back, contentDescription = stringResource(R.string.action_back)) } },
                 actions = { HelpButton(HelpTopic.BACKUP) },
             )
         },

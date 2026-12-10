@@ -8,11 +8,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -32,8 +34,10 @@ import com.ohadsam.specialevents.R
 import com.ohadsam.specialevents.domain.views.DisplayMode
 import com.ohadsam.specialevents.domain.views.GroupBy
 import com.ohadsam.specialevents.domain.views.SortBy
+import com.ohadsam.specialevents.ui.common.AppIcons
 import com.ohadsam.specialevents.ui.common.GregorianDatePickerDialog
 import com.ohadsam.specialevents.ui.common.gregorianShort
+import com.ohadsam.specialevents.ui.common.icon
 import com.ohadsam.specialevents.ui.common.labelRes
 import java.time.LocalDate
 
@@ -48,15 +52,15 @@ fun ViewOptionsSheet(state: UpcomingState, actions: ViewActions, onDismiss: () -
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Heading(R.string.view_presets)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AssistChip(onClick = { actions.applyPreset(GroupBy.MONTH, true) }, label = { Text(stringResource(R.string.preset_months)) })
+                AssistChip(onClick = { actions.applyPreset(GroupBy.MONTH, true) }, label = { Text(stringResource(R.string.preset_months)) }, leadingIcon = { Icon(AppIcons.Months, contentDescription = null, modifier = Modifier.size(18.dp)) })
                 AssistChip(onClick = { actions.applyPreset(GroupBy.HEBREW_MONTH, true) }, label = { Text(stringResource(R.string.preset_hebrew_months)) })
-                AssistChip(onClick = { actions.applyPreset(GroupBy.WEEK, false) }, label = { Text(stringResource(R.string.preset_weeks)) })
+                AssistChip(onClick = { actions.applyPreset(GroupBy.WEEK, false) }, label = { Text(stringResource(R.string.preset_weeks)) }, leadingIcon = { Icon(AppIcons.Weeks, contentDescription = null, modifier = Modifier.size(18.dp)) })
                 AssistChip(onClick = { actions.applyPreset(GroupBy.TYPE, true) }, label = { Text(stringResource(R.string.preset_types)) })
                 AssistChip(onClick = { actions.applyPreset(GroupBy.PROXIMITY, false) }, label = { Text(stringResource(R.string.preset_default)) })
             }
             Heading(R.string.view_display)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DisplayMode.entries.forEach { m -> FilterChip(selected = state.settings.upcomingDisplay == m, onClick = { actions.setDisplay(m) }, label = { Text(stringResource(m.labelRes())) }) }
+                DisplayMode.entries.forEach { m -> FilterChip(selected = state.settings.upcomingDisplay == m, onClick = { actions.setDisplay(m) }, label = { Text(stringResource(m.labelRes())) }, leadingIcon = { Icon(m.icon(), contentDescription = null, modifier = Modifier.size(18.dp)) }) }
             }
             Heading(R.string.view_group_by)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

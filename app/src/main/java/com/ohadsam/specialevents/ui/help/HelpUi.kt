@@ -4,8 +4,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -28,6 +26,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.ohadsam.specialevents.R
+import com.ohadsam.specialevents.ui.common.AppIcons
 
 /** Lets a help dialog open the full guide at its topic; provided once by the navigation host. */
 val LocalOpenGuide = compositionLocalOf<(HelpTopic) -> Unit> { {} }
@@ -36,7 +35,7 @@ val LocalOpenGuide = compositionLocalOf<(HelpTopic) -> Unit> { {} }
 @Composable
 fun HelpButton(topic: HelpTopic) {
     var open by rememberSaveable { mutableStateOf(false) }
-    TooltipIconButton(onClick = { open = true }, icon = Icons.AutoMirrored.Outlined.HelpOutline, description = stringResource(R.string.help_button))
+    TooltipIconButton(onClick = { open = true }, icon = AppIcons.Help, description = stringResource(R.string.help_button))
     if (open) HelpDialog(topic, onDismiss = { open = false })
 }
 

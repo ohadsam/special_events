@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material3.AlertDialog
@@ -47,6 +46,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.IntentCompat
 import com.ohadsam.specialevents.R
+import com.ohadsam.specialevents.ui.common.AppIcons
 import com.ohadsam.specialevents.ui.common.permissionDeniedToast
 import com.ohadsam.specialevents.calendar.Tier
 import com.ohadsam.specialevents.data.prefs.AppSettings
@@ -107,7 +107,7 @@ fun RuleEditorDialog(
                     }
                     Text(if (rule.offsetValue == 0) stringResource(R.string.rule_on_the_day) else rule.offsetValue.toString(), style = MaterialTheme.typography.titleMedium)
                     IconButton(onClick = { rule = rule.copy(offsetValue = (rule.offsetValue + 1).coerceAtMost(MAX_OFFSET)) }) {
-                        Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.rule_more))
+                        Icon(AppIcons.Add, contentDescription = stringResource(R.string.rule_more))
                     }
                 }
                 if (rule.offsetValue > 0) {

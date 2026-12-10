@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -48,6 +46,7 @@ import com.ohadsam.specialevents.domain.greetings.RichText
 import com.ohadsam.specialevents.domain.share.CardField
 import com.ohadsam.specialevents.domain.share.ShareField
 import com.ohadsam.specialevents.greetings.GreetingSender
+import com.ohadsam.specialevents.ui.common.AppIcons
 import com.ohadsam.specialevents.ui.common.defaultEmoji
 import com.ohadsam.specialevents.ui.help.HelpButton
 import com.ohadsam.specialevents.ui.help.HelpTopic
@@ -67,7 +66,7 @@ fun ShareScreen(viewModel: ShareViewModel, onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.share_events_title)) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.action_back)) } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(AppIcons.Back, contentDescription = stringResource(R.string.action_back)) } },
                 actions = { HelpButton(HelpTopic.BACKUP) },
             )
         },

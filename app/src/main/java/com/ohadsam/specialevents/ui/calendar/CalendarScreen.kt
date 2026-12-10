@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import com.ohadsam.specialevents.ui.common.AppIcons
 import com.ohadsam.specialevents.ui.help.TooltipIconButton
 import com.ohadsam.specialevents.ui.help.HelpTopic
 import com.ohadsam.specialevents.ui.help.HelpButton
@@ -24,11 +25,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material.icons.outlined.Today
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.HorizontalDivider
@@ -88,9 +84,9 @@ private fun CalendarContent(state: CalendarState, vm: CalendarViewModel, onOpenE
                 title = { Text(stringResource(R.string.tab_calendar)) },
                 actions = {
                     HelpButton(HelpTopic.CALENDAR)
-                    TooltipIconButton(onClick = vm::goToday, icon = Icons.Outlined.Today, description = stringResource(R.string.calendar_today))
+                    TooltipIconButton(onClick = vm::goToday, icon = AppIcons.Today, description = stringResource(R.string.calendar_today))
                     Box {
-                        TooltipIconButton(onClick = { menuOpen = true }, icon = Icons.Outlined.MoreVert, description = stringResource(R.string.action_more))
+                        TooltipIconButton(onClick = { menuOpen = true }, icon = AppIcons.More, description = stringResource(R.string.action_more))
                         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                             DropdownMenuItem(text = { Text(stringResource(R.string.calendar_jump_event)) }, onClick = { menuOpen = false; jumpingToEvent = true })
                             DropdownMenuItem(text = { Text(stringResource(R.string.calendar_jump)) }, onClick = { menuOpen = false; picking = true })
@@ -176,7 +172,7 @@ private fun PeriodNav(state: CalendarState, onPrev: () -> Unit, onNext: () -> Un
     val titles = periodTitles(state.prefs.level, state.prefs.anchor, state.settings.calendarMode, state.settings.weekStartsOnSunday)
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         // Arrows are auto-mirrored: in the Hebrew (RTL) layout "previous" points right.
-        TooltipIconButton(onClick = onPrev, icon = Icons.AutoMirrored.Outlined.KeyboardArrowLeft, description = stringResource(R.string.calendar_previous))
+        TooltipIconButton(onClick = onPrev, icon = AppIcons.ChevronStart, description = stringResource(R.string.calendar_previous))
         Column(Modifier.weight(1f).clickable(onClickLabel = stringResource(R.string.calendar_pick_month), onClick = onTitle), horizontalAlignment = Alignment.CenterHorizontally) {
             // The period title turns like a calendar page when it changes (0.5 s, vertical).
             AnimatedContent(
@@ -186,7 +182,7 @@ private fun PeriodNav(state: CalendarState, onPrev: () -> Unit, onNext: () -> Un
             ) { title -> Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center) }
             titles.subtitle?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center) }
         }
-        TooltipIconButton(onClick = onNext, icon = Icons.AutoMirrored.Outlined.KeyboardArrowRight, description = stringResource(R.string.calendar_next))
+        TooltipIconButton(onClick = onNext, icon = AppIcons.ChevronEnd, description = stringResource(R.string.calendar_next))
     }
 }
 

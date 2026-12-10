@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.ohadsam.specialevents.R
+import com.ohadsam.specialevents.ui.common.Illustration
 import com.ohadsam.specialevents.update.RemoteVersion
 import com.ohadsam.specialevents.update.UpdateMath
 import com.ohadsam.specialevents.update.Updater
@@ -81,6 +82,7 @@ fun UpdatesContent(autoCheck: Boolean, onAutoCheck: (Boolean) -> Unit) {
             }
             UpdateUi.Checking -> { Text(stringResource(R.string.update_checking)); LinearProgressIndicator(Modifier.fillMaxWidth()) }
             is UpdateUi.Available -> {
+                Illustration(R.drawable.il_update_new, 120.dp)
                 Text(stringResource(R.string.update_available, s.remote.versionName), style = MaterialTheme.typography.titleSmall)
                 if (s.remote.notes.isNotBlank()) Text(s.remote.notes, style = MaterialTheme.typography.bodySmall)
                 Button(onClick = {
@@ -95,8 +97,9 @@ fun UpdatesContent(autoCheck: Boolean, onAutoCheck: (Boolean) -> Unit) {
                     }
                 }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.update_download)) }
             }
-            is UpdateUi.Downloading -> { Text(stringResource(R.string.update_downloading, s.pct)); LinearProgressIndicator(progress = { s.pct / 100f }, modifier = Modifier.fillMaxWidth()) }
+            is UpdateUi.Downloading -> { Illustration(R.drawable.il_update_downloading, 120.dp); Text(stringResource(R.string.update_downloading, s.pct)); LinearProgressIndicator(progress = { s.pct / 100f }, modifier = Modifier.fillMaxWidth()) }
             is UpdateUi.Ready -> {
+                Illustration(R.drawable.il_update_ready, 120.dp)
                 Text(stringResource(R.string.update_ready, s.remote.versionName), style = MaterialTheme.typography.titleSmall)
                 if (!Updater.canInstall(ctx)) Text(stringResource(R.string.update_allow_hint), style = MaterialTheme.typography.bodySmall)
                 Button(onClick = {

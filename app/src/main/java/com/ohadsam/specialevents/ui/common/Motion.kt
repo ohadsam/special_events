@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.LocalFireDepartment
-import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -91,7 +90,7 @@ fun RingingBell(modifier: Modifier = Modifier) {
         }
         angle.animateTo(0f, tween(BELL_SWING_MS / (BELL_SWINGS * 2), easing = LinearEasing))
     }
-    Icon(Icons.Outlined.NotificationsActive, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = modifier.rotate(angle.value))
+    Icon(AppIcons.Bell, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = modifier.rotate(angle.value))
 }
 
 /** A memorial flame: only a very slow flicker of brightness and a 2 degree sway (3 s loop), kept calm on purpose. */

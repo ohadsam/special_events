@@ -10,10 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -34,6 +30,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ohadsam.specialevents.R
 import com.ohadsam.specialevents.data.SendChannel
 import com.ohadsam.specialevents.domain.review.YearReview
+import com.ohadsam.specialevents.ui.common.AppIcons
+import com.ohadsam.specialevents.ui.common.Illustration
 import com.ohadsam.specialevents.ui.common.PulsingHeart
 import com.ohadsam.specialevents.ui.common.labelRes
 import java.time.Month
@@ -49,7 +47,7 @@ fun YearReviewScreen(viewModel: YearReviewViewModel, onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.review_title)) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.action_back)) } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(AppIcons.Back, contentDescription = stringResource(R.string.action_back)) } },
             )
         },
     ) { padding ->
@@ -70,15 +68,16 @@ fun YearReviewScreen(viewModel: YearReviewViewModel, onBack: () -> Unit) {
 @Composable
 private fun YearSwitcher(year: Int, onPrevious: () -> Unit, onNext: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        IconButton(onClick = onPrevious) { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, contentDescription = stringResource(R.string.review_previous_year)) }
+        IconButton(onClick = onPrevious) { Icon(AppIcons.ChevronStart, contentDescription = stringResource(R.string.review_previous_year)) }
         Text(year.toString(), style = MaterialTheme.typography.headlineSmall)
-        IconButton(onClick = onNext) { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = stringResource(R.string.review_next_year)) }
+        IconButton(onClick = onNext) { Icon(AppIcons.ChevronEnd, contentDescription = stringResource(R.string.review_next_year)) }
     }
 }
 
 @Composable
 private fun ReviewBody(r: YearReview) {
     Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Illustration(R.drawable.il_review_hero, 180.dp, Modifier.align(Alignment.CenterHorizontally))
         StatCard(r.occurrences.toString(), stringResource(R.string.review_occurrences, r.occurrences))
         r.busiestMonth?.let { m ->
             StatCard(

@@ -1,5 +1,6 @@
 package com.ohadsam.specialevents.ui.reminders
 
+import com.ohadsam.specialevents.ui.common.AppIcons
 import com.ohadsam.specialevents.ui.help.HelpTopic
 import com.ohadsam.specialevents.ui.help.HelpButton
 import androidx.compose.foundation.layout.Arrangement
@@ -12,10 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -72,11 +69,11 @@ fun EventRemindersScreen(viewModel: EventRemindersViewModel, onBack: () -> Unit)
         topBar = {
             TopAppBar(
                 title = { Text(event?.let { stringResource(R.string.reminders_title_for, it.title) } ?: stringResource(R.string.detail_section_reminders)) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.action_back)) } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(AppIcons.Back, contentDescription = stringResource(R.string.action_back)) } },
                 actions = {
                     HelpButton(HelpTopic.REMINDERS)
                     Box {
-                        IconButton(onClick = { menuOpen = true }) { Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.action_more)) }
+                        IconButton(onClick = { menuOpen = true }) { Icon(AppIcons.More, contentDescription = stringResource(R.string.action_more)) }
                         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.reminders_reset)) },
@@ -94,7 +91,7 @@ fun EventRemindersScreen(viewModel: EventRemindersViewModel, onBack: () -> Unit)
             if (event != null) {
                 ExtendedFloatingActionButton(
                     onClick = { editing = ReminderRule(eventId = event.id, origin = RuleOrigin.USER) },
-                    icon = { Icon(Icons.Outlined.Add, contentDescription = null) },
+                    icon = { Icon(AppIcons.Add, contentDescription = null) },
                     text = { Text(stringResource(R.string.reminders_add)) },
                 )
             }

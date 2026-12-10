@@ -21,10 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -71,6 +67,7 @@ import com.ohadsam.specialevents.domain.print.Paper
 import com.ohadsam.specialevents.domain.print.PrintFont
 import com.ohadsam.specialevents.domain.views.GroupBy
 import com.ohadsam.specialevents.print.PrintOutput
+import com.ohadsam.specialevents.ui.common.AppIcons
 import com.ohadsam.specialevents.ui.common.defaultEmoji
 import com.ohadsam.specialevents.ui.common.gregorianMonthYear
 import com.ohadsam.specialevents.ui.common.labelRes
@@ -104,7 +101,7 @@ fun PrintScreen(viewModel: PrintViewModel, onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.print_title)) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.action_back)) } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(AppIcons.Back, contentDescription = stringResource(R.string.action_back)) } },
                 actions = { HelpButton(HelpTopic.PRINT) },
             )
         },
@@ -120,9 +117,9 @@ fun PrintScreen(viewModel: PrintViewModel, onBack: () -> Unit) {
                 PrintKind.CARD -> CardOptions(state, viewModel, onPickEvent = { pickEvent = true })
                 PrintKind.MONTH -> {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = { viewModel.stepMonth(-1) }) { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, contentDescription = stringResource(R.string.calendar_previous)) }
+                        IconButton(onClick = { viewModel.stepMonth(-1) }) { Icon(AppIcons.ChevronStart, contentDescription = stringResource(R.string.calendar_previous)) }
                         Text(state.jobName.ifBlank { gregorianMonthYear(state.month) }, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                        IconButton(onClick = { viewModel.stepMonth(1) }) { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = stringResource(R.string.calendar_next)) }
+                        IconButton(onClick = { viewModel.stepMonth(1) }) { Icon(AppIcons.ChevronEnd, contentDescription = stringResource(R.string.calendar_next)) }
                     }
                     SwitchRow(R.string.print_show_marks, state.showMarks, viewModel::setShowMarks)
                 }
@@ -223,9 +220,9 @@ private fun CardOptions(state: PrintState, vm: PrintViewModel, onPickEvent: () -
 @Composable
 private fun YearStepper(year: Int, step: (Int) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = { step(-1) }) { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, contentDescription = stringResource(R.string.calendar_previous_year)) }
+        IconButton(onClick = { step(-1) }) { Icon(AppIcons.ChevronStart, contentDescription = stringResource(R.string.calendar_previous_year)) }
         Text(year.toString(), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-        IconButton(onClick = { step(1) }) { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = stringResource(R.string.calendar_next_year)) }
+        IconButton(onClick = { step(1) }) { Icon(AppIcons.ChevronEnd, contentDescription = stringResource(R.string.calendar_next_year)) }
     }
 }
 

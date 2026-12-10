@@ -14,10 +14,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -50,6 +46,7 @@ import com.ohadsam.specialevents.log.LogEntry
 import com.ohadsam.specialevents.log.LogLevel
 import com.ohadsam.specialevents.log.filtered
 import com.ohadsam.specialevents.log.format
+import com.ohadsam.specialevents.ui.common.AppIcons
 import kotlinx.coroutines.launch
 
 // Keeps the share intent well under the Binder transaction limit.
@@ -75,16 +72,16 @@ fun LogsScreen(logger: AppLogger, onBack: () -> Unit) {
                 title = { Text(stringResource(R.string.logs_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.action_back))
+                        Icon(AppIcons.Back, contentDescription = stringResource(R.string.action_back))
                     }
                 },
                 actions = {
                     IconButton(onClick = { refresh++ }) {
-                        Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.action_refresh))
+                        Icon(AppIcons.Refresh, contentDescription = stringResource(R.string.action_refresh))
                     }
                     Box {
                         IconButton(onClick = { menuOpen = true }) {
-                            Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.action_more))
+                            Icon(AppIcons.More, contentDescription = stringResource(R.string.action_more))
                         }
                         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                             DropdownMenuItem(

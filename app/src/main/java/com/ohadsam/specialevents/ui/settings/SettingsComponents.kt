@@ -11,9 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ExpandLess
-import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material3.Icon
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ListItem
@@ -34,6 +31,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.ohadsam.specialevents.R
+import com.ohadsam.specialevents.ui.common.AppIcons
 
 @Composable
 fun SectionHeader(title: String, expanded: Boolean, onToggle: () -> Unit) {
@@ -42,7 +40,7 @@ fun SectionHeader(title: String, expanded: Boolean, onToggle: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
-        Icon(if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Icon(if (expanded) AppIcons.ChevronUp else AppIcons.ChevronDown, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
     }
 }
 

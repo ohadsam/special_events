@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material3.Button
@@ -24,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.ohadsam.specialevents.R
+import com.ohadsam.specialevents.ui.common.AppIcons
 import com.ohadsam.specialevents.ui.common.permissionDeniedToast
 
 /** Record a voice greeting, listen to it and hand it to WhatsApp. The microphone is only asked for when the user taps record. */
@@ -41,7 +41,7 @@ fun VoiceSection(state: GreetingState, viewModel: GreetingViewModel, onSend: () 
             }
         } else {
             OutlinedButton(onClick = { permission.launch(Manifest.permission.RECORD_AUDIO) }, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Outlined.Mic, contentDescription = null)
+                Icon(AppIcons.VoiceMessage, contentDescription = null)
                 Text(stringResource(if (state.voice == null) R.string.greeting_voice_record else R.string.greeting_voice_again), Modifier.padding(start = 8.dp))
             }
         }

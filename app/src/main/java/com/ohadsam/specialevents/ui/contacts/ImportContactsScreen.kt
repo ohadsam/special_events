@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
@@ -39,6 +37,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ohadsam.specialevents.R
+import com.ohadsam.specialevents.ui.common.AppIcons
+import com.ohadsam.specialevents.ui.common.Illustration
 import com.ohadsam.specialevents.ui.common.permissionDeniedToast
 import com.ohadsam.specialevents.contacts.ContactCandidate
 import com.ohadsam.specialevents.ui.common.gregorianLong
@@ -63,7 +63,7 @@ fun ImportContactsScreen(viewModel: ImportContactsViewModel, onBack: () -> Unit)
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.import_contacts_title)) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.action_back)) } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(AppIcons.Back, contentDescription = stringResource(R.string.action_back)) } },
             )
         },
         bottomBar = {
@@ -119,6 +119,7 @@ private fun describe(c: ContactCandidate): String {
 @Composable
 private fun Explain(onAllow: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(32.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+        Illustration(R.drawable.il_perm_contacts, 160.dp, Modifier.padding(bottom = 12.dp))
         Text(stringResource(R.string.import_explain_title), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         Text(stringResource(R.string.import_explain_body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 12.dp))
         Button(onClick = onAllow) { Text(stringResource(R.string.import_allow)) }

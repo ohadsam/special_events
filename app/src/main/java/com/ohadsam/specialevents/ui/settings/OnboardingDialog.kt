@@ -31,10 +31,12 @@ private val STEPS = listOf(
     Step(R.drawable.il_onboarding_1, R.string.onboarding_1_title, R.string.onboarding_1_body),
     Step(R.drawable.il_onboarding_2, R.string.onboarding_2_title, R.string.onboarding_2_body),
     Step(R.drawable.il_onboarding_3, R.string.onboarding_3_title, R.string.onboarding_3_body),
+    Step(R.drawable.il_onboarding_4, R.string.onboarding_4_title, R.string.onboarding_4_body),
+    Step(R.drawable.il_onboarding_5, R.string.onboarding_5_title, R.string.onboarding_5_body),
 )
 
 /**
- * First-run welcome: the logo (which settles in once), then three short steps. "Let's start" is always available so nobody is
+ * First-run welcome: the logo (which settles in once), then five short steps. "Let's start" is always available so nobody is
  * forced through the steps; the last step offers the full guide instead of "next".
  */
 @Composable

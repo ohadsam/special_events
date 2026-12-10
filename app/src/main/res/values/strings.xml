@@ -998,4 +998,8 @@
     <string name="times_nightfall">צאת %1$s</string>
     <string name="times_holy_in">כניסת החג: הדלקת נרות %1$s</string>
     <string name="times_holy_out">צאת החג %1$s</string>
+    <string name="onboarding_4_title">קבוצות ורשימות</string>
+    <string name="onboarding_4_body">משפחה, חברים ועבודה: לכל קבוצה תזכורות, ברכה ורשימת תפוצה משלה, ושליחה לכמה אנשים בבת אחת.</string>
+    <string name="onboarding_5_title">הדפסה ושיתוף</string>
+    <string name="onboarding_5_body">כרטיס ברכה, לוח חודשי וספר שנה מעוצב עם זמני שבת וחג; וגיבוי ושיתוף של האירועים.</string>
 </resources>

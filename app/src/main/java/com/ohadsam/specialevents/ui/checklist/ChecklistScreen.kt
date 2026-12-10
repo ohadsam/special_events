@@ -1,5 +1,6 @@
 package com.ohadsam.specialevents.ui.checklist
 
+import com.ohadsam.specialevents.ui.common.AppIcons
 import com.ohadsam.specialevents.ui.common.Illustration
 import com.ohadsam.specialevents.ui.help.HelpTopic
 import com.ohadsam.specialevents.ui.help.HelpButton
@@ -14,10 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.CardGiftcard
-import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
@@ -76,10 +73,10 @@ fun ChecklistScreen(viewModel: ChecklistViewModel, onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text(state.event?.title ?: stringResource(R.string.checklist_title)) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.action_back)) } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(AppIcons.Back, contentDescription = stringResource(R.string.action_back)) } },
                 actions = {
                     HelpButton(HelpTopic.CHECKLIST)
-                    IconButton(onClick = { menu = true }) { Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.action_more)) }
+                    IconButton(onClick = { menu = true }) { Icon(AppIcons.More, contentDescription = stringResource(R.string.action_more)) }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         DropdownMenuItem(text = { Text(stringResource(R.string.checklist_add_template)) }, onClick = { menu = false; viewModel.addTemplate() })
                         DropdownMenuItem(text = { Text(stringResource(R.string.checklist_start_over)) }, onClick = { menu = false; confirmStartOver = true })
@@ -121,7 +118,7 @@ fun ChecklistScreen(viewModel: ChecklistViewModel, onBack: () -> Unit) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = { editing = ChecklistItem(title = "") }) { Text(stringResource(R.string.checklist_add_task)) }
                         OutlinedButton(onClick = { editing = ChecklistItem(kind = ChecklistKind.GIFT, title = "") }) {
-                            Icon(Icons.Outlined.CardGiftcard, contentDescription = null)
+                            Icon(AppIcons.Gift, contentDescription = null)
                             Text(stringResource(R.string.checklist_add_gift), Modifier.padding(start = 6.dp))
                         }
                     }

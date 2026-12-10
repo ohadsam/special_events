@@ -1,5 +1,6 @@
 package com.ohadsam.specialevents.ui.editor
 
+import com.ohadsam.specialevents.ui.common.AppIcons
 import com.ohadsam.specialevents.ui.help.HelpTopic
 import com.ohadsam.specialevents.ui.help.HelpButton
 import androidx.annotation.StringRes
@@ -28,8 +29,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material3.AlertDialog
@@ -109,7 +108,7 @@ fun EditorScreen(viewModel: EditorViewModel, onClose: () -> Unit, onSaved: (Long
             TopAppBar(
                 title = { Text(stringResource(if (state.isNew) R.string.editor_title_new else R.string.editor_title_edit)) },
                 navigationIcon = {
-                    IconButton(onClick = requestClose) { Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.action_close)) }
+                    IconButton(onClick = requestClose) { Icon(AppIcons.Close, contentDescription = stringResource(R.string.action_close)) }
                 },
                 actions = {
                     HelpButton(HelpTopic.EDITOR)
@@ -190,7 +189,7 @@ private fun PersonSection(state: EditorState, vm: EditorViewModel) {
                     selected = true,
                     onClick = vm::unlinkContact,
                     label = { Text(stringResource(R.string.editor_contact_linked, state.contactName ?: state.title)) },
-                    trailingIcon = { Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.editor_contact_unlink), modifier = Modifier.size(18.dp)) },
+                    trailingIcon = { Icon(AppIcons.Close, contentDescription = stringResource(R.string.editor_contact_unlink), modifier = Modifier.size(18.dp)) },
                 )
             }
         }
@@ -423,7 +422,7 @@ private fun MoreOptions(state: EditorState, vm: EditorViewModel) {
                     selected = true,
                     onClick = { vm.removeTag(tag) },
                     label = { Text(tag) },
-                    trailingIcon = { Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.editor_tag_remove, tag), modifier = Modifier.size(18.dp)) },
+                    trailingIcon = { Icon(AppIcons.Close, contentDescription = stringResource(R.string.editor_tag_remove, tag), modifier = Modifier.size(18.dp)) },
                 )
             }
         }
@@ -435,7 +434,7 @@ private fun MoreOptions(state: EditorState, vm: EditorViewModel) {
                 singleLine = true,
                 modifier = Modifier.weight(1f),
             )
-            IconButton(onClick = { vm.addTag() }) { Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.editor_tag_add)) }
+            IconButton(onClick = { vm.addTag() }) { Icon(AppIcons.Add, contentDescription = stringResource(R.string.editor_tag_add)) }
         }
         if (state.allGroups.isNotEmpty()) {
             Text(stringResource(R.string.editor_groups), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)

@@ -990,4 +990,8 @@
     <string name="times_nightfall">ends %1$s</string>
     <string name="times_holy_in">Holiday begins: candles %1$s</string>
     <string name="times_holy_out">Holiday ends %1$s</string>
+    <string name="onboarding_4_title">Groups and lists</string>
+    <string name="onboarding_4_body">Family, friends and work: each group has its own reminders, greeting and distribution list, and you can greet several people at once.</string>
+    <string name="onboarding_5_title">Print and share</string>
+    <string name="onboarding_5_body">A greeting card, a monthly calendar and a designed year book with Shabbat and holiday times; plus backup and sharing of your events.</string>
 </resources>

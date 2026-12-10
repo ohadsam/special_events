@@ -19,6 +19,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -30,6 +31,7 @@ import com.ohadsam.specialevents.calendar.MarkKind
 import com.ohadsam.specialevents.calendar.Parsha
 import com.ohadsam.specialevents.calendar.ParshaNames
 import com.ohadsam.specialevents.domain.CalendarData
+import com.ohadsam.specialevents.ui.common.Illustration
 import com.ohadsam.specialevents.ui.common.dateLabel
 import com.ohadsam.specialevents.ui.common.weekdayName
 import com.ohadsam.specialevents.ui.upcoming.EventCard
@@ -108,7 +110,10 @@ fun AgendaView(state: CalendarState, onOpenEvent: (Long) -> Unit) {
         }
     }
     if (dates.isEmpty()) {
-        Text(stringResource(R.string.calendar_agenda_empty), modifier = Modifier.padding(24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Illustration(R.drawable.il_nothing_month, 140.dp)
+            Text(stringResource(R.string.calendar_agenda_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         return
     }
     LazyColumn(

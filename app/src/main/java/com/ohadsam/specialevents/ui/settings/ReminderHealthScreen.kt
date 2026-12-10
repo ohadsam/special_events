@@ -16,10 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -48,6 +44,8 @@ import com.ohadsam.specialevents.R
 import com.ohadsam.specialevents.domain.reminders.SoundProfile
 import com.ohadsam.specialevents.permissions.PermissionHealth
 import com.ohadsam.specialevents.reminders.NotificationContent
+import com.ohadsam.specialevents.ui.common.AppIcons
+import com.ohadsam.specialevents.ui.common.Illustration
 import com.ohadsam.specialevents.ui.common.RingingBell
 
 private const val TEST_NOTIFICATION_ID = 424242
@@ -72,11 +70,12 @@ fun ReminderHealthScreen(container: AppContainer, onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.health_title)) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.action_back)) } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(AppIcons.Back, contentDescription = stringResource(R.string.action_back)) } },
             )
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Illustration(R.drawable.il_perm_notifications, 140.dp, Modifier.align(Alignment.CenterHorizontally))
             Text(stringResource(R.string.health_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             HealthRow(R.string.health_notifications, R.string.health_notifications_desc, health.notifications) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS) else openNotificationSettings(context)
@@ -104,7 +103,7 @@ fun ReminderHealthScreen(container: AppContainer, onBack: () -> Unit) {
 private fun HealthRow(title: Int, description: Int, ok: Boolean, onFix: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Icon(
-            if (ok) Icons.Outlined.CheckCircle else Icons.Outlined.ErrorOutline,
+            if (ok) AppIcons.Success else AppIcons.Error,
             contentDescription = stringResource(if (ok) R.string.health_ok else R.string.health_missing),
             tint = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
         )

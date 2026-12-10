@@ -14,9 +14,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
@@ -55,6 +52,8 @@ import com.ohadsam.specialevents.domain.greetings.GreetingTemplate
 import com.ohadsam.specialevents.domain.greetings.PlaceholderStyles
 import com.ohadsam.specialevents.domain.greetings.RichText
 import com.ohadsam.specialevents.domain.groups.EventGroup
+import com.ohadsam.specialevents.ui.common.AppIcons
+import com.ohadsam.specialevents.ui.common.Illustration
 import com.ohadsam.specialevents.ui.help.HelpButton
 import com.ohadsam.specialevents.ui.help.HelpTopic
 import com.ohadsam.specialevents.ui.common.labelRes
@@ -73,14 +72,14 @@ fun TemplatesScreen(viewModel: TemplatesViewModel, onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.templates_title)) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.action_back)) } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(AppIcons.Back, contentDescription = stringResource(R.string.action_back)) } },
                 actions = { HelpButton(HelpTopic.GREETINGS) },
             )
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { editing = GreetingTemplate(0, "", "") },
-                icon = { Icon(Icons.Outlined.Add, contentDescription = null) },
+                icon = { Icon(AppIcons.Add, contentDescription = null) },
                 text = { Text(stringResource(R.string.templates_new)) },
             )
         },
@@ -104,7 +103,14 @@ fun TemplatesScreen(viewModel: TemplatesViewModel, onBack: () -> Unit) {
                 }
             }
             item { Text(stringResource(R.string.templates_mine), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary) }
-            if (shown.isEmpty()) item { Text(stringResource(if (state.all.isEmpty()) R.string.templates_none else R.string.templates_no_match), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            if (shown.isEmpty()) {
+                item {
+                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                        if (state.all.isEmpty()) Illustration(R.drawable.il_no_templates, 140.dp)
+                        Text(stringResource(if (state.all.isEmpty()) R.string.templates_none else R.string.templates_no_match), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
             shown.groupBy { it.folder }.toSortedMap(compareBy(nullsFirst()) { it }).forEach { (folder, list) ->
                 if (state.folders.isNotEmpty()) {
                     item(key = "f-$folder") { Text(folder?.let { "📁 $it" } ?: stringResource(R.string.templates_no_folder), style = MaterialTheme.typography.labelLarge) }

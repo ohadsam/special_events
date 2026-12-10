@@ -1,9 +1,12 @@
 package com.ohadsam.specialevents.ui.upcoming
 
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
 import com.ohadsam.specialevents.domain.UpcomingItem
 import com.ohadsam.specialevents.domain.views.DisplayMode
+import com.ohadsam.specialevents.ui.common.AppIcons
 import com.ohadsam.specialevents.ui.common.Illustration
+import com.ohadsam.specialevents.ui.common.icon
 import com.ohadsam.specialevents.ui.help.TooltipIconButton
 import com.ohadsam.specialevents.ui.help.HelpTopic
 import com.ohadsam.specialevents.ui.help.HelpButton
@@ -19,11 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -139,8 +138,8 @@ fun UpcomingContent(
                 title = { Text(stringResource(R.string.tab_upcoming)) },
                 actions = {
                     HelpButton(HelpTopic.UPCOMING)
-                    TooltipIconButton(onClick = { options = true }, icon = Icons.Outlined.Tune, description = stringResource(R.string.view_options))
-                    TooltipIconButton(onClick = onOpenSearch, icon = Icons.Outlined.Search, description = stringResource(R.string.search_open))
+                    TooltipIconButton(onClick = { options = true }, icon = AppIcons.ViewOptions, description = stringResource(R.string.view_options))
+                    TooltipIconButton(onClick = onOpenSearch, icon = AppIcons.Search, description = stringResource(R.string.search_open))
                 },
             )
         },
@@ -149,7 +148,7 @@ fun UpcomingContent(
             ExtendedFloatingActionButton(
                 onClick = onAddEvent,
                 modifier = Modifier.semantics { contentDescription = addLabel },
-                icon = { Icon(Icons.Outlined.Add, contentDescription = null) },
+                icon = { Icon(AppIcons.Add, contentDescription = null) },
                 text = { Text(stringResource(R.string.action_add_event)) },
             )
         },
@@ -200,7 +199,12 @@ private fun TypeChips(selected: Set<EventType>, onToggle: (EventType) -> Unit, o
 private fun ViewBar(state: UpcomingState, actions: ViewActions) {
     Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         DisplayMode.entries.forEach { m ->
-            FilterChip(selected = state.settings.upcomingDisplay == m, onClick = { actions.setDisplay(m) }, label = { Text(stringResource(m.labelRes())) })
+            FilterChip(
+                selected = state.settings.upcomingDisplay == m,
+                onClick = { actions.setDisplay(m) },
+                label = { Text(stringResource(m.labelRes())) },
+                leadingIcon = { Icon(m.icon(), contentDescription = null, modifier = Modifier.size(18.dp)) },
+            )
         }
         if (state.spec.groupBy != GroupBy.NONE) {
             TextButton(onClick = { actions.setCollapsed(true) }) { Text(stringResource(R.string.view_collapse_all)) }

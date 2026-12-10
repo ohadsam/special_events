@@ -3,6 +3,7 @@ package com.ohadsam.specialevents.ui.settings
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.res.painterResource
+import com.ohadsam.specialevents.ui.common.AppIcons
 import com.ohadsam.specialevents.ui.help.HelpTopic
 import com.ohadsam.specialevents.ui.help.HelpButton
 import android.os.Build
@@ -13,17 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.outlined.Backup
-import androidx.compose.material.icons.outlined.BugReport
-import androidx.compose.material.icons.outlined.Contacts
-import androidx.compose.material.icons.outlined.Groups
-import androidx.compose.material.icons.outlined.HealthAndSafety
 import androidx.compose.material.icons.outlined.Insights
-import androidx.compose.material.icons.outlined.Message
-import androidx.compose.material.icons.outlined.NewReleases
-import androidx.compose.material.icons.outlined.Print
-import androidx.compose.material.icons.outlined.RestartAlt
-import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -179,14 +170,14 @@ fun SettingsScreen(viewModel: SettingsViewModel, onOpenLogs: () -> Unit, onOpenR
                         onSelect = { v -> viewModel.update { it.copy(dailySummaryHour = v) } },
                     )
                 }
-                AboutRow(Icons.Outlined.HealthAndSafety, R.string.settings_reminder_health, R.string.settings_reminder_health_desc, onOpenReminderHealth)
+                AboutRow(AppIcons.Shield, R.string.settings_reminder_health, R.string.settings_reminder_health_desc, onOpenReminderHealth)
                 ResetRow(viewModel::resetReminders)
             }
 
             SectionHeader(stringResource(R.string.settings_section_greetings), open == "greetings") { open = if (open == "greetings") "" else "greetings" }
             if (open == "greetings") {
-                AboutRow(Icons.Outlined.Groups, R.string.settings_groups, R.string.settings_groups_desc, onOpenGroups)
-                AboutRow(Icons.Outlined.Message, R.string.settings_templates, R.string.settings_templates_desc, onOpenTemplates)
+                AboutRow(AppIcons.Groups, R.string.settings_groups, R.string.settings_groups_desc, onOpenGroups)
+                AboutRow(AppIcons.ChatBubble, R.string.settings_templates, R.string.settings_templates_desc, onOpenTemplates)
                 TextRow(
                     title = stringResource(R.string.settings_self_phone),
                     value = settings.selfPhone,
@@ -248,8 +239,8 @@ fun SettingsScreen(viewModel: SettingsViewModel, onOpenLogs: () -> Unit, onOpenR
 
             SectionHeader(stringResource(R.string.settings_section_backup), open == "backup") { open = if (open == "backup") "" else "backup" }
             if (open == "backup") {
-                AboutRow(Icons.Outlined.Print, R.string.settings_print, R.string.settings_print_desc, onOpenPrint)
-                AboutRow(Icons.Outlined.Backup, R.string.settings_backup, R.string.settings_backup_desc, onOpenBackup)
+                AboutRow(AppIcons.Print, R.string.settings_print, R.string.settings_print_desc, onOpenPrint)
+                AboutRow(AppIcons.Backup, R.string.settings_backup, R.string.settings_backup_desc, onOpenBackup)
                 SwitchRow(
                     title = stringResource(R.string.settings_gcal_auto),
                     description = stringResource(R.string.settings_gcal_auto_desc),
@@ -260,7 +251,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onOpenLogs: () -> Unit, onOpenR
                     },
                 )
                 AboutRow(Icons.Outlined.Insights, R.string.settings_review, R.string.settings_review_desc, onOpenReview)
-                AboutRow(Icons.Outlined.Sync, R.string.settings_calsync, R.string.settings_calsync_desc, onOpenCalendarSync)
+                AboutRow(AppIcons.Sync, R.string.settings_calsync, R.string.settings_calsync_desc, onOpenCalendarSync)
             }
 
             SectionHeader(stringResource(R.string.settings_section_updates), open == "updates") { open = if (open == "updates") "" else "updates" }
@@ -268,10 +259,10 @@ fun SettingsScreen(viewModel: SettingsViewModel, onOpenLogs: () -> Unit, onOpenR
             SectionHeader(stringResource(R.string.settings_section_general), open == "general") { open = if (open == "general") "" else "general" }
             if (open == "general") {
                 AboutRow(Icons.AutoMirrored.Outlined.MenuBook, R.string.settings_guide, R.string.settings_guide_desc, onOpenGuide)
-                AboutRow(Icons.Outlined.Contacts, R.string.settings_import_contacts, R.string.settings_import_contacts_desc, onImportContacts)
-                AboutRow(Icons.Outlined.NewReleases, R.string.settings_whats_new, null) { showWhatsNew = true }
-                AboutRow(Icons.Outlined.BugReport, R.string.settings_logs, R.string.settings_logs_desc, onOpenLogs)
-                AboutRow(Icons.Outlined.RestartAlt, R.string.settings_reset_all, R.string.settings_reset_all_desc) { confirmResetAll = true }
+                AboutRow(AppIcons.ContactLink, R.string.settings_import_contacts, R.string.settings_import_contacts_desc, onImportContacts)
+                AboutRow(AppIcons.UpdateAvailable, R.string.settings_whats_new, null) { showWhatsNew = true }
+                AboutRow(AppIcons.Logs, R.string.settings_logs, R.string.settings_logs_desc, onOpenLogs)
+                AboutRow(AppIcons.Reset, R.string.settings_reset_all, R.string.settings_reset_all_desc) { confirmResetAll = true }
                 ListItem(
                     leadingContent = { Image(painterResource(R.drawable.logo_symbol), contentDescription = stringResource(R.string.settings_about), modifier = Modifier.size(40.dp)) },
                     headlineContent = { Text(stringResource(R.string.app_name)) },
