@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -52,6 +53,9 @@ import com.ohadsam.specialevents.ui.common.badgeRes
 import com.ohadsam.specialevents.ui.common.labelRes
 import com.ohadsam.specialevents.ui.common.pulse
 import com.ohadsam.specialevents.ui.common.sheenOnce
+import com.ohadsam.specialevents.ui.theme.OnSpecialAmber
+import com.ohadsam.specialevents.ui.theme.SpecialAmber
+import com.ohadsam.specialevents.ui.theme.SpecialAmberDark
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -150,11 +154,15 @@ internal fun NumberChip(item: UpcomingItem) {
     MilestoneBadge(text, major = item.milestone?.tier == Tier.MAJOR, special = special != null)
 }
 
+private const val HALF_LUMINANCE = 0.5f
+
 @Composable
 private fun MilestoneBadge(text: String, major: Boolean, special: Boolean = true) {
+    val dark = MaterialTheme.colorScheme.background.luminance() < HALF_LUMINANCE
     Surface(
         shape = MaterialTheme.shapes.small,
-        color = if (major) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+        color = if (major) (if (dark) SpecialAmberDark else SpecialAmber) else MaterialTheme.colorScheme.surfaceVariant,
+        contentColor = if (major) OnSpecialAmber else MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(top = 6.dp).then(if (special) Modifier.clip(MaterialTheme.shapes.small).sheenOnce() else Modifier),
     ) {
         Text(

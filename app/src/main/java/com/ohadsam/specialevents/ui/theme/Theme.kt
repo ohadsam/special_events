@@ -12,8 +12,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 // Colours come from the PresentSimple design system (tokens.json). Text uses the "primaryText" tone, solid controls the "primaryFill" tone;
-// in the dark theme `primary` is the readable lavender, and the solid purple is `primaryContainer`. Amber is the "special" colour
-// (secondaryContainer: milestone chips), magenta the accent (tertiary), and `tertiaryContainer` is the solid fill of "today" pills.
+// in the dark theme `primary` is the readable lavender, and the solid purple is `primaryContainer`. Amber is the "special" colour of
+// milestone chips ([SpecialAmber], not a scheme role, so selected chips and the tab indicator stay tonal), magenta the accent (tertiary),
+// and `tertiaryContainer` is the solid fill of "today" pills.
+internal val SpecialAmber = Color(0xFFFFB300)
+internal val SpecialAmberDark = Color(0xFFFFCA28)
+internal val OnSpecialAmber = Color(0xFF1B1B1F)
+
 internal val LightColors = lightColorScheme(
     primary = Color(0xFF4527A0),
     onPrimary = Color(0xFFFFFFFF),
@@ -21,8 +26,8 @@ internal val LightColors = lightColorScheme(
     onPrimaryContainer = Color(0xFF4527A0),
     secondary = Color(0xFF625B70),
     onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFFFB300),
-    onSecondaryContainer = Color(0xFF1B1B1F),
+    secondaryContainer = Color(0xFFE6DDFA),
+    onSecondaryContainer = Color(0xFF4527A0),
     tertiary = Color(0xFFC2185B),
     onTertiary = Color(0xFFFFFFFF),
     tertiaryContainer = Color(0xFF4527A0),
@@ -45,8 +50,8 @@ internal val DarkColors = darkColorScheme(
     onPrimaryContainer = Color(0xFFFFFFFF),
     secondary = Color(0xFFC9BED7),
     onSecondary = Color(0xFF1B1B1F),
-    secondaryContainer = Color(0xFFFFCA28),
-    onSecondaryContainer = Color(0xFF1B1B1F),
+    secondaryContainer = Color(0xFF3A2F52),
+    onSecondaryContainer = Color(0xFFC5ACFF),
     tertiary = Color(0xFFF06292),
     onTertiary = Color(0xFF1B1B1F),
     tertiaryContainer = Color(0xFF5E35B1),
