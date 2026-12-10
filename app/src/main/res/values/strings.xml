@@ -965,4 +965,21 @@
     <string name="onboarding_2_body">כל אירוע מקבל תזכורות מוכנות לפי הסוג שלו, גם סביב שבת וחג — ואפשר לשנות אותן בכל רגע.</string>
     <string name="onboarding_3_title">ברכה בנגיעה אחת</string>
     <string name="onboarding_3_body">וואטסאפ, מייל או הודעה: הברכה מוכנה עם השם והתאריכים, ורק נשאר ללחוץ שליחה.</string>
+    <string name="card_mitzvah_line">בר מצווה: %1$s · %2$s</string>
+    <string name="editor_show_mitzvah">הצג את פרשת הבר מצווה בכרטיס</string>
+    <string name="editor_show_mitzvah_desc">מחושב לפי התאריך העברי: באיזו שבת ואיזו פרשה</string>
+    <string name="view_display">אופן התצוגה</string>
+    <string name="display_cards">כרטיסים</string>
+    <string name="display_compact">רשימה צפופה</string>
+    <string name="display_grid">משבצות</string>
+    <string name="view_collapse_all">כווץ הכול</string>
+    <string name="view_expand_all">הרחב הכול</string>
+    <string name="group_expand">הרחב את הקבוצה</string>
+    <string name="group_collapse">כווץ את הקבוצה</string>
+    <string name="view_presets">תצוגות מהירות</string>
+    <string name="preset_months">לפי חודשים (מכווץ)</string>
+    <string name="preset_hebrew_months">לפי חודשים עבריים (מכווץ)</string>
+    <string name="preset_weeks">לפי שבועות</string>
+    <string name="preset_types">לפי סוג (מכווץ)</string>
+    <string name="preset_default">ברירת מחדל</string>
 </resources>

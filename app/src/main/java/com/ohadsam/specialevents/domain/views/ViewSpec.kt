@@ -8,6 +8,9 @@ import java.time.YearMonth
 /** How the list is divided under headings. */
 enum class GroupBy { PROXIMITY, DAY, WEEK, MONTH, HEBREW_MONTH, TYPE, TAG, GROUP, AGE_DECADE, NONE }
 
+/** How each event is drawn in the list: a full card, one compact line, or a tile in a two-column grid. */
+enum class DisplayMode { CARDS, COMPACT, GRID }
+
 enum class SortBy { DATE, NAME, TYPE, NUMBER, UPDATED, CREATED }
 
 /** What to keep. Empty sets mean "all"; every filled-in part must match. */

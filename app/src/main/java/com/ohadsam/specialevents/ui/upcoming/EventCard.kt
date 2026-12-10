@@ -33,10 +33,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ohadsam.specialevents.R
+import com.ohadsam.specialevents.calendar.DateRules
 import com.ohadsam.specialevents.calendar.ParshaNames
 import com.ohadsam.specialevents.calendar.SpecialAge
 import com.ohadsam.specialevents.calendar.Tier
 import com.ohadsam.specialevents.data.prefs.CalendarMode
+import com.ohadsam.specialevents.domain.EventTimeline
 import com.ohadsam.specialevents.domain.EventType
 import com.ohadsam.specialevents.domain.Gender
 import com.ohadsam.specialevents.domain.ItemKind
@@ -45,6 +47,7 @@ import com.ohadsam.specialevents.domain.UpcomingItem
 import com.ohadsam.specialevents.ui.common.EventAvatar
 import com.ohadsam.specialevents.ui.common.dateLabel
 import com.ohadsam.specialevents.ui.common.defaultEmoji
+import com.ohadsam.specialevents.ui.common.gregorianShort
 import com.ohadsam.specialevents.ui.common.badgeRes
 import com.ohadsam.specialevents.ui.common.labelRes
 
@@ -58,6 +61,8 @@ fun EventCard(
     greeted: Boolean = false,
     /** When given, a long press offers "show in calendar" (the secondary action). */
     onShowInCalendar: (() -> Unit)? = null,
+    inIsrael: Boolean = true,
+    rules: DateRules = DateRules(),
 ) {
     var menu by remember { mutableStateOf(false) }
     val longLabel = stringResource(R.string.card_more_actions)
@@ -68,7 +73,7 @@ fun EventCard(
                 onLongClickLabel = longLabel,
                 onLongClick = onShowInCalendar?.let { { menu = true } },
             ),
-        ) { CardBody(item, mode, greeted) }
+        ) { CardBody(item, mode, greeted, inIsrael, rules) }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.card_show_in_calendar)) },
@@ -89,15 +94,18 @@ fun EventCard(
 }
 
 @Composable
-private fun CardBody(item: UpcomingItem, mode: CalendarMode, greeted: Boolean) {
+private fun CardBody(item: UpcomingItem, mode: CalendarMode, greeted: Boolean, inIsrael: Boolean, rules: DateRules) {
     val event = item.event
+    val mitzvah = remember(event, inIsrael, rules) {
+        if (item.kind == ItemKind.OCCURRENCE && event.showMitzvah && event.gender == Gender.MALE) EventTimeline.mitzvahInfo(event, inIsrael, rules) else null
+    }
     val accent = event.colorArgb?.let { Color(it) } ?: MaterialTheme.colorScheme.primaryContainer
     Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         EventAvatar(event.photoUri, event.iconKey ?: event.type.defaultEmoji(), accent, 52.dp, badge = event.type.badgeRes().takeIf { event.iconKey == null })
         Column(Modifier.weight(1f)) {
             Text(event.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                kindLabel(item),
+                if (item.kind == ItemKind.MITZVAH) kindLabel(item) else stringResource(event.type.labelRes()),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -108,22 +116,47 @@ private fun CardBody(item: UpcomingItem, mode: CalendarMode, greeted: Boolean) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            milestoneLabel(item)?.let { MilestoneBadge(it, item.milestone?.tier == Tier.MAJOR) }
+            mitzvah?.let { m ->
+                val shabbat = if (m.parsha != null) stringResource(R.string.mitzvah_shabbat, ParshaNames.label(m.parsha)) else stringResource(R.string.mitzvah_shabbat_holiday)
+                Text(
+                    stringResource(R.string.card_mitzvah_line, shabbat, gregorianShort(m.shabbat)),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            NumberChip(item)
             if (greeted) Text(stringResource(R.string.card_greeted), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 4.dp))
         }
         CountdownPill(item.daysUntil)
     }
 }
 
+/**
+ * The age / number of years as a chip of its own, so it is never cut off by a long name or date. A special number (a round age,
+ * a named anniversary, a first yahrzeit) gets a coloured chip with its own wording instead.
+ */
 @Composable
-private fun MilestoneBadge(text: String, major: Boolean) {
+internal fun NumberChip(item: UpcomingItem) {
+    val number = item.number ?: return
+    val special = milestoneLabel(item)
+    val text = special ?: when (item.event.type) {
+        EventType.BIRTHDAY -> stringResource(R.string.number_age, number)
+        EventType.ANNIVERSARY -> stringResource(R.string.number_anniversary, number)
+        EventType.YAHRZEIT -> if (number == 1) stringResource(R.string.number_yahrzeit_first) else stringResource(R.string.number_yahrzeit, number)
+        else -> return
+    }
+    MilestoneBadge(text, major = item.milestone?.tier == Tier.MAJOR, special = special != null)
+}
+
+@Composable
+private fun MilestoneBadge(text: String, major: Boolean, special: Boolean = true) {
     Surface(
         shape = MaterialTheme.shapes.small,
         color = if (major) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant,
         modifier = Modifier.padding(top = 6.dp),
     ) {
         Text(
-            (if (major) "🎉 " else "✨ ") + text,
+            (if (!special) "" else if (major) "🎉 " else "✨ ") + text,
             style = MaterialTheme.typography.labelMedium,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
         )
@@ -131,7 +164,7 @@ private fun MilestoneBadge(text: String, major: Boolean) {
 }
 
 @Composable
-private fun CountdownPill(days: Long) {
+internal fun CountdownPill(days: Long) {
     val today = days == 0L
     Surface(
         shape = MaterialTheme.shapes.large,

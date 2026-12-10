@@ -113,6 +113,7 @@ object BackupCodec {
         put("recurrence", e.recurrence.name)
         put("afterSunset", e.afterSunset)
         if (e.calendarSync != CalendarSyncMode.FOLLOW) put("calendarSync", e.calendarSync.name)
+        if (e.showMitzvah) put("showMitzvah", true)
         put("timeMinutes", e.timeMinutes)
         put("notes", e.notes)
         put("colorArgb", e.colorArgb)
@@ -142,6 +143,7 @@ object BackupCodec {
             recurrence = enumOf<Recurrence>(o.str("recurrence")) ?: if (type.yearly) Recurrence.YEARLY else Recurrence.ONCE,
             afterSunset = o.bool("afterSunset") ?: false,
             calendarSync = enumOf<CalendarSyncMode>(o.str("calendarSync")) ?: CalendarSyncMode.FOLLOW,
+            showMitzvah = o.bool("showMitzvah") ?: false,
             timeMinutes = o.int("timeMinutes")?.takeIf { it in 0 until MAX_MINUTES },
             notes = o.str("notes")?.take(MAX_TEXT),
             colorArgb = o.int("colorArgb"),

@@ -3,6 +3,7 @@ package com.ohadsam.specialevents.data.prefs
 import com.ohadsam.specialevents.calendar.DateRules
 import com.ohadsam.specialevents.calendar.TzeitMethod
 import com.ohadsam.specialevents.domain.CalendarLevel
+import com.ohadsam.specialevents.domain.views.DisplayMode
 import com.ohadsam.specialevents.domain.views.GroupBy
 import com.ohadsam.specialevents.domain.views.SortBy
 
@@ -32,6 +33,9 @@ data class AppSettings(
     val upcomingGroupBy: GroupBy = GroupBy.PROXIMITY,
     val upcomingSortBy: SortBy = SortBy.DATE,
     val upcomingAscending: Boolean = true,
+    val upcomingDisplay: DisplayMode = DisplayMode.CARDS,
+    /** The list opens with every group folded (tap a heading to open it); "expand all" turns this off. */
+    val upcomingCollapsed: Boolean = false,
     /** The starting groups were added once; deleting one later must not bring it back. */
     val groupsSeeded: Boolean = false,
     /** The first-run welcome was shown (or skipped) once. */

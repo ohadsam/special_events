@@ -15,6 +15,7 @@ import com.ohadsam.specialevents.domain.EventType
 import com.ohadsam.specialevents.domain.TypeFilter
 import com.ohadsam.specialevents.domain.UpcomingGroup
 import com.ohadsam.specialevents.domain.reminders.Channel
+import com.ohadsam.specialevents.domain.views.DisplayMode
 import com.ohadsam.specialevents.domain.views.GroupBy
 import com.ohadsam.specialevents.domain.views.SortBy
 
@@ -145,6 +146,13 @@ fun TzeitMethod.labelRes(): Int = when (this) {
     TzeitMethod.DEGREES_7_083 -> R.string.tzeit_7_083
     TzeitMethod.MINUTES_42 -> R.string.tzeit_42
     TzeitMethod.MINUTES_72 -> R.string.tzeit_72
+}
+
+@StringRes
+fun DisplayMode.labelRes(): Int = when (this) {
+    DisplayMode.CARDS -> R.string.display_cards
+    DisplayMode.COMPACT -> R.string.display_compact
+    DisplayMode.GRID -> R.string.display_grid
 }
 
 @StringRes

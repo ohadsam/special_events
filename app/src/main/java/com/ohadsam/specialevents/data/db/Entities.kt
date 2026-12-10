@@ -38,6 +38,8 @@ data class EventEntity(
     val contactEmail: String? = null,
     // Added in schema v11 (see Migrations.ADD_EVENT_CALENDAR_SYNC); kept last for the same reason as the v3 columns.
     @ColumnInfo(defaultValue = "FOLLOW") val calendarSync: String = "FOLLOW",
+    // Added in schema v12 (see Migrations.ADD_EVENT_SHOW_MITZVAH).
+    @ColumnInfo(defaultValue = "0") val showMitzvah: Boolean = false,
 )
 
 @Entity(tableName = "tags", indices = [Index(value = ["name"], unique = true)])

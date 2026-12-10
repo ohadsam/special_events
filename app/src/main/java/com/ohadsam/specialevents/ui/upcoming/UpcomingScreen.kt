@@ -1,5 +1,8 @@
 package com.ohadsam.specialevents.ui.upcoming
 
+import androidx.compose.foundation.layout.Spacer
+import com.ohadsam.specialevents.domain.UpcomingItem
+import com.ohadsam.specialevents.domain.views.DisplayMode
 import com.ohadsam.specialevents.ui.common.Illustration
 import com.ohadsam.specialevents.ui.help.TooltipIconButton
 import com.ohadsam.specialevents.ui.help.HelpTopic
@@ -105,6 +108,9 @@ fun UpcomingScreen(
             setSortBy = viewModel::setSortBy,
             setAscending = viewModel::setAscending,
             resetView = viewModel::resetView,
+            setDisplay = viewModel::setDisplay,
+            setCollapsed = viewModel::setCollapsed,
+            applyPreset = viewModel::applyPreset,
             showInCalendar = {
                 viewModel.showInCalendar(it)
                 onOpenCalendar()
@@ -158,6 +164,7 @@ fun UpcomingContent(
                     TextButton(onClick = actions.clearFilters) { Text(stringResource(R.string.view_clear_filters)) }
                 }
             }
+            if (!state.noEvents && !state.loading) ViewBar(state, actions)
             Body(state, actions, onAddEvent, onOpenEvent, onImportContacts)
         }
     }
@@ -188,6 +195,20 @@ private fun TypeChips(selected: Set<EventType>, onToggle: (EventType) -> Unit, o
     }
 }
 
+/** The quick switches above the list: how events are drawn, and fold / unfold all groups. */
+@Composable
+private fun ViewBar(state: UpcomingState, actions: ViewActions) {
+    Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        DisplayMode.entries.forEach { m ->
+            FilterChip(selected = state.settings.upcomingDisplay == m, onClick = { actions.setDisplay(m) }, label = { Text(stringResource(m.labelRes())) })
+        }
+        if (state.spec.groupBy != GroupBy.NONE) {
+            TextButton(onClick = { actions.setCollapsed(true) }) { Text(stringResource(R.string.view_collapse_all)) }
+            TextButton(onClick = { actions.setCollapsed(false) }) { Text(stringResource(R.string.view_expand_all)) }
+        }
+    }
+}
+
 @Composable
 private fun Body(state: UpcomingState, actions: ViewActions, onAddEvent: () -> Unit, onOpenEvent: (Long) -> Unit, onImportContacts: () -> Unit) {
     val groupNames = state.eventGroups.associate { it.id to listOfNotNull(it.emoji, it.name).joinToString(" ") }
@@ -195,27 +216,54 @@ private fun Body(state: UpcomingState, actions: ViewActions, onAddEvent: () -> U
         state.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         state.noEvents -> EmptyState(R.drawable.il_empty_events, R.string.upcoming_empty_title, R.string.upcoming_empty_body, R.string.action_add_first_event, onAddEvent, R.string.import_from_contacts, onImportContacts)
         state.groups.isEmpty() -> EmptyState(R.drawable.il_empty_search, R.string.search_no_results_title, R.string.search_no_results_body, null, {}, null, {})
-        else -> LazyColumn(
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            state.groups.forEach { (group, groupItems) ->
-                item(key = "header-$group") {
-                    Text(
-                        groupTitle(group, groupNames) + if (state.spec.groupBy == GroupBy.NONE) "" else " (${groupItems.size})",
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(top = 8.dp, bottom = 2.dp),
-                    )
-                }
-                items(groupItems, key = { "$group-${it.event.id}-${it.kind}-${it.date}" }) { item ->
-                    EventCard(
-                        item,
-                        state.settings.calendarMode,
-                        onClick = { onOpenEvent(item.event.id) },
-                        greeted = (item.event.id to item.date.toEpochDay()) in state.greeted,
-                        onShowInCalendar = { actions.showInCalendar(item) },
-                    )
+        else -> {
+            // Folded headings: [toggled] holds the groups the user flipped since the list opened; the default comes from the setting.
+            val startCollapsed = state.settings.upcomingCollapsed
+            var toggled by rememberSaveable { mutableStateOf(emptySet<String>()) }
+            LaunchedEffect(startCollapsed, state.spec.groupBy) { toggled = emptySet() }
+            val foldable = state.spec.groupBy != GroupBy.NONE
+            val display = state.settings.upcomingDisplay
+            LazyColumn(
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                state.groups.forEach { (group, groupItems) ->
+                    val id = group.toString()
+                    val collapsed = foldable && (startCollapsed != (id in toggled))
+                    item(key = "header-$group") {
+                        GroupHeader(
+                            groupTitle(group, groupNames) + if (state.spec.groupBy == GroupBy.NONE) "" else " (${groupItems.size})",
+                            collapsed = collapsed,
+                            foldable = foldable,
+                            onToggle = { toggled = if (id in toggled) toggled - id else toggled + id },
+                        )
+                    }
+                    if (collapsed) return@forEach
+                    fun greeted(item: UpcomingItem) = (item.event.id to item.date.toEpochDay()) in state.greeted
+                    when (display) {
+                        DisplayMode.CARDS -> items(groupItems, key = { "$group-${it.event.id}-${it.kind}-${it.date}" }) { item ->
+                            EventCard(
+                                item,
+                                state.settings.calendarMode,
+                                onClick = { onOpenEvent(item.event.id) },
+                                greeted = greeted(item),
+                                onShowInCalendar = { actions.showInCalendar(item) },
+                                inIsrael = state.settings.inIsrael,
+                                rules = state.settings.dateRules,
+                            )
+                        }
+                        DisplayMode.COMPACT -> items(groupItems, key = { "$group-${it.event.id}-${it.kind}-${it.date}" }) { item ->
+                            CompactRow(item, state.settings.calendarMode, greeted(item), onClick = { onOpenEvent(item.event.id) }, onLongClick = { actions.showInCalendar(item) })
+                        }
+                        DisplayMode.GRID -> items(groupItems.chunked(2), key = { row -> "$group-" + row.joinToString("-") { "${it.event.id}-${it.kind}-${it.date}" } }) { row ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                row.forEach { item ->
+                                    GridTile(item, state.settings.calendarMode, greeted(item), onClick = { onOpenEvent(item.event.id) }, onLongClick = { actions.showInCalendar(item) }, modifier = Modifier.weight(1f))
+                                }
+                                if (row.size == 1) Spacer(Modifier.weight(1f))
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -258,7 +306,7 @@ private fun previewState(): UpcomingState {
     return UpcomingState(loading = false, today = today, groups = ViewEngine.apply(items, ViewSpec()))
 }
 
-private fun previewActions() = ViewActions({}, {}, {}, {}, { _, _ -> }, {}, {}, {}, {}, {}, {})
+private fun previewActions() = ViewActions({}, {}, {}, {}, { _, _ -> }, {}, {}, {}, {}, {}, {}, {}, { _, _ -> }, {})
 
 @Preview(showBackground = true)
 @Composable

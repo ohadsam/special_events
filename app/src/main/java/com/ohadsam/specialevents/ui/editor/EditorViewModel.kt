@@ -65,6 +65,7 @@ data class EditorState(
     val allGroups: List<EventGroup> = emptyList(),
     val groupIds: Set<Long> = emptySet(),
     val calendarSync: CalendarSyncMode = CalendarSyncMode.FOLLOW,
+    val showMitzvah: Boolean = false,
 ) {
     val emoji: String get() = chosenEmoji ?: IconSuggester.suggest(type, title, type.defaultEmoji())
     val emojiOptions: List<String> get() = IconSuggester.options(type, title, type.defaultEmoji())
@@ -112,6 +113,7 @@ class EditorViewModel(private val container: AppContainer, private val eventId: 
                     contactPhone = event.contactPhone,
                     contactEmail = event.contactEmail,
                     calendarSync = event.calendarSync,
+                    showMitzvah = event.showMitzvah,
                 )
             }
             baseline = normalized(_state.value)
@@ -163,6 +165,8 @@ class EditorViewModel(private val container: AppContainer, private val eventId: 
     fun setEmoji(value: String?) = _state.update { it.copy(chosenEmoji = value) }
 
     fun setCalendarSync(value: CalendarSyncMode) = _state.update { it.copy(calendarSync = value) }
+
+    fun setShowMitzvah(value: Boolean) = _state.update { it.copy(showMitzvah = value) }
 
     fun setNewTag(value: String) = _state.update { it.copy(newTag = value) }
 
@@ -250,6 +254,7 @@ class EditorViewModel(private val container: AppContainer, private val eventId: 
                     personName = if (personType) s.title.trim() else null,
                     gender = s.gender,
                 calendarSync = s.calendarSync,
+                    showMitzvah = s.showMitzvah && s.type == EventType.BIRTHDAY && s.gender == Gender.MALE,
                     relation = s.relation.trim().ifEmpty { null },
                     origin = s.date.toOrigin(),
                     recurrence = if (s.type.yearly) Recurrence.YEARLY else Recurrence.ONCE,

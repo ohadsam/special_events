@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -28,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.ohadsam.specialevents.R
+import com.ohadsam.specialevents.domain.views.DisplayMode
 import com.ohadsam.specialevents.domain.views.GroupBy
 import com.ohadsam.specialevents.domain.views.SortBy
 import com.ohadsam.specialevents.ui.common.GregorianDatePickerDialog
@@ -44,6 +46,18 @@ fun ViewOptionsSheet(state: UpcomingState, actions: ViewActions, onDismiss: () -
     val spec = state.spec
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Heading(R.string.view_presets)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                AssistChip(onClick = { actions.applyPreset(GroupBy.MONTH, true) }, label = { Text(stringResource(R.string.preset_months)) })
+                AssistChip(onClick = { actions.applyPreset(GroupBy.HEBREW_MONTH, true) }, label = { Text(stringResource(R.string.preset_hebrew_months)) })
+                AssistChip(onClick = { actions.applyPreset(GroupBy.WEEK, false) }, label = { Text(stringResource(R.string.preset_weeks)) })
+                AssistChip(onClick = { actions.applyPreset(GroupBy.TYPE, true) }, label = { Text(stringResource(R.string.preset_types)) })
+                AssistChip(onClick = { actions.applyPreset(GroupBy.PROXIMITY, false) }, label = { Text(stringResource(R.string.preset_default)) })
+            }
+            Heading(R.string.view_display)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                DisplayMode.entries.forEach { m -> FilterChip(selected = state.settings.upcomingDisplay == m, onClick = { actions.setDisplay(m) }, label = { Text(stringResource(m.labelRes())) }) }
+            }
             Heading(R.string.view_group_by)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 GroupBy.entries.forEach { g -> FilterChip(selected = spec.groupBy == g, onClick = { actions.setGroupBy(g) }, label = { Text(stringResource(g.labelRes())) }) }
@@ -126,5 +140,8 @@ data class ViewActions(
     val setSortBy: (SortBy) -> Unit,
     val setAscending: (Boolean) -> Unit,
     val resetView: () -> Unit,
+    val setDisplay: (DisplayMode) -> Unit,
+    val setCollapsed: (Boolean) -> Unit,
+    val applyPreset: (GroupBy, Boolean) -> Unit,
     val showInCalendar: (com.ohadsam.specialevents.domain.UpcomingItem) -> Unit,
 )

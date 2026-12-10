@@ -46,6 +46,8 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
             upcomingGroupBy = p[UPCOMING_GROUP].toEnum(d.upcomingGroupBy),
             upcomingSortBy = p[UPCOMING_SORT].toEnum(d.upcomingSortBy),
             upcomingAscending = p[UPCOMING_ASC] ?: d.upcomingAscending,
+            upcomingDisplay = p[UPCOMING_DISPLAY].toEnum(d.upcomingDisplay),
+            upcomingCollapsed = p[UPCOMING_COLLAPSED] ?: d.upcomingCollapsed,
             groupsSeeded = p[GROUPS_SEEDED] ?: d.groupsSeeded,
             onboardingDone = p[ONBOARDING_DONE] ?: d.onboardingDone,
             appLockEnabled = p[APP_LOCK] ?: d.appLockEnabled,
@@ -89,6 +91,8 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
         p[UPCOMING_GROUP] = s.upcomingGroupBy.name
         p[UPCOMING_SORT] = s.upcomingSortBy.name
         p[UPCOMING_ASC] = s.upcomingAscending
+        p[UPCOMING_DISPLAY] = s.upcomingDisplay.name
+        p[UPCOMING_COLLAPSED] = s.upcomingCollapsed
         p[GROUPS_SEEDED] = s.groupsSeeded
         p[ONBOARDING_DONE] = s.onboardingDone
         p[APP_LOCK] = s.appLockEnabled
@@ -133,6 +137,8 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
         val UPCOMING_GROUP = stringPreferencesKey("upcoming_group")
         val UPCOMING_SORT = stringPreferencesKey("upcoming_sort")
         val UPCOMING_ASC = booleanPreferencesKey("upcoming_ascending")
+        val UPCOMING_DISPLAY = stringPreferencesKey("upcoming_display")
+        val UPCOMING_COLLAPSED = booleanPreferencesKey("upcoming_collapsed")
         val GROUPS_SEEDED = booleanPreferencesKey("groups_seeded")
         val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
         val APP_LOCK = booleanPreferencesKey("app_lock")

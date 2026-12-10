@@ -144,6 +144,9 @@ fun EditorScreen(viewModel: EditorViewModel, onClose: () -> Unit, onSaved: (Long
             if (state.type == EventType.BIRTHDAY || state.type == EventType.YAHRZEIT || state.type == EventType.BAR_BAT_MITZVAH) {
                 GenderChips(state.gender, viewModel::setGender)
             }
+            if (state.type == EventType.BIRTHDAY && state.gender == Gender.MALE) {
+                CheckRow(stringResource(R.string.editor_show_mitzvah), state.showMitzvah, stringResource(R.string.editor_show_mitzvah_desc), viewModel::setShowMitzvah)
+            }
             DateTextField(state.dateText, state.dateParse, viewModel::setDateText, viewModel::pickParsedYear)
             DateSection(state.date, state.yearOptional, viewModel::setDate)
             MoreOptions(state, viewModel)

@@ -957,4 +957,21 @@
     <string name="onboarding_2_body">Every event gets ready-made reminders for its type, including around Shabbat and holidays, and you can change them any time.</string>
     <string name="onboarding_3_title">A greeting with one tap</string>
     <string name="onboarding_3_body">WhatsApp, e-mail or a message: the greeting is ready with the name and dates, and all that is left is to press send.</string>
+    <string name="card_mitzvah_line">Bar Mitzvah: %1$s · %2$s</string>
+    <string name="editor_show_mitzvah">Show the Bar Mitzvah portion on the card</string>
+    <string name="editor_show_mitzvah_desc">Calculated from the Hebrew date: which Shabbat and which portion</string>
+    <string name="view_display">Display</string>
+    <string name="display_cards">Cards</string>
+    <string name="display_compact">Compact list</string>
+    <string name="display_grid">Tiles</string>
+    <string name="view_collapse_all">Collapse all</string>
+    <string name="view_expand_all">Expand all</string>
+    <string name="group_expand">Expand the group</string>
+    <string name="group_collapse">Collapse the group</string>
+    <string name="view_presets">Quick views</string>
+    <string name="preset_months">By month (folded)</string>
+    <string name="preset_hebrew_months">By Hebrew month (folded)</string>
+    <string name="preset_weeks">By week</string>
+    <string name="preset_types">By type (folded)</string>
+    <string name="preset_default">Default</string>
 </resources>

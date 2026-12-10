@@ -9,6 +9,7 @@ import com.ohadsam.specialevents.domain.EventType
 import com.ohadsam.specialevents.domain.UpcomingItem
 import com.ohadsam.specialevents.domain.groups.EventGroup
 import com.ohadsam.specialevents.domain.views.EventJump
+import com.ohadsam.specialevents.domain.views.DisplayMode
 import com.ohadsam.specialevents.domain.views.GroupBy
 import com.ohadsam.specialevents.domain.views.ItemGroup
 import com.ohadsam.specialevents.domain.views.SortBy
@@ -108,8 +109,23 @@ class UpcomingViewModel(
 
     fun setAscending(asc: Boolean) = save { it.copy(upcomingAscending = asc) }
 
+    fun setDisplay(mode: DisplayMode) = save { it.copy(upcomingDisplay = mode) }
+
+    fun setCollapsed(collapsed: Boolean) = save { it.copy(upcomingCollapsed = collapsed) }
+
+    /** A ready-made arrangement in one tap (months folded, weeks, by type...). */
+    fun applyPreset(by: GroupBy, collapsed: Boolean) = save { it.copy(upcomingGroupBy = by, upcomingCollapsed = collapsed) }
+
     /** Resets grouping and order (not the filter) to the defaults. */
-    fun resetView() = save { it.copy(upcomingGroupBy = DEFAULTS.upcomingGroupBy, upcomingSortBy = DEFAULTS.upcomingSortBy, upcomingAscending = DEFAULTS.upcomingAscending) }
+    fun resetView() = save {
+        it.copy(
+            upcomingGroupBy = DEFAULTS.upcomingGroupBy,
+            upcomingSortBy = DEFAULTS.upcomingSortBy,
+            upcomingAscending = DEFAULTS.upcomingAscending,
+            upcomingDisplay = DEFAULTS.upcomingDisplay,
+            upcomingCollapsed = DEFAULTS.upcomingCollapsed,
+        )
+    }
 
     /** "Show in calendar": the calendar tab opens on this day. */
     fun showInCalendar(item: UpcomingItem) {
