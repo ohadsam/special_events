@@ -7,6 +7,8 @@ import com.ohadsam.specialevents.data.prefs.AppSettings
 import com.ohadsam.specialevents.domain.EventType
 import com.ohadsam.specialevents.domain.Tag
 import com.ohadsam.specialevents.domain.UpcomingItem
+import com.ohadsam.specialevents.domain.search.GlobalEntry
+import com.ohadsam.specialevents.domain.search.GlobalSearch
 import com.ohadsam.specialevents.domain.search.NaturalSearch
 import com.ohadsam.specialevents.domain.search.SavedSearch
 import com.ohadsam.specialevents.domain.search.SearchEngine
@@ -69,6 +71,13 @@ class SearchViewModel(private val container: AppContainer) : ViewModel() {
         }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), SearchState())
+
+    /** Settings, screens, guide topics and templates that match the text being typed (the "general" part of the search). */
+    val general: StateFlow<List<GlobalEntry>> = combine(input, container.greetings.customTemplates) { text, custom ->
+        GlobalSearch.search(text, GlobalIndex.build(container.appContext, custom))
+    }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
     /** The text field binds to this directly: going through [state] (a different dispatcher) can drop or reorder fast keystrokes. */
     val typed: StateFlow<String> = input.asStateFlow()

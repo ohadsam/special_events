@@ -49,6 +49,7 @@ import com.ohadsam.specialevents.domain.checklist.Checklist
 import com.ohadsam.specialevents.domain.checklist.ChecklistItem
 import com.ohadsam.specialevents.domain.checklist.ChecklistKind
 import com.ohadsam.specialevents.ui.common.dateLabel
+import com.ohadsam.specialevents.ui.common.numberLabel
 import com.ohadsam.specialevents.ui.common.defaultEmoji
 import com.ohadsam.specialevents.ui.nav.Routes
 import java.time.LocalDate
@@ -95,7 +96,7 @@ class EventWidget : GlanceAppWidget() {
                         Column(GlanceModifier.defaultWeight()) {
                             Text(widgetText(context, settings.hideWidgetDetails, event.title), maxLines = 1, style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Bold))
                             if (next != null) {
-                                Text(dateLabel(next.date, next.hebrew, settings.calendarMode), maxLines = 1, style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 11.sp))
+                                Text(listOfNotNull(dateLabel(next.date, next.hebrew, settings.calendarMode), numberLabel(context, next)).joinToString(" · "), maxLines = 1, style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 11.sp))
                             }
                         }
                         Text(

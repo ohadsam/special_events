@@ -14,6 +14,7 @@ import com.ohadsam.specialevents.domain.UpcomingItem
 import com.ohadsam.specialevents.domain.reminders.DailySummaryLogic
 import com.ohadsam.specialevents.domain.reminders.SoundProfile
 import com.ohadsam.specialevents.ui.common.labelRes
+import com.ohadsam.specialevents.ui.common.numberLabel
 import java.time.LocalDate
 import java.time.ZonedDateTime
 import java.util.concurrent.TimeUnit
@@ -56,7 +57,7 @@ object DailySummary {
     }
 
     private fun names(context: Context, items: List<UpcomingItem>): String =
-        items.joinToString(" · ") { "${it.event.title} (${context.getString(it.event.type.labelRes())})" }
+        items.joinToString(" · ") { "${it.event.title} (${listOfNotNull(context.getString(it.event.type.labelRes()), numberLabel(context, it)).joinToString(" · ")})" }
 }
 
 class DailySummaryWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {

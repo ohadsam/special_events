@@ -88,6 +88,21 @@ fun AppRoot(container: AppContainer, pendingRoute: String? = null, onRouteHandle
     CompositionLocalProvider(LocalOpenGuide provides openGuide) { AppScaffold(container, nav, pendingRoute, onRouteHandled) }
 }
 
+/** Screens the general search can open directly (the `route:` targets of its entries). */
+private fun searchRoute(key: String): String? = when (key) {
+    "groups" -> Routes.GROUPS
+    "templates" -> Routes.TEMPLATES
+    "print" -> Routes.print()
+    "backup" -> Routes.backup()
+    "calendar_sync" -> Routes.CALENDAR_SYNC
+    "year_review" -> Routes.YEAR_REVIEW
+    "reminder_health" -> Routes.REMINDER_HEALTH
+    "import_contacts" -> Routes.IMPORT_CONTACTS
+    "logs" -> Routes.LOGS
+    "guide" -> Routes.guide()
+    else -> null
+}
+
 @Composable
 private fun AppScaffold(container: AppContainer, nav: NavHostController, pendingRoute: String?, onRouteHandled: () -> Unit) {
     val factory = remember { ViewModelFactory(container) }
@@ -259,7 +274,26 @@ private fun AppScaffold(container: AppContainer, nav: NavHostController, pending
                 EditorScreen(vm, onClose = { nav.popBackStack() }, onSaved = { nav.popBackStack() })
             }
             composable(Routes.SEARCH) {
-                SearchScreen(viewModel(factory = factory), onBack = { nav.popBackStack() }, onOpenEvent = { nav.navigate(Routes.detail(it)) })
+                SearchScreen(
+                    viewModel(factory = factory),
+                    onBack = { nav.popBackStack() },
+                    onOpenEvent = { nav.navigate(Routes.detail(it)) },
+                    onOpenTarget = { target ->
+                        val key = target.substringAfter(':')
+                        when (target.substringBefore(':')) {
+                            "guide" -> nav.navigate(Routes.guide(key)) { launchSingleTop = true }
+                            "section" -> {
+                                container.settingsSection.value = key
+                                nav.navigate(TopLevel.SETTINGS.route) {
+                                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            }
+                            else -> searchRoute(key)?.let { route -> nav.navigate(route) { launchSingleTop = true } }
+                        }
+                    },
+                )
             }
             composable(Routes.EVENT_REMINDERS, arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
                 val id = entry.arguments?.getLong("id") ?: 0L

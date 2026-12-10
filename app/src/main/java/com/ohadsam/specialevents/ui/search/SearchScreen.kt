@@ -1,5 +1,6 @@
 package com.ohadsam.specialevents.ui.search
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -56,12 +58,16 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ohadsam.specialevents.R
 import com.ohadsam.specialevents.domain.EventType
+import com.ohadsam.specialevents.domain.search.GlobalEntry
+import com.ohadsam.specialevents.domain.search.GlobalKind
 import com.ohadsam.specialevents.domain.search.SavedSearch
 import com.ohadsam.specialevents.domain.search.SearchStep
 import com.ohadsam.specialevents.domain.search.SearchSuggestions
@@ -76,8 +82,9 @@ import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SearchScreen(viewModel: SearchViewModel, onBack: () -> Unit, onOpenEvent: (Long) -> Unit) {
+fun SearchScreen(viewModel: SearchViewModel, onBack: () -> Unit, onOpenEvent: (Long) -> Unit, onOpenTarget: (String) -> Unit = {}) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val general by viewModel.general.collectAsStateWithLifecycle()
     val typed by viewModel.typed.collectAsStateWithLifecycle()
     val focus = remember { FocusRequester() }
     var filtersOpen by rememberSaveable { mutableStateOf(false) }
@@ -122,6 +129,7 @@ fun SearchScreen(viewModel: SearchViewModel, onBack: () -> Unit, onOpenEvent: (L
                 TextButton(onClick = viewModel::commit, modifier = Modifier.padding(horizontal = 8.dp)) { Text(stringResource(R.string.search_refine)) }
             }
             if (filtersOpen) AdvancedFilters(state, viewModel)
+            GeneralHits(general, onOpenTarget)
             if (state.hasQuery) {
                 Results(state, onOpenEvent)
             } else {
@@ -134,6 +142,34 @@ fun SearchScreen(viewModel: SearchViewModel, onBack: () -> Unit, onOpenEvent: (L
         saving = false
         viewModel.saveCurrent(it)
     })
+}
+
+/** Settings, screens, guide topics and templates matching the typed text, above the events. */
+@Composable
+private fun GeneralHits(hits: List<GlobalEntry>, onOpen: (String) -> Unit) {
+    if (hits.isEmpty()) return
+    Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+        Text(stringResource(R.string.search_general_title), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+        hits.forEach { hit ->
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { onOpen(hit.target) }.padding(vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                SuggestionChip(onClick = { onOpen(hit.target) }, label = { Text(stringResource(hit.kind.labelRes())) })
+                Column(Modifier.weight(1f)) {
+                    Text(hit.title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    hit.subtitle?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                }
+            }
+        }
+    }
+}
+
+private fun GlobalKind.labelRes(): Int = when (this) {
+    GlobalKind.SETTING -> R.string.global_kind_setting
+    GlobalKind.GUIDE -> R.string.global_kind_guide
+    GlobalKind.TEMPLATE -> R.string.global_kind_template
 }
 
 @OptIn(ExperimentalLayoutApi::class)

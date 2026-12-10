@@ -974,4 +974,8 @@
     <string name="preset_weeks">By week</string>
     <string name="preset_types">By type (folded)</string>
     <string name="preset_default">Default</string>
+    <string name="search_general_title">Also found in settings, the guide and templates</string>
+    <string name="global_kind_setting">Setting</string>
+    <string name="global_kind_guide">Guide</string>
+    <string name="global_kind_template">Template</string>
 </resources>

@@ -34,6 +34,7 @@ import com.ohadsam.specialevents.domain.EventTimeline
 import com.ohadsam.specialevents.domain.UpcomingItem
 import com.ohadsam.specialevents.ui.common.dateLabel
 import com.ohadsam.specialevents.ui.common.defaultEmoji
+import com.ohadsam.specialevents.ui.common.numberLabel
 import com.ohadsam.specialevents.ui.nav.Routes
 import java.time.LocalDate
 import kotlinx.coroutines.flow.first
@@ -88,7 +89,7 @@ class UpcomingWidget : GlanceAppWidget() {
             Text(event.iconKey ?: event.type.defaultEmoji(), style = TextStyle(fontSize = 20.sp), modifier = GlanceModifier.padding(end = 8.dp))
             Column(GlanceModifier.defaultWeight()) {
                 Text(widgetText(context, settings.hideWidgetDetails, event.title), maxLines = 1, style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Medium))
-                Text(dateLabel(item.date, item.hebrew, settings.calendarMode), maxLines = 1, style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 11.sp))
+                Text(listOfNotNull(dateLabel(item.date, item.hebrew, settings.calendarMode), numberLabel(context, item)).joinToString(" · "), maxLines = 1, style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 11.sp))
             }
             if (item.daysUntil == 0L) {
                 // Today's event: one tap to the greeting screen, the most common next step.

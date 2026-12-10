@@ -982,4 +982,8 @@
     <string name="preset_weeks">לפי שבועות</string>
     <string name="preset_types">לפי סוג (מכווץ)</string>
     <string name="preset_default">ברירת מחדל</string>
+    <string name="search_general_title">נמצא גם בהגדרות, במדריך ובתבניות</string>
+    <string name="global_kind_setting">הגדרה</string>
+    <string name="global_kind_guide">מדריך</string>
+    <string name="global_kind_template">תבנית</string>
 </resources>
