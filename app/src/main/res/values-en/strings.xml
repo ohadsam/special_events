@@ -978,4 +978,12 @@
     <string name="global_kind_setting">Setting</string>
     <string name="global_kind_guide">Guide</string>
     <string name="global_kind_template">Template</string>
+    <string name="print_kind_book">Designed year book</string>
+    <string name="print_book_hint">12 pages, one per month: the grid, holidays and fasts, and under each page the weekly portion and the candle-lighting and nightfall times of Shabbat and holidays (for the place set in Settings).</string>
+    <string name="print_export_html">Export as an HTML file</string>
+    <string name="times_shabbat">Shabbat</string>
+    <string name="times_candles">candles %1$s</string>
+    <string name="times_nightfall">ends %1$s</string>
+    <string name="times_holy_in">Holiday begins: candles %1$s</string>
+    <string name="times_holy_out">Holiday ends %1$s</string>
 </resources>

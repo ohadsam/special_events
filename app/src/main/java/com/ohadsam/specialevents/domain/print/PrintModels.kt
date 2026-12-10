@@ -42,7 +42,10 @@ data class PrintDay(
     val notes: List<String>,
 )
 
-data class MonthSheet(val title: String, val subtitle: String?, val weekdays: List<String>, val weeks: List<List<PrintDay>>)
+/** One line under a month: a date and what happens then (a Shabbat with its times, a holiday, a fast). */
+data class SheetLine(val date: String, val text: String)
+
+data class MonthSheet(val title: String, val subtitle: String?, val weekdays: List<String>, val weeks: List<List<PrintDay>>, val footer: List<SheetLine> = emptyList())
 
 /** One day of a year-sheet month; [marked] = something is planned, [holiday] = a Jewish holiday or fast. */
 data class YearDay(val number: String, val shabbat: Boolean, val marked: Boolean, val holiday: Boolean)

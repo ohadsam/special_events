@@ -130,6 +130,10 @@ fun PrintScreen(viewModel: PrintViewModel, onBack: () -> Unit) {
                     YearStepper(state.year, viewModel::stepYear)
                     SwitchRow(R.string.print_show_marks, state.showMarks, viewModel::setShowMarks)
                 }
+                PrintKind.BOOK -> {
+                    YearStepper(state.year, viewModel::stepYear)
+                    Text(stringResource(R.string.print_book_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 PrintKind.LIST -> ListOptions(state, viewModel)
             }
 
@@ -161,6 +165,16 @@ fun PrintScreen(viewModel: PrintViewModel, onBack: () -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(stringResource(R.string.print_action)) }
             Text(stringResource(R.string.print_pdf_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedButton(
+                onClick = {
+                    viewModel.exportHtml { file ->
+                        val intent = Intent(Intent.ACTION_SEND).setType("text/html").putExtra(Intent.EXTRA_STREAM, BackupFiles.uriFor(context, file)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        context.startActivity(Intent.createChooser(intent, chooser))
+                    }
+                },
+                enabled = state.html.isNotEmpty() && !state.busy,
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(stringResource(R.string.print_export_html)) }
             if (state.kind == PrintKind.CARD) {
                 OutlinedButton(
                     onClick = {
@@ -281,6 +295,7 @@ private fun kindLabel(k: PrintKind) = when (k) {
     PrintKind.CARD -> R.string.print_kind_card
     PrintKind.MONTH -> R.string.print_kind_month
     PrintKind.YEAR -> R.string.print_kind_year
+    PrintKind.BOOK -> R.string.print_kind_book
     PrintKind.LIST -> R.string.print_kind_list
 }
 

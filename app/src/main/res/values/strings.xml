@@ -986,4 +986,12 @@
     <string name="global_kind_setting">הגדרה</string>
     <string name="global_kind_guide">מדריך</string>
     <string name="global_kind_template">תבנית</string>
+    <string name="print_kind_book">ספר שנה מעוצב</string>
+    <string name="print_book_hint">12 עמודים, עמוד לכל חודש: לוח, חגים וצומות, ובתחתית כל עמוד פרשת השבוע וזמני הדלקת נרות וצאת השבת והחג (לפי המקום שבהגדרות).</string>
+    <string name="print_export_html">ייצוא כקובץ HTML</string>
+    <string name="times_shabbat">שבת</string>
+    <string name="times_candles">הדלקת נרות %1$s</string>
+    <string name="times_nightfall">צאת %1$s</string>
+    <string name="times_holy_in">כניסת החג: הדלקת נרות %1$s</string>
+    <string name="times_holy_out">צאת החג %1$s</string>
 </resources>

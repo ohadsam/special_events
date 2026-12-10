@@ -5,10 +5,12 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.ohadsam.specialevents.AppContainer
 import com.ohadsam.specialevents.R
+import com.ohadsam.specialevents.backup.BackupFiles
 import com.ohadsam.specialevents.calendar.HebrewCalendar
 import com.ohadsam.specialevents.calendar.HebrewNumerals
 import com.ohadsam.specialevents.calendar.Parsha
 import com.ohadsam.specialevents.calendar.ParshaNames
+import com.ohadsam.specialevents.calendar.ZmanimHolyTimes
 import com.ohadsam.specialevents.data.prefs.AppSettings
 import com.ohadsam.specialevents.data.prefs.CalendarMode
 import com.ohadsam.specialevents.domain.CalendarData
@@ -25,8 +27,11 @@ import com.ohadsam.specialevents.domain.print.CardPage
 import com.ohadsam.specialevents.domain.print.CardTheme
 import com.ohadsam.specialevents.domain.print.ListSheet
 import com.ohadsam.specialevents.domain.print.MonthLabels
+import com.ohadsam.specialevents.domain.print.MonthSheet
 import com.ohadsam.specialevents.domain.print.MonthSheetBuilder
 import com.ohadsam.specialevents.domain.print.Paper
+import com.ohadsam.specialevents.domain.print.TimesLabels
+import com.ohadsam.specialevents.domain.print.TimesLines
 import com.ohadsam.specialevents.domain.print.YearLabels
 import com.ohadsam.specialevents.domain.print.YearSheetBuilder
 import com.ohadsam.specialevents.domain.print.PrintFont
@@ -40,6 +45,7 @@ import com.ohadsam.specialevents.domain.views.ViewEngine
 import com.ohadsam.specialevents.domain.views.ViewFilter
 import com.ohadsam.specialevents.domain.views.ViewSpec
 import com.ohadsam.specialevents.greetings.GreetingContexts
+import com.ohadsam.specialevents.location.Places
 import com.ohadsam.specialevents.print.PrintOutput
 import com.ohadsam.specialevents.ui.calendar.markText
 import com.ohadsam.specialevents.ui.common.defaultEmoji
@@ -49,7 +55,9 @@ import com.ohadsam.specialevents.ui.common.gregorianShort
 import com.ohadsam.specialevents.ui.common.hebrewMonthYear
 import com.ohadsam.specialevents.ui.common.labelRes
 import com.ohadsam.specialevents.ui.upcoming.groupTitleText
+import java.time.Instant
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -60,7 +68,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-enum class PrintKind { CARD, MONTH, YEAR, LIST }
+enum class PrintKind { CARD, MONTH, YEAR, BOOK, LIST }
 
 data class PrintState(
     val loading: Boolean = true,
@@ -168,6 +176,17 @@ class PrintViewModel(private val container: AppContainer, private val initialEve
         }
     }
 
+    /** Saves the current page as an .html file (all styles inline, photos embedded) and hands it over for sharing or saving. */
+    fun exportHtml(onReady: (java.io.File) -> Unit) {
+        val html = _state.value.html
+        viewModelScope.launch {
+            val file = withContext(Dispatchers.IO) {
+                BackupFiles.backupFile(context, BackupFiles.fileName("presentsimple-print", "html", LocalDate.now())).also { it.writeText(html, Charsets.UTF_8) }
+            }
+            onReady(file)
+        }
+    }
+
     private fun change(transform: (PrintState) -> PrintState) {
         _state.update(transform)
         rebuild()
@@ -186,6 +205,7 @@ class PrintViewModel(private val container: AppContainer, private val initialEve
                     PrintKind.CARD -> cardHtml(s)
                     PrintKind.MONTH -> monthHtml(s)
                     PrintKind.YEAR -> yearHtml(s)
+                    PrintKind.BOOK -> bookHtml(s)
                     PrintKind.LIST -> listHtml(s)
                 }
             }
@@ -214,20 +234,58 @@ class PrintViewModel(private val container: AppContainer, private val initialEve
         return PrintHtml.card(page, s.style.copy(accent = accent)) to headline
     }
 
-    private fun monthHtml(s: PrintState): Pair<String, String> {
-        val first = s.month
-        val gridFirst = CalendarData.monthGrid(first, settings.calendarMode == CalendarMode.HEBREW, settings.weekStartsOnSunday).let { it.first().first().date to it.last().last().date }
-        val items = EventTimeline.between(s.events, gridFirst.first, gridFirst.second, LocalDate.now(), settings.inIsrael, settings.dateRules).groupBy { it.date }
+    private fun monthSheet(events: List<SpecialEvent>, first: LocalDate, mode: CalendarMode, showMarks: Boolean, withTimes: Boolean): Pair<MonthSheet, String> {
+        val gridFirst = CalendarData.monthGrid(first, mode == CalendarMode.HEBREW, settings.weekStartsOnSunday).let { it.first().first().date to it.last().last().date }
+        val items = EventTimeline.between(
+            events, gridFirst.first, gridFirst.second, LocalDate.now(), settings.inIsrael, settings.dateRules,
+        ).groupBy { it.date }
         val labels = MonthLabels(
             weekdays = { sundayFirst -> weekdayLetters(sundayFirst) },
             mark = { markText(context, it) },
             entry = { item -> (item.event.iconKey ?: item.event.type.defaultEmoji()) + " " + item.event.title + (item.number?.let { " ($it)" } ?: "") },
             parsha = { date -> Parsha.ofShabbat(date, settings.inIsrael)?.let { context.getString(R.string.calendar_parsha, ParshaNames.label(it)) } },
         )
-        val title = if (settings.calendarMode == CalendarMode.HEBREW) hebrewMonthYear(HebrewCalendar.fromLocalDate(first)) else gregorianMonthYear(first)
-        val subtitle = if (settings.calendarMode == CalendarMode.DUAL) hebrewSpan(first) else null
-        val sheet = MonthSheetBuilder.build(first, settings.calendarMode, settings.weekStartsOnSunday, settings.inIsrael, items, labels, title, subtitle, s.showMarks)
+        val title = if (mode == CalendarMode.HEBREW) hebrewMonthYear(HebrewCalendar.fromLocalDate(first)) else gregorianMonthYear(first)
+        val subtitle = if (mode == CalendarMode.DUAL) hebrewSpan(first) else null
+        val sheet = MonthSheetBuilder.build(first, mode, settings.weekStartsOnSunday, settings.inIsrael, items, labels, title, subtitle, showMarks)
+        return (if (withTimes) sheet.copy(footer = TimesLines.build(first, settings.inIsrael, timesLabels())) else sheet) to title
+    }
+
+    /** The clock of the chosen place, used for candle lighting and nightfall in the year book. */
+    private fun timesLabels(): TimesLabels {
+        val place = Places.byId(settings.placeId) ?: Places.JERUSALEM
+        val holy = ZmanimHolyTimes(place, settings.tzeit)
+        val clock = DateTimeFormatter.ofPattern("HH:mm").withZone(place.zone)
+        fun time(at: Instant?) = at?.let(clock::format)
+        return TimesLabels(
+            date = { d -> gregorianShort(d) + " · " + HebrewCalendar.fromLocalDate(d).format(withYear = false) },
+            mark = { markText(context, it) },
+            parsha = { d -> Parsha.ofShabbat(d, settings.inIsrael)?.let { context.getString(R.string.calendar_parsha, ParshaNames.label(it)) } },
+            candles = { d -> time(holy.candleLighting(d)) },
+            nightfall = { d -> time(holy.havdalah(d)) },
+            shabbat = { parsha, candles, nightfall ->
+                listOfNotNull(
+                    parsha ?: context.getString(R.string.times_shabbat),
+                    candles?.let { context.getString(R.string.times_candles, it) },
+                    nightfall?.let { context.getString(R.string.times_nightfall, it) },
+                ).joinToString(" · ")
+            },
+            holyIn = { context.getString(R.string.times_holy_in, it) },
+            holyOut = { context.getString(R.string.times_holy_out, it) },
+        )
+    }
+
+    private fun monthHtml(s: PrintState): Pair<String, String> {
+        val (sheet, title) = monthSheet(s.events, s.month, settings.calendarMode, s.showMarks, withTimes = false)
         return PrintHtml.month(sheet, s.style) to title
+    }
+
+    /** The designed year: twelve month pages, each with its grid, marks, and a list of Shabbat / holiday / fast times under it. */
+    private fun bookHtml(s: PrintState): Pair<String, String> {
+        val mode = if (settings.calendarMode == CalendarMode.HEBREW) CalendarMode.DUAL else settings.calendarMode
+        val sheets = (1..MONTHS_IN_YEAR).map { month -> monthSheet(s.events, LocalDate.of(s.year, month, 1), mode, showMarks = true, withTimes = true).first }
+        val title = context.getString(R.string.print_year_title, s.year)
+        return PrintHtml.book(title, sheets, s.style) to title
     }
 
     private fun yearHtml(s: PrintState): Pair<String, String> {
@@ -284,6 +342,7 @@ class PrintViewModel(private val container: AppContainer, private val initialEve
     }
 
     private companion object {
+        const val MONTHS_IN_YEAR = 12
         const val DAYS_IN_WEEK = 7
     }
 }

@@ -53,21 +53,26 @@ object PrintHtml {
         return page(card.headline, style, css, body)
     }
 
-    fun month(sheet: MonthSheet, style: PrintStyle): String {
-        val ac = accent(style)
-        val css = """
+    private fun monthCss(ac: String) = """
             h1 { text-align: center; color: $ac; margin: 0 0 1mm; font-size: 22pt; }
             .sub { text-align: center; color: #55545c; margin-bottom: 4mm; font-size: 11pt; }
-            table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-            th { background: $ac; color: #fff; padding: 2mm; font-size: 10pt; }
-            td { border: 1px solid #b9b8c1; vertical-align: top; height: 27mm; padding: 1mm 1.5mm; font-size: 8.5pt; }
+            table.sheet { width: 100%; border-collapse: collapse; table-layout: fixed; }
+            table.sheet th { background: $ac; color: #fff; padding: 2mm; font-size: 10pt; }
+            table.sheet td { border: 1px solid #b9b8c1; vertical-align: top; height: 27mm; padding: 1mm 1.5mm; font-size: 8.5pt; }
             td.out { background: #f1f0f4; color: #8b8a93; }
             td.shabbat { background: #ecebf5; }
             .num { display: flex; justify-content: space-between; font-weight: bold; font-size: 11pt; }
             .num span.alt { font-weight: normal; font-size: 8pt; color: #66656e; }
             .entry { margin-top: 0.5mm; }
             .note { color: $ac; font-size: 7.5pt; margin-top: 0.5mm; }
-        """
+            .times { margin-top: 4mm; font-size: 9pt; columns: 2; column-gap: 8mm; }
+            .times div { break-inside: avoid; margin: 0.6mm 0; }
+            .times b { color: $ac; }
+            .page { page-break-after: always; }
+            .page:last-child { page-break-after: auto; }
+    """
+
+    private fun monthBody(sheet: MonthSheet): String {
         val head = sheet.weekdays.joinToString("") { "<th>${escape(it)}</th>" }
         val rows = sheet.weeks.joinToString("") { week ->
             "<tr>" + week.joinToString("") { d ->
@@ -78,10 +83,16 @@ object PrintHtml {
                     d.notes.joinToString("") { """<div class="note">${escape(it)}</div>""" } + "</td>"
             } + "</tr>"
         }
-        val body = "<h1>${escape(sheet.title)}</h1>" + sheet.subtitle?.let { """<div class="sub">${escape(it)}</div>""" }.orEmpty() +
-            "<table><thead><tr>$head</tr></thead><tbody>$rows</tbody></table>"
-        return page(sheet.title, style, css, body)
+        val times = if (sheet.footer.isEmpty()) "" else """<div class="times">${sheet.footer.joinToString("") { "<div><b>${escape(it.date)}</b> · ${escape(it.text)}</div>" }}</div>"""
+        return "<h1>${escape(sheet.title)}</h1>" + sheet.subtitle?.let { """<div class="sub">${escape(it)}</div>""" }.orEmpty() +
+            "<table class=\"sheet\"><thead><tr>$head</tr></thead><tbody>$rows</tbody></table>" + times
     }
+
+    fun month(sheet: MonthSheet, style: PrintStyle): String = page(sheet.title, style, monthCss(accent(style)), monthBody(sheet))
+
+    /** A whole year as one designed sheet per month, each starting a new page, with the times and holidays under its grid. */
+    fun book(title: String, sheets: List<MonthSheet>, style: PrintStyle): String =
+        page(title, style, monthCss(accent(style)), sheets.joinToString("") { """<div class="page">${monthBody(it)}</div>""" })
 
     fun year(sheet: YearSheet, style: PrintStyle): String {
         val ac = accent(style)
