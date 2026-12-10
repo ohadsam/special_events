@@ -114,6 +114,19 @@ fun BackupScreen(viewModel: BackupViewModel, onBack: () -> Unit, openUri: String
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+            Heading(R.string.migrate_title)
+            Text(stringResource(R.string.migrate_desc), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Button(
+                onClick = { viewModel.prepareShare(ExportKind.BACKUP, null) { share(it, ExportKind.BACKUP.mime, backupChooser) } },
+                enabled = !state.busy,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            ) { Text(stringResource(R.string.migrate_send)) }
+            OutlinedButton(
+                onClick = { open.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
+                enabled = !state.busy,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            ) { Text(stringResource(R.string.migrate_receive)) }
+
             Heading(R.string.backup_section_save)
             Text(stringResource(R.string.backup_privacy), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
