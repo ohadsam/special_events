@@ -57,9 +57,9 @@ object FamilyTreeSvg {
             val bw = if (p.id in highlight) 4 else 1.6
             sb.append("""<rect x="${f(n.x)}" y="${f(n.y)}" width="${f(l.nodeWidth)}" height="${f(l.nodeHeight)}" rx="12" fill="${if (dead) "#F0EAF8" else "#FFFFFF"}" stroke="$border" stroke-width="$bw"/>""")
             val cx = n.x + l.nodeWidth / 2f
-            sb.append("""<text x="${f(cx)}" y="${f(n.y + 22)}" text-anchor="middle" font-size="13" font-weight="bold" fill="#1B1B1F" stroke="none" style="unicode-bidi:plaintext">${esc(cut(p.name, NAME_MAX))}</text>""")
+            sb.append("""<text x="${f(cx)}" y="${f(n.y + 22)}" text-anchor="middle" font-size="14.5" font-weight="bold" fill="#1B1B1F" stroke="none" style="unicode-bidi:plaintext">${esc(cut(p.name, NAME_MAX))}</text>""")
             lines(p).take(3).forEachIndexed { i, line ->
-                sb.append("""<text x="${f(cx)}" y="${f(n.y + 40 + i * 14)}" text-anchor="middle" font-size="10" fill="#625B70" stroke="none" style="unicode-bidi:plaintext">${esc(cut(line, LINE_MAX))}</text>""")
+                sb.append("""<text x="${f(cx)}" y="${f(n.y + 40 + i * 14)}" text-anchor="middle" font-size="11.5" fill="#625B70" stroke="none" style="unicode-bidi:plaintext">${esc(cut(line, LINE_MAX))}</text>""")
             }
         }
         sb.append("</g></svg>")

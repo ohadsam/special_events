@@ -36,14 +36,18 @@ object FamilyText {
         return runCatching { if (o.basis == CalendarBasis.HEBREW) HebrewDate(y, o.month, o.day).toLocalDate() else LocalDate.of(y, o.month, o.day) }.getOrNull()
     }
 
-    /** Up to three short lines for a box: born (with age), died (with age at death or years since). */
-    fun lines(context: Context, p: TreePerson, today: LocalDate, mode: CalendarMode): List<String> {
+    /**
+     * Up to three short lines for a box: born (with age), died (with age at death or years since). [compact] keeps a box readable by showing
+     * only one calendar when the setting shows both (the full pair is in the person sheet).
+     */
+    fun lines(context: Context, p: TreePerson, today: LocalDate, mode: CalendarMode, compact: Boolean = true): List<String> {
+        val shown = if (compact && mode == CalendarMode.DUAL) CalendarMode.GREGORIAN else mode
         val out = ArrayList<String>()
         val born = localDate(p.birth)
         val died = localDate(p.death)
-        date(p.birth, mode)?.let { out += context.getString(R.string.tree_born, it) }
+        date(p.birth, shown)?.let { out += context.getString(R.string.tree_born, it) }
         if (p.death != null) {
-            date(p.death, mode)?.let { out += context.getString(R.string.tree_died, it) }
+            date(p.death, shown)?.let { out += context.getString(R.string.tree_died, it) }
             if (born != null && died != null) out += context.getString(R.string.number_age, ChronoUnit.YEARS.between(born, died).toInt())
             else if (died != null) out += context.getString(R.string.number_yahrzeit, ChronoUnit.YEARS.between(died, today).toInt())
         } else if (born != null) {

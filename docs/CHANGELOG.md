@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.40.0
+- עץ משפחה: `domain/family` (`FamilyGraph` – הורה/זוג/אותו אדם, יחסי קרבה; `FamilyLayout` – דורות, זוגות, סידור לפי ממוצע; `FamilyExport` – SVG ו-GEDCOM 5.5.1), טבלת `person_links` (DB v13, הגירה 12→13), `FamilyRepository`, גיבוי/שחזור של הקשרים, מסך `ui/family` (תנועה והגדלה, חיפוש, מיקוד, היקף הכול/אבות/צאצאים, גיליון אדם, הוספת קשר), הדפסה לרוחב (`PrintKind.TREE`), שיתוף SVG/GEDCOM. כניסה: הגדרות ← ברכות ← עץ משפחה, וכן מכרטיס אירוע.
+
 ## 0.39.0
 - חבילת העיצוב השנייה של PresentSimple: טוקני צבע (Theme.kt), סט אייקונים כ-ImageVector (`ui/common/AppIcons.kt`, במקום אייקוני Material שיש להם מקבילה), תגי סוגים בהיר/כהה, איורים (מצבי ריק, הרשאות, עדכון, סיכום שנתי, 5 שלבי פתיחה), אנימציות Compose לפי טבלאות התזמון (chevron-fold, today-pill-pulse, special-age-shine, list-item-enter, fab-press).
 

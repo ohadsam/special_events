@@ -84,8 +84,9 @@ import com.ohadsam.specialevents.ui.theme.SpecialAmber
 private const val MIN_ZOOM = 0.25f
 private const val MAX_ZOOM = 3f
 private const val FIT_MAX = 1.1f
-private const val NAME_UNITS = 13f
-private const val LINE_UNITS = 10f
+private const val MIN_READABLE = 0.8f
+private const val NAME_UNITS = 14.5f
+private const val LINE_UNITS = 11.5f
 private const val PAD_UNITS = 8f
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -223,8 +224,9 @@ private fun TreeCanvas(state: FamilyState, selected: Long?, onSelect: (Long) -> 
         val fit = minOf(view.width / (layout.width * density), view.height / (layout.height * density), FIT_MAX).coerceAtLeast(MIN_ZOOM)
         val focusNode = state.focus?.let { layout.nodeOf(it) }
         if (focusNode == null) {
-            zoom = fit
-            offset = Offset((view.width - layout.width * density * fit) / 2f, (view.height - layout.height * density * fit) / 2f)
+            // Never smaller than readable: a wide tree starts centred and the rest is a pan away.
+            zoom = maxOf(fit, MIN_READABLE)
+            offset = Offset((view.width - layout.width * density * zoom) / 2f, maxOf(0f, (view.height - layout.height * density * zoom) / 2f))
         } else {
             zoom = maxOf(fit, 0.9f).coerceAtMost(FIT_MAX)
             offset = Offset(view.width / 2f - (focusNode.x + layout.nodeWidth / 2f) * density * zoom, view.height / 2f - (focusNode.y + layout.nodeHeight / 2f) * density * zoom)
@@ -326,7 +328,7 @@ private fun PersonSheet(
                     color = MaterialTheme.colorScheme.primary,
                 )
             }
-            FamilyText.lines(ctx, person, state.today, state.settings.calendarMode).forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            FamilyText.lines(ctx, person, state.today, state.settings.calendarMode, compact = false).forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
             graph.spousesOf[person.id].orEmpty().mapNotNull { sid -> graph.coupleOf(person.id, sid)?.let { c -> graph.people[sid] to c } }.forEach { (spouse, couple) ->
                 Text(
                     listOfNotNull(FamilyText.relation(ctx, com.ohadsam.specialevents.domain.family.Relation.SPOUSE, spouse?.gender) + ": " + spouse?.name, FamilyText.weddingLong(ctx, couple, state.today, state.settings.calendarMode)).joinToString(" · "),
