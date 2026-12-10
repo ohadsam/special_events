@@ -18,7 +18,7 @@ enum class PrintFont(val stack: String) {
 enum class CardTheme { CLASSIC, FESTIVE, MINIMAL }
 
 /** How a printout looks. [accent] is "#RRGGBB". */
-data class PrintStyle(val paper: Paper = Paper.A4, val font: PrintFont = PrintFont.SANS, val accent: String = "#4A3AB8")
+data class PrintStyle(val paper: Paper = Paper.A4, val font: PrintFont = PrintFont.SANS, val accent: String = "#4A3AB8", val landscape: Boolean = false)
 
 /** A greeting card page: big emoji, headline, the message, and a small line (dates) at the foot. */
 data class CardPage(

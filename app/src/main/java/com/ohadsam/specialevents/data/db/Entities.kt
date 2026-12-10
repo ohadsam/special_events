@@ -149,6 +149,30 @@ data class ChecklistItemEntity(
     val sortOrder: Int,
 )
 
+/** A tie between two events in the family tree; see `PersonLink` in the domain. A couple/"same person" row is stored once, smaller id first. */
+@Entity(
+    tableName = "person_links",
+    primaryKeys = ["fromId", "toId", "kind"],
+    foreignKeys = [
+        ForeignKey(entity = EventEntity::class, parentColumns = ["id"], childColumns = ["fromId"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(entity = EventEntity::class, parentColumns = ["id"], childColumns = ["toId"], onDelete = ForeignKey.CASCADE),
+    ],
+    indices = [Index("toId")],
+)
+data class PersonLinkEntity(val fromId: Long, val toId: Long, val kind: String, val viaId: Long? = null)
+
+/** A tie between two events in the family tree; see `PersonLink` in the domain. A couple / "same person" row is stored once, smaller id first. */
+@Entity(
+    tableName = "person_links",
+    primaryKeys = ["fromId", "toId", "kind"],
+    foreignKeys = [
+        ForeignKey(entity = EventEntity::class, parentColumns = ["id"], childColumns = ["fromId"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(entity = EventEntity::class, parentColumns = ["id"], childColumns = ["toId"], onDelete = ForeignKey.CASCADE),
+    ],
+    indices = [Index("toId")],
+)
+data class PersonLinkEntity(val fromId: Long, val toId: Long, val kind: String, val viaId: Long? = null)
+
 /** A group of events/people; see `EventGroup` in the domain. List-like fields are stored as newline-separated text, the reminder template as JSON. */
 @Entity(tableName = "event_groups", indices = [Index(value = ["builtInKey"], unique = true)])
 data class EventGroupEntity(

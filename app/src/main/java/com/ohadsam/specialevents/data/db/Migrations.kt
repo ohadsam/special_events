@@ -151,5 +151,20 @@ object Migrations {
         }
     }
 
-    val ALL: Array<Migration> = arrayOf(V1_TO_V2, V2_TO_V3, V3_TO_V4, V4_TO_V5, V5_TO_V6, V6_TO_V7, V7_TO_V8, V8_TO_V9, V9_TO_V10, V10_TO_V11, V11_TO_V12)
+    const val CREATE_PERSON_LINKS =
+        "CREATE TABLE IF NOT EXISTS `person_links` (`fromId` INTEGER NOT NULL, `toId` INTEGER NOT NULL, `kind` TEXT NOT NULL, `viaId` INTEGER, " +
+            "PRIMARY KEY(`fromId`, `toId`, `kind`), " +
+            "FOREIGN KEY(`fromId`) REFERENCES `events`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , " +
+            "FOREIGN KEY(`toId`) REFERENCES `events`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+
+    const val CREATE_PERSON_LINKS_INDEX = "CREATE INDEX IF NOT EXISTS `index_person_links_toId` ON `person_links` (`toId`)"
+
+    val V12_TO_V13 = object : Migration(12, 13) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(CREATE_PERSON_LINKS)
+            db.execSQL(CREATE_PERSON_LINKS_INDEX)
+        }
+    }
+
+    val ALL: Array<Migration> = arrayOf(V1_TO_V2, V2_TO_V3, V3_TO_V4, V4_TO_V5, V5_TO_V6, V6_TO_V7, V7_TO_V8, V8_TO_V9, V9_TO_V10, V10_TO_V11, V11_TO_V12, V12_TO_V13)
 }

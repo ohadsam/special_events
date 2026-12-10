@@ -131,6 +131,7 @@ fun PrintScreen(viewModel: PrintViewModel, onBack: () -> Unit) {
                     YearStepper(state.year, viewModel::stepYear)
                     Text(stringResource(R.string.print_book_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+                PrintKind.TREE -> Text(stringResource(R.string.print_tree_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 PrintKind.LIST -> ListOptions(state, viewModel)
             }
 
@@ -157,7 +158,7 @@ fun PrintScreen(viewModel: PrintViewModel, onBack: () -> Unit) {
                 )
             }
             Button(
-                onClick = { web?.let { PrintOutput.print(context, it, state.jobName.ifBlank { "special-events" }, state.style.paper) } },
+                onClick = { web?.let { PrintOutput.print(context, it, state.jobName.ifBlank { "special-events" }, state.style.paper, state.style.landscape) } },
                 enabled = state.html.isNotEmpty(),
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(stringResource(R.string.print_action)) }
@@ -293,6 +294,7 @@ private fun kindLabel(k: PrintKind) = when (k) {
     PrintKind.MONTH -> R.string.print_kind_month
     PrintKind.YEAR -> R.string.print_kind_year
     PrintKind.BOOK -> R.string.print_kind_book
+    PrintKind.TREE -> R.string.print_kind_tree
     PrintKind.LIST -> R.string.print_kind_list
 }
 

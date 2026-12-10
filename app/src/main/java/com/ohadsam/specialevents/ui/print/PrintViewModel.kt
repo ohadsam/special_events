@@ -19,6 +19,10 @@ import com.ohadsam.specialevents.domain.EventTimeline
 import com.ohadsam.specialevents.domain.EventType
 import com.ohadsam.specialevents.domain.SpecialEvent
 import com.ohadsam.specialevents.domain.UpcomingItem
+import com.ohadsam.specialevents.domain.family.FamilyGraph
+import com.ohadsam.specialevents.domain.family.FamilyLayout
+import com.ohadsam.specialevents.domain.family.FamilyTreeSvg
+import com.ohadsam.specialevents.domain.family.PersonLink
 import com.ohadsam.specialevents.domain.greetings.GreetingCatalog
 import com.ohadsam.specialevents.domain.greetings.GreetingRenderer
 import com.ohadsam.specialevents.domain.greetings.GreetingTemplate
@@ -54,6 +58,7 @@ import com.ohadsam.specialevents.ui.common.gregorianMonthYear
 import com.ohadsam.specialevents.ui.common.gregorianShort
 import com.ohadsam.specialevents.ui.common.hebrewMonthYear
 import com.ohadsam.specialevents.ui.common.labelRes
+import com.ohadsam.specialevents.ui.family.FamilyText
 import com.ohadsam.specialevents.ui.upcoming.groupTitleText
 import java.time.Instant
 import java.time.LocalDate
@@ -68,7 +73,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-enum class PrintKind { CARD, MONTH, YEAR, BOOK, LIST }
+enum class PrintKind { CARD, MONTH, YEAR, BOOK, TREE, LIST }
 
 data class PrintState(
     val loading: Boolean = true,
@@ -99,17 +104,19 @@ data class PrintState(
 )
 
 /** Builds the page for the chosen printout (card, month sheet or list) whenever an option changes. */
-class PrintViewModel(private val container: AppContainer, private val initialEventId: Long?) : ViewModel() {
+class PrintViewModel(private val container: AppContainer, private val initialEventId: Long?, private val startOnTree: Boolean = false) : ViewModel() {
     private val _state = MutableStateFlow(PrintState())
     val state: StateFlow<PrintState> = _state.asStateFlow()
     private val context get() = container.appContext
     private var settings = AppSettings()
     private var membership: Map<Long, Set<Long>> = emptyMap()
+    private var familyLinks: List<PersonLink> = emptyList()
 
     init {
         viewModelScope.launch {
             settings = container.settings.settings.first()
             membership = container.groups.membership.first()
+            familyLinks = container.family.snapshot()
             val events = container.events.allEvents.first().filter { !it.archived }
             val groups = container.groups.groups.first()
             val templates = GreetingCatalog.BUILT_IN + container.greetings.customTemplates.first()
@@ -117,21 +124,21 @@ class PrintViewModel(private val container: AppContainer, private val initialEve
             _state.update {
                 it.copy(
                     loading = false,
-                    kind = if (initialEventId != null) PrintKind.CARD else PrintKind.MONTH,
+                    kind = if (startOnTree) PrintKind.TREE else if (initialEventId != null) PrintKind.CARD else PrintKind.MONTH,
                     month = CalendarData.monthSpan(LocalDate.now(), settings.calendarMode == CalendarMode.HEBREW).first,
                     events = events,
                     groups = groups,
                     allTags = events.flatMap { e -> e.tags.map { t -> t.name } }.distinct().sorted(),
                     cardEventId = chosen,
                     templates = templates,
-                    style = it.style.copy(paper = if (initialEventId != null) Paper.A5 else Paper.A4),
+                    style = it.style.copy(paper = if (initialEventId != null && !startOnTree) Paper.A5 else Paper.A4, landscape = startOnTree),
                 )
             }
             rebuild()
         }
     }
 
-    fun setKind(kind: PrintKind) = change { it.copy(kind = kind, style = it.style.copy(paper = if (kind == PrintKind.CARD) Paper.A5 else Paper.A4)) }
+    fun setKind(kind: PrintKind) = change { it.copy(kind = kind, style = it.style.copy(paper = if (kind == PrintKind.CARD) Paper.A5 else Paper.A4, landscape = kind == PrintKind.TREE)) }
 
     fun setPaper(paper: Paper) = change { it.copy(style = it.style.copy(paper = paper)) }
 
@@ -206,6 +213,7 @@ class PrintViewModel(private val container: AppContainer, private val initialEve
                     PrintKind.MONTH -> monthHtml(s)
                     PrintKind.YEAR -> yearHtml(s)
                     PrintKind.BOOK -> bookHtml(s)
+                    PrintKind.TREE -> treeHtml(s)
                     PrintKind.LIST -> listHtml(s)
                 }
             }
@@ -232,6 +240,23 @@ class PrintViewModel(private val container: AppContainer, private val initialEve
             theme = s.theme,
         )
         return PrintHtml.card(page, s.style.copy(accent = accent)) to headline
+    }
+
+    /** The whole family tree as one landscape page: the same SVG as the export, in the chosen accent colour. */
+    private fun treeHtml(s: PrintState): Pair<String, String> {
+        val title = context.getString(R.string.family_title)
+        val graph = FamilyGraph.build(s.events, familyLinks)
+        val layout = FamilyLayout.compute(graph)
+        val rtl = context.resources.configuration.layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL
+        val svg = FamilyTreeSvg.build(
+            layout,
+            lines = { FamilyText.lines(context, it, LocalDate.now(), settings.calendarMode) },
+            wedding = FamilyText::weddingShort,
+            accent = s.style.accent,
+            rtl = rtl,
+            title = title,
+        )
+        return PrintHtml.tree(title, svg, s.style) to title
     }
 
     private fun monthSheet(events: List<SpecialEvent>, first: LocalDate, mode: CalendarMode, showMarks: Boolean, withTimes: Boolean): Pair<MonthSheet, String> {
@@ -336,9 +361,9 @@ class PrintViewModel(private val container: AppContainer, private val initialEve
         return PrintRow(gregorianShort(item.date) + " · " + item.hebrew.format(withYear = false), item.event.title, context.getString(item.event.type.labelRes()), detail)
     }
 
-    class Factory(private val container: AppContainer, private val eventId: Long?) : ViewModelProvider.Factory {
+    class Factory(private val container: AppContainer, private val eventId: Long?, private val startOnTree: Boolean = false) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
-        override fun <T : ViewModel> create(modelClass: Class<T>): T = PrintViewModel(container, eventId) as T
+        override fun <T : ViewModel> create(modelClass: Class<T>): T = PrintViewModel(container, eventId, startOnTree) as T
     }
 
     private companion object {

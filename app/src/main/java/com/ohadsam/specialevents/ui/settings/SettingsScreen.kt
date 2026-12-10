@@ -53,7 +53,7 @@ import com.ohadsam.specialevents.ui.common.labelRes
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(viewModel: SettingsViewModel, onOpenLogs: () -> Unit, onOpenReminderHealth: () -> Unit, onImportContacts: () -> Unit, onOpenTemplates: () -> Unit, onOpenBackup: () -> Unit, onOpenCalendarSync: () -> Unit, onOpenReview: () -> Unit, onOpenGroups: () -> Unit, onOpenGuide: () -> Unit, onOpenPrint: () -> Unit, requestedSection: String? = null, onSectionShown: () -> Unit = {}) {
+fun SettingsScreen(viewModel: SettingsViewModel, onOpenLogs: () -> Unit, onOpenReminderHealth: () -> Unit, onImportContacts: () -> Unit, onOpenTemplates: () -> Unit, onOpenBackup: () -> Unit, onOpenCalendarSync: () -> Unit, onOpenReview: () -> Unit, onOpenFamily: () -> Unit, onOpenGroups: () -> Unit, onOpenGuide: () -> Unit, onOpenPrint: () -> Unit, requestedSection: String? = null, onSectionShown: () -> Unit = {}) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var showWhatsNew by remember { mutableStateOf(false) }
@@ -177,6 +177,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onOpenLogs: () -> Unit, onOpenR
             SectionHeader(stringResource(R.string.settings_section_greetings), open == "greetings") { open = if (open == "greetings") "" else "greetings" }
             if (open == "greetings") {
                 AboutRow(AppIcons.Groups, R.string.settings_groups, R.string.settings_groups_desc, onOpenGroups)
+                AboutRow(AppIcons.ContactLink, R.string.settings_family, R.string.settings_family_desc, onOpenFamily)
                 AboutRow(AppIcons.ChatBubble, R.string.settings_templates, R.string.settings_templates_desc, onOpenTemplates)
                 TextRow(
                     title = stringResource(R.string.settings_self_phone),

@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
+import com.ohadsam.specialevents.ui.family.FamilyScreen
+import com.ohadsam.specialevents.ui.family.FamilyViewModel
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import com.ohadsam.specialevents.update.Updater
@@ -99,6 +101,7 @@ private fun searchRoute(key: String): String? = when (key) {
     "reminder_health" -> Routes.REMINDER_HEALTH
     "import_contacts" -> Routes.IMPORT_CONTACTS
     "logs" -> Routes.LOGS
+    "family" -> Routes.family()
     "guide" -> Routes.guide()
     else -> null
 }
@@ -245,6 +248,7 @@ private fun AppScaffold(container: AppContainer, nav: NavHostController, pending
                     onOpenBackup = { nav.navigate(Routes.backup()) },
                     onOpenCalendarSync = { nav.navigate(Routes.CALENDAR_SYNC) },
                     onOpenReview = { nav.navigate(Routes.YEAR_REVIEW) },
+                    onOpenFamily = { nav.navigate(Routes.family()) },
                     onOpenGroups = { nav.navigate(Routes.GROUPS) },
                     onOpenPrint = { nav.navigate(Routes.print()) },
                     onOpenGuide = { nav.navigate(Routes.guide()) },
@@ -255,7 +259,7 @@ private fun AppScaffold(container: AppContainer, nav: NavHostController, pending
             composable(Routes.DETAIL, arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
                 val id = entry.arguments?.getLong("id") ?: 0L
                 val vm: DetailViewModel = viewModel(key = "detail-$id", factory = DetailViewModel.Factory(container, id))
-                DetailScreen(vm, onBack = { nav.popBackStack() }, onEdit = { nav.navigate(Routes.editor(id)) }, onEditReminders = { nav.navigate(Routes.eventReminders(id)) }, onGreet = { nav.navigate(Routes.greeting(id)) }, onOpenChecklist = { nav.navigate(Routes.checklist(id)) }, onShare = { nav.navigate(Routes.share(listOf(id))) }, onPrintCard = { nav.navigate(Routes.print(id)) })
+                DetailScreen(vm, onBack = { nav.popBackStack() }, onEdit = { nav.navigate(Routes.editor(id)) }, onEditReminders = { nav.navigate(Routes.eventReminders(id)) }, onGreet = { nav.navigate(Routes.greeting(id)) }, onOpenChecklist = { nav.navigate(Routes.checklist(id)) }, onShare = { nav.navigate(Routes.share(listOf(id))) }, onPrintCard = { nav.navigate(Routes.print(id)) }, onOpenFamily = { nav.navigate(Routes.family(id)) })
             }
             composable(
                 Routes.EDITOR,
@@ -379,11 +383,29 @@ private fun AppScaffold(container: AppContainer, nav: NavHostController, pending
                         type = NavType.LongType
                         defaultValue = -1L
                     },
+                    navArgument("tree") {
+                        type = NavType.BoolType
+                        defaultValue = false
+                    },
                 ),
             ) { entry ->
                 val eventId = entry.arguments?.getLong("event")?.takeIf { it >= 0 }
-                val vm: PrintViewModel = viewModel(key = "print-$eventId", factory = PrintViewModel.Factory(container, eventId))
+                val tree = entry.arguments?.getBoolean("tree") == true
+                val vm: PrintViewModel = viewModel(key = "print-$eventId-$tree", factory = PrintViewModel.Factory(container, eventId, tree))
                 PrintScreen(vm, onBack = { nav.popBackStack() })
+            }
+            composable(
+                Routes.FAMILY,
+                arguments = listOf(
+                    navArgument("focus") {
+                        type = NavType.LongType
+                        defaultValue = -1L
+                    },
+                ),
+            ) { entry ->
+                val focus = entry.arguments?.getLong("focus")?.takeIf { it >= 0 }
+                val vm: FamilyViewModel = viewModel(key = "family-$focus", factory = FamilyViewModel.Factory(container, focus))
+                FamilyScreen(vm, onBack = { nav.popBackStack() }, onOpenEvent = { nav.navigate(Routes.detail(it)) }, onPrint = { nav.navigate(Routes.print(tree = true)) })
             }
             composable(Routes.GROUPS) {
                 GroupsScreen(viewModel(factory = GroupsViewModel.Factory(container)), onBack = { nav.popBackStack() }, onOpenGroup = { nav.navigate(Routes.group(it)) })

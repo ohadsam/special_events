@@ -39,10 +39,11 @@ object PrintOutput {
     }
 
     /** Opens the system print dialog for what [webView] shows; "Save as PDF" is one of its printers. */
-    fun print(context: Context, webView: WebView, jobName: String, paper: Paper) {
+    fun print(context: Context, webView: WebView, jobName: String, paper: Paper, landscape: Boolean = false) {
         val manager = context.getSystemService(Context.PRINT_SERVICE) as PrintManager
         val size = if (paper == Paper.A5) PrintAttributes.MediaSize.ISO_A5 else PrintAttributes.MediaSize.ISO_A4
-        manager.print(jobName, webView.createPrintDocumentAdapter(jobName), PrintAttributes.Builder().setMediaSize(size).build())
+        val media = if (landscape) size.asLandscape() else size
+        manager.print(jobName, webView.createPrintDocumentAdapter(jobName), PrintAttributes.Builder().setMediaSize(media).build())
     }
 
     /** A small round-able JPEG of an event's photo as a `data:` URI, or null when there is none. */

@@ -1,6 +1,7 @@
 package com.ohadsam.specialevents.ui.detail
 
 import com.ohadsam.specialevents.domain.EventType
+import com.ohadsam.specialevents.domain.family.FamilyGraph
 import com.ohadsam.specialevents.ui.common.AppIcons
 import com.ohadsam.specialevents.ui.common.GlowingFlame
 import com.ohadsam.specialevents.ui.help.HelpTopic
@@ -76,7 +77,7 @@ import com.ohadsam.specialevents.ui.upcoming.milestoneLabel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun DetailScreen(viewModel: DetailViewModel, onBack: () -> Unit, onEdit: () -> Unit, onEditReminders: () -> Unit, onGreet: () -> Unit, onOpenChecklist: () -> Unit, onShare: () -> Unit, onPrintCard: () -> Unit) {
+fun DetailScreen(viewModel: DetailViewModel, onBack: () -> Unit, onEdit: () -> Unit, onEditReminders: () -> Unit, onGreet: () -> Unit, onOpenChecklist: () -> Unit, onShare: () -> Unit, onPrintCard: () -> Unit, onOpenFamily: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var menuOpen by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
@@ -202,6 +203,11 @@ fun DetailScreen(viewModel: DetailViewModel, onBack: () -> Unit, onEdit: () -> U
                     Text(
                         if (state.checklist.total == 0) stringResource(R.string.detail_checklist) else stringResource(R.string.detail_checklist_progress, state.checklist.done, state.checklist.total),
                     )
+                }
+            }
+            if (event.type in FamilyGraph.PERSON_TYPES) {
+                Section(stringResource(R.string.family_title)) {
+                    OutlinedButton(onClick = onOpenFamily, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.family_open_tree)) }
                 }
             }
             event.notes?.let { Section(stringResource(R.string.detail_section_notes)) { Text(it, style = MaterialTheme.typography.bodyLarge) } }

@@ -18,6 +18,7 @@ class BackupRepository(
     private val checklists: ChecklistRepository,
     private val greetings: GreetingRepository,
     private val groups: GroupRepository,
+    private val family: FamilyRepository,
 ) {
     suspend fun snapshot(): BackupData = BackupData(
         events = events.allEvents.first(),
@@ -26,6 +27,7 @@ class BackupRepository(
         templates = greetings.customTemplates.first(),
         groups = groups.snapshot().first,
         members = groups.snapshot().second.map { it.eventId to it.groupId },
+        links = family.snapshot(),
     )
 
     suspend fun preview(incoming: BackupData, mode: ImportMode): ImportPreview =
@@ -65,6 +67,8 @@ class BackupRepository(
         }
         incoming.checklist.forEach { i -> idMap[i.eventId]?.let { checklists.save(i.copy(id = 0, eventId = it)) } }
         importTemplates(incoming, groupIds)
+        // Family ties follow their events to the new ids; a tie whose event was not added (a duplicate) is dropped.
+        family.addAll(incoming.links.mapNotNull { l -> idMap[l.fromId]?.let { f -> idMap[l.toId]?.let { t -> l.copy(fromId = f, toId = t, viaId = l.viaId?.let(idMap::get)) } } })
         added
     }
 

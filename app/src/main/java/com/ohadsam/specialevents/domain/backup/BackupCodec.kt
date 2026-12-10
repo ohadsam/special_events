@@ -12,6 +12,8 @@ import com.ohadsam.specialevents.domain.SpecialEvent
 import com.ohadsam.specialevents.domain.Tag
 import com.ohadsam.specialevents.domain.checklist.ChecklistItem
 import com.ohadsam.specialevents.domain.checklist.ChecklistKind
+import com.ohadsam.specialevents.domain.family.LinkKind
+import com.ohadsam.specialevents.domain.family.PersonLink
 import com.ohadsam.specialevents.domain.greetings.GreetingTemplate
 import com.ohadsam.specialevents.domain.groups.EventGroup
 import com.ohadsam.specialevents.domain.reminders.Channel
@@ -75,6 +77,7 @@ object BackupCodec {
             put("templates", JsonArray(data.templates.map(::templateJson)))
             put("groups", JsonArray(data.groups.map(::groupJson)))
             put("members", JsonArray(data.members.map { (e, g) -> buildJsonObject { put("eventId", e); put("groupId", g) } }))
+            put("links", JsonArray(data.links.map { l -> buildJsonObject { put("from", l.fromId); put("to", l.toId); put("kind", l.kind.name); l.viaId?.let { put("via", it) } } }))
         },
     )
 
@@ -95,7 +98,17 @@ object BackupCodec {
             read<ChecklistItem>("checklist") { parseItem(it) },
             read<GreetingTemplate>("templates") { parseTemplate(it) },
             read<EventGroup>("groups") { parseGroup(it) },
-        ).copy(members = read<Pair<Long, Long>>("members") { m -> (m.long("eventId") ?: return@read null) to (m.long("groupId") ?: return@read null) })
+        ).copy(
+            members = read<Pair<Long, Long>>("members") { m -> (m.long("eventId") ?: return@read null) to (m.long("groupId") ?: return@read null) },
+            links = read<PersonLink>("links") { l ->
+                PersonLink(
+                    l.long("from") ?: return@read null,
+                    l.long("to") ?: return@read null,
+                    LinkKind.entries.firstOrNull { it.name == l.str("kind") } ?: return@read null,
+                    l.long("via"),
+                )
+            },
+        )
         return DecodeResult.Ok(data, root.str("exportedAt"), skipped, root.str("kind") ?: KIND_BACKUP)
     }
 

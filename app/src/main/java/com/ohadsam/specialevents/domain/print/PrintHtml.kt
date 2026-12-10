@@ -21,7 +21,7 @@ object PrintHtml {
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>${escape(title)}</title>
         <style>
-        @page { size: ${style.paper.css}; margin: 12mm; }
+        @page { size: ${style.paper.css}${if (style.landscape) " landscape" else ""}; margin: 12mm; }
         * { box-sizing: border-box; }
         html, body { margin: 0; padding: 0; }
         body { font-family: ${style.font.stack}; color: #1b1b1f; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -93,6 +93,15 @@ object PrintHtml {
     /** A whole year as one designed sheet per month, each starting a new page, with the times and holidays under its grid. */
     fun book(title: String, sheets: List<MonthSheet>, style: PrintStyle): String =
         page(title, style, monthCss(accent(style)), sheets.joinToString("") { """<div class="page">${monthBody(it)}</div>""" })
+
+    /** The family tree: a title and the SVG picture scaled to the page width (the page is landscape). */
+    fun tree(title: String, svg: String, style: PrintStyle): String {
+        val css = """
+            .tree svg { width: 100%; height: auto; max-height: 175mm; }
+            h1 { text-align: center; color: ${accent(style)}; margin: 0 0 3mm; font-size: 20pt; }
+        """
+        return page(title, style, css, """<div class="tree">$svg</div>""")
+    }
 
     fun year(sheet: YearSheet, style: PrintStyle): String {
         val ac = accent(style)

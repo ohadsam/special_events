@@ -131,6 +131,21 @@ interface ChecklistDao {
 }
 
 @Dao
+interface FamilyDao {
+    @Query("SELECT * FROM person_links")
+    fun observeLinks(): Flow<List<PersonLinkEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(link: PersonLinkEntity)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertAll(links: List<PersonLinkEntity>)
+
+    @Query("DELETE FROM person_links WHERE fromId = :fromId AND toId = :toId AND kind = :kind")
+    suspend fun delete(fromId: Long, toId: Long, kind: String)
+}
+
+@Dao
 interface GroupDao {
     @Query("SELECT * FROM event_groups ORDER BY sortOrder, id")
     fun observeGroups(): Flow<List<EventGroupEntity>>
