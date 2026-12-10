@@ -49,6 +49,7 @@ class SmokeTest {
         // Settings sections are collapsed accordions: open the one that holds the entry first.
         listOf(
             Triple(R.string.settings_groups, R.string.settings_section_greetings, R.string.groups_title),
+            Triple(R.string.settings_family, R.string.settings_section_greetings, R.string.family_title),
             Triple(R.string.settings_print, R.string.settings_section_backup, R.string.print_title),
             Triple(R.string.settings_backup, R.string.settings_section_backup, R.string.backup_title),
             Triple(R.string.settings_guide, R.string.settings_section_general, R.string.guide_title),
