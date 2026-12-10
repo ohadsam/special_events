@@ -16,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -32,6 +33,7 @@ import com.ohadsam.specialevents.ui.common.EventAvatar
 import com.ohadsam.specialevents.ui.common.badgeRes
 import com.ohadsam.specialevents.ui.common.dateLabel
 import com.ohadsam.specialevents.ui.common.defaultEmoji
+import com.ohadsam.specialevents.ui.common.foldRotation
 import com.ohadsam.specialevents.ui.common.labelRes
 
 private val AVATAR_COMPACT = 36.dp
@@ -47,7 +49,7 @@ fun GroupHeader(title: String, collapsed: Boolean, foldable: Boolean, onToggle: 
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-        if (foldable) Icon(if (collapsed) AppIcons.ChevronDown else AppIcons.ChevronUp, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        if (foldable) Icon(AppIcons.ChevronDown, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.rotate(foldRotation(open = !collapsed)))
     }
 }
 

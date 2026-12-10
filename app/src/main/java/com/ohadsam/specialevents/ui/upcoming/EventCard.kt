@@ -50,6 +50,8 @@ import com.ohadsam.specialevents.ui.common.defaultEmoji
 import com.ohadsam.specialevents.ui.common.gregorianShort
 import com.ohadsam.specialevents.ui.common.badgeRes
 import com.ohadsam.specialevents.ui.common.labelRes
+import com.ohadsam.specialevents.ui.common.pulse
+import com.ohadsam.specialevents.ui.common.sheenOnce
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -153,7 +155,7 @@ private fun MilestoneBadge(text: String, major: Boolean, special: Boolean = true
     Surface(
         shape = MaterialTheme.shapes.small,
         color = if (major) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-        modifier = Modifier.padding(top = 6.dp),
+        modifier = Modifier.padding(top = 6.dp).then(if (special) Modifier.clip(MaterialTheme.shapes.small).sheenOnce() else Modifier),
     ) {
         Text(
             (if (!special) "" else if (major) "🎉 " else "✨ ") + text,
@@ -167,6 +169,7 @@ private fun MilestoneBadge(text: String, major: Boolean, special: Boolean = true
 internal fun CountdownPill(days: Long) {
     val today = days == 0L
     Surface(
+        modifier = if (today) Modifier.pulse() else Modifier,
         shape = MaterialTheme.shapes.large,
         color = if (today) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceVariant,
     ) {

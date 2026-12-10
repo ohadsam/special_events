@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.39.0
+- חבילת העיצוב השנייה של PresentSimple: טוקני צבע (Theme.kt), סט אייקונים כ-ImageVector (`ui/common/AppIcons.kt`, במקום אייקוני Material שיש להם מקבילה), תגי סוגים בהיר/כהה, איורים (מצבי ריק, הרשאות, עדכון, סיכום שנתי, 5 שלבי פתיחה), אנימציות Compose לפי טבלאות התזמון (chevron-fold, today-pill-pulse, special-age-shine, list-item-enter, fab-press).
+
 ## 0.38.0
 - חיפוש כללי (הגדרות/מסכים/מדריך/תבניות; `domain/search/GlobalSearch`, `ui/search/GlobalIndex`); תצוגות לרשימת האירועים (`DisplayMode`: כרטיסים / צפוף / משבצות), קבוצות מתקפלות, תצוגות מהירות; צ'יפ גיל/שנים מיוחד לתאריכים מיוחדים, גם בווידג'טים ובסיכום יומי; פרשת בר מצווה בכרטיס יום ההולדת של בנים (שדה `showMitzvah`, DB v12); הדפסה: ספר שנה מעוצב (`PrintKind.BOOK`, `TimesLines`) וייצוא HTML.
 

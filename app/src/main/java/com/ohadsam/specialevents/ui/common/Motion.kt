@@ -5,11 +5,14 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,9 +28,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathMeasure
@@ -43,6 +49,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.ohadsam.specialevents.R
+import kotlinx.coroutines.delay
 
 /*
  * Small decorative motions from the PresentSimple brand set (timing tables in the brand pack). Every one is a still icon when the
@@ -215,4 +222,85 @@ fun SendCheck(modifier: Modifier = Modifier.size(width = 44.dp, height = 36.dp))
             }
         }
     }
+}
+
+private const val PRESS_SCALE = 0.94f
+private const val PRESS_MS = 120
+private const val PULSE_SCALE = 1.035f
+private const val PULSE_MS = 1600
+private const val SHEEN_MS = 1200
+private const val SHEEN_BAND = 0.45f
+private const val SHEEN_ALPHA = 0.55f
+private const val ENTER_MS = 220
+private const val ENTER_STAGGER_MS = 40L
+private const val ENTER_OFFSET_DP = 12f
+private const val ENTER_MAX = 10
+private const val FOLD_MS = 200
+
+/** A button that squashes to 94% while pressed (120 ms). */
+@Composable
+fun Modifier.pressScale(source: InteractionSource): Modifier {
+    val pressed by source.collectIsPressedAsState()
+    val reduced = rememberReducedMotion()
+    val s by animateFloatAsState(if (pressed && !reduced) PRESS_SCALE else 1f, tween(PRESS_MS), label = "press")
+    return scale(s)
+}
+
+/** A very subtle breathing (1.6 s loop, 3.5%) for what is happening today; still when animations are off. */
+@Composable
+fun Modifier.pulse(): Modifier {
+    val reduced = rememberReducedMotion()
+    val s by rememberInfiniteTransition(label = "pulse").animateFloat(
+        1f,
+        if (reduced) 1f else PULSE_SCALE,
+        infiniteRepeatable(tween(PULSE_MS, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "scale",
+    )
+    return scale(s)
+}
+
+/** A light band that sweeps once across a milestone chip when it appears (1.2 s). Clip the chip to its shape first. */
+@Composable
+fun Modifier.sheenOnce(): Modifier {
+    val reduced = rememberReducedMotion()
+    val t = remember { Animatable(if (reduced) 1f else 0f) }
+    LaunchedEffect(Unit) { if (!reduced) t.animateTo(1f, tween(SHEEN_MS, easing = FastOutSlowInEasing)) }
+    return drawWithContent {
+        drawContent()
+        val p = t.value
+        if (p > 0f && p < 1f) {
+            val band = size.width * SHEEN_BAND
+            val x = -band + (size.width + band) * p
+            drawRect(
+                Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = SHEEN_ALPHA), Color.Transparent), startX = x, endX = x + band),
+                topLeft = Offset(x, 0f),
+                size = Size(band, size.height),
+            )
+        }
+    }
+}
+
+/** The first ten items of a list slide up 12 dp and fade in, 40 ms apart (220 ms each). Later items just appear. */
+@Composable
+fun Modifier.enterItem(index: Int): Modifier {
+    val enabled = index < ENTER_MAX && !rememberReducedMotion()
+    val progress = remember { Animatable(if (enabled) 0f else 1f) }
+    LaunchedEffect(Unit) {
+        if (enabled) {
+            delay(index * ENTER_STAGGER_MS)
+            progress.animateTo(1f, tween(ENTER_MS, easing = FastOutSlowInEasing))
+        }
+    }
+    return graphicsLayer {
+        alpha = progress.value
+        translationY = (1f - progress.value) * ENTER_OFFSET_DP * density
+    }
+}
+
+/** Rotation of a down-pointing chevron for a fold/unfold control: 0 when folded, 180 degrees when open (200 ms). */
+@Composable
+fun foldRotation(open: Boolean): Float {
+    val reduced = rememberReducedMotion()
+    val angle by animateFloatAsState(if (open) 180f else 0f, if (reduced) tween(0) else tween(FOLD_MS, easing = FastOutSlowInEasing), label = "fold")
+    return angle
 }

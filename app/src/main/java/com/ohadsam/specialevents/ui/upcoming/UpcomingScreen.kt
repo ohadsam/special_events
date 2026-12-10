@@ -1,12 +1,16 @@
 package com.ohadsam.specialevents.ui.upcoming
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.itemsIndexed
 import com.ohadsam.specialevents.domain.UpcomingItem
 import com.ohadsam.specialevents.domain.views.DisplayMode
 import com.ohadsam.specialevents.ui.common.AppIcons
 import com.ohadsam.specialevents.ui.common.Illustration
+import com.ohadsam.specialevents.ui.common.enterItem
 import com.ohadsam.specialevents.ui.common.icon
+import com.ohadsam.specialevents.ui.common.pressScale
 import com.ohadsam.specialevents.ui.help.TooltipIconButton
 import com.ohadsam.specialevents.ui.help.HelpTopic
 import com.ohadsam.specialevents.ui.help.HelpButton
@@ -145,9 +149,11 @@ fun UpcomingContent(
         },
         floatingActionButton = {
             val addLabel = stringResource(R.string.action_add_event)
+            val press = remember { MutableInteractionSource() }
             ExtendedFloatingActionButton(
                 onClick = onAddEvent,
-                modifier = Modifier.semantics { contentDescription = addLabel },
+                interactionSource = press,
+                modifier = Modifier.pressScale(press).semantics { contentDescription = addLabel },
                 icon = { Icon(AppIcons.Add, contentDescription = null) },
                 text = { Text(stringResource(R.string.action_add_event)) },
             )
@@ -245,13 +251,14 @@ private fun Body(state: UpcomingState, actions: ViewActions, onAddEvent: () -> U
                     if (collapsed) return@forEach
                     fun greeted(item: UpcomingItem) = (item.event.id to item.date.toEpochDay()) in state.greeted
                     when (display) {
-                        DisplayMode.CARDS -> items(groupItems, key = { "$group-${it.event.id}-${it.kind}-${it.date}" }) { item ->
+                        DisplayMode.CARDS -> itemsIndexed(groupItems, key = { _, it -> "$group-${it.event.id}-${it.kind}-${it.date}" }) { index, item ->
                             EventCard(
                                 item,
                                 state.settings.calendarMode,
                                 onClick = { onOpenEvent(item.event.id) },
                                 greeted = greeted(item),
                                 onShowInCalendar = { actions.showInCalendar(item) },
+                                modifier = Modifier.enterItem(index),
                                 inIsrael = state.settings.inIsrael,
                                 rules = state.settings.dateRules,
                             )
