@@ -188,4 +188,20 @@ class DateTextParserTest {
         assertEquals(1980, aged.year)
         assertEquals(46, ok("17 October, 46 years old").age)
     }
+
+    @Test
+    fun readsDatesRelativeToToday() {
+        // today = 2026-10-18
+        fun ymd(text: String) = ok(text).let { listOf(it.year, it.month, it.day) }
+        assertEquals(listOf(2026, 10, 17), ymd("אתמול"))
+        assertEquals(listOf(2026, 10, 16), ymd("שלשום"))
+        assertEquals(listOf(2026, 10, 4), ymd("לפני שבועיים"))
+        assertEquals(listOf(2026, 7, 18), ymd("לפני 3 חודשים"))
+        assertEquals(listOf(2023, 10, 18), ymd("לפני 3 שנים"))
+        assertEquals(listOf(2026, 10, 17), ymd("yesterday"))
+        assertEquals(listOf(2026, 10, 4), ymd("2 weeks ago"))
+        assertEquals(listOf(2025, 10, 18), ymd("a year ago"))
+        assertEquals(listOf(2026, 9, 18), ymd("last month"))
+        assertEquals(null, ok("לפני שבועיים").age)
+    }
 }

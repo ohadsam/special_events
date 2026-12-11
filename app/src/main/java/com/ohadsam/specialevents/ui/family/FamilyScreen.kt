@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -39,6 +39,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -49,8 +50,11 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -65,13 +69,16 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ohadsam.specialevents.R
+import com.ohadsam.specialevents.contacts.PhotoStore
 import com.ohadsam.specialevents.domain.SpecialEvent
+import com.ohadsam.specialevents.domain.family.BranchColors
 import com.ohadsam.specialevents.domain.family.EdgeKind
 import com.ohadsam.specialevents.domain.family.LinkKind
 import com.ohadsam.specialevents.domain.family.PersonLink
@@ -80,6 +87,8 @@ import com.ohadsam.specialevents.domain.family.TreeScope
 import com.ohadsam.specialevents.ui.common.AppIcons
 import com.ohadsam.specialevents.ui.common.Illustration
 import com.ohadsam.specialevents.ui.theme.SpecialAmber
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private const val MIN_ZOOM = 0.25f
 private const val MAX_ZOOM = 3f
@@ -88,6 +97,8 @@ private const val MIN_READABLE = 0.8f
 private const val NAME_UNITS = 14.5f
 private const val LINE_UNITS = 11.5f
 private const val PAD_UNITS = 8f
+private const val PHOTO_R = 15f
+private const val PHOTO_PX = 96
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -259,6 +270,16 @@ private fun TreeCanvas(state: FamilyState, selected: Long?, onSelect: (Long) -> 
     val ink = MaterialTheme.colorScheme.onSurface
     val soft = MaterialTheme.colorScheme.onSurfaceVariant
     val heart = MaterialTheme.colorScheme.tertiary
+    // A colour per family branch (the same ones the printed tree uses) and the small round photos, loaded off the main thread.
+    val branch = remember(state.graph) { BranchColors.assign(state.graph).mapValues { (_, hex) -> Color(android.graphics.Color.parseColor(hex)) } }
+    val photos by produceState(emptyMap<Long, ImageBitmap>(), state.graph, state.events) {
+        value = withContext(Dispatchers.IO) {
+            val byId = state.events.associateBy { it.id }
+            state.graph.people.values.mapNotNull { p ->
+                p.eventIds.firstNotNullOfOrNull { byId[it]?.photoUri }?.let { PhotoStore.thumb(it, PHOTO_PX) }?.let { p.id to it.asImageBitmap() }
+            }.toMap()
+        }
+    }
     Canvas(
         Modifier.fillMaxSize().clipToBounds().onSizeChanged { view = it }
             .pointerInput(Unit) {
@@ -295,12 +316,25 @@ private fun TreeCanvas(state: FamilyState, selected: Long?, onSelect: (Long) -> 
                 val size = Size(layout.nodeWidth, layout.nodeHeight)
                 drawRoundRect(if (dead) tonal else surface, topLeft, size, CornerRadius(12f))
                 drawRoundRect(
-                    if (matched) SpecialAmber else primary,
+                    if (matched) SpecialAmber else branch[p.id] ?: primary,
                     topLeft,
                     size,
                     CornerRadius(12f),
                     style = Stroke(width = if (matched || isFocus || p.id == selected) 4f else 1.6f),
                 )
+                if (dead) {
+                    // A small memorial candle in the corner (the printed tree draws the same one).
+                    drawRoundRect(soft, Offset(n.x + layout.nodeWidth - 14f, n.y + 11f), Size(5f, 9f), CornerRadius(1f))
+                    drawOval(SpecialAmber, Offset(n.x + layout.nodeWidth - 13.3f, n.y + 6f), Size(3.6f, 6f))
+                }
+                photos[p.id]?.let { bmp ->
+                    val r = PHOTO_R
+                    val circle = Path().apply { addOval(androidx.compose.ui.geometry.Rect(n.x - r / 2f, n.y - r / 2f, n.x + 3f * r / 2f, n.y + 3f * r / 2f)) }
+                    clipPath(circle) {
+                        drawImage(bmp, dstOffset = IntOffset((n.x - r / 2f).toInt(), (n.y - r / 2f).toInt()), dstSize = IntSize((2 * r).toInt(), (2 * r).toInt()))
+                    }
+                    drawCircle(branch[p.id] ?: primary, r, Offset(n.x + r / 2f, n.y + r / 2f), style = Stroke(width = 1.6f))
+                }
                 val maxW = ((layout.nodeWidth - 2 * PAD_UNITS)).toInt()
                 val nameStyle = TextStyle(fontSize = (NAME_UNITS / density).sp, fontWeight = FontWeight.Bold, color = ink, textAlign = TextAlign.Center)
                 val nameText = measurer.measure(p.name, nameStyle, maxLines = 1, overflow = TextOverflow.Ellipsis, constraints = Constraints(maxWidth = maxW))

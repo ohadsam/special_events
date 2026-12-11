@@ -68,6 +68,11 @@ object DateTextParser {
 
         val afterSunset = AFTER_SUNSET.containsMatchIn(t)
         t = t.replace(AFTER_SUNSET, " ")
+        // "yesterday", "לפני שבועיים": read before the age pattern can mistake "3 שנים" for an age.
+        RelativeDate.read(t, today)?.let { d ->
+            val found = Core.Found(CalendarBasis.GREGORIAN, d.year, d.monthValue, d.dayOfMonth)
+            return DateParse.Ok(finish(found, afterSunset, null, null, today, warnings) ?: return DateParse.Failure(DateParseError.INVALID_DATE))
+        }
         val age = AGE.find(t)?.let { m -> m.groups.drop(1).firstNotNullOfOrNull { it?.value }?.toIntOrNull()?.takeIf { it in 0..MAX_AGE } }
         t = t.replace(AGE, " ")
         val weekday = WEEKDAY.find(t)?.let { m -> WEEKDAYS[m.groups[1]?.value ?: m.groups[2]?.value ?: m.groups[3]?.value] }
