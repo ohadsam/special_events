@@ -1,14 +1,21 @@
 package com.ohadsam.specialevents.data
 
+import android.content.Context
+import android.net.Uri
 import androidx.room.withTransaction
 import com.ohadsam.specialevents.contacts.PhotoStore
 import com.ohadsam.specialevents.data.db.AppDatabase
 import com.ohadsam.specialevents.domain.TextSearch
+import com.ohadsam.specialevents.data.prefs.SettingsRepository
+import com.ohadsam.specialevents.domain.backup.BackupCodec
 import com.ohadsam.specialevents.domain.backup.BackupData
+import com.ohadsam.specialevents.domain.backup.TransferSettings
 import com.ohadsam.specialevents.domain.backup.BackupPlanner
 import com.ohadsam.specialevents.domain.backup.ImportMode
 import com.ohadsam.specialevents.domain.backup.ImportPreview
 import com.ohadsam.specialevents.domain.people.PersonCard
+import java.io.File
+import java.util.Base64
 import kotlinx.coroutines.flow.first
 
 /** Reads everything for a backup and writes an imported backup back, all-or-nothing. */
@@ -21,8 +28,28 @@ class BackupRepository(
     private val groups: GroupRepository,
     private val family: FamilyRepository,
     private val people: PeopleRepository,
+    private val settings: SettingsRepository,
+    private val appContext: Context,
 ) {
-    suspend fun snapshot(): BackupData = BackupData(
+    /** [complete] also reads the photos (as long as they fit, see `BackupCodec.MAX_PHOTO_CHARS`) and the transferable settings. */
+    suspend fun snapshot(complete: Boolean = false): BackupData = snapshotBase().let { base ->
+        if (!complete) return@let base
+        var budget = BackupCodec.MAX_PHOTO_CHARS
+        fun photo(uri: String?): String? {
+            val bytes = uri?.let { runCatching { File(Uri.parse(it).path ?: return null).readBytes() }.getOrNull() } ?: return null
+            val b64 = Base64.getEncoder().encodeToString(bytes)
+            if (b64.length > budget) return null
+            budget -= b64.length
+            return b64
+        }
+        base.copy(
+            eventPhotos = base.events.mapNotNull { e -> photo(e.photoUri)?.let { e.id to it } }.toMap(),
+            personPhotos = base.people.mapNotNull { p -> photo(p.photoUri)?.let { p.id to it } }.toMap(),
+            settings = TransferSettings.toMap(settings.settings.first()),
+        )
+    }
+
+    private suspend fun snapshotBase(): BackupData = BackupData(
         events = events.allEvents.first(),
         rules = reminders.snapshot(),
         checklist = checklists.snapshot(),
@@ -37,15 +64,23 @@ class BackupRepository(
         BackupPlanner.preview(events.allEvents.first(), greetings.customTemplates.first(), incoming, mode)
 
     /** Returns how many events were added ([defaultReminders]: give events that came without any the standard reminders of their type). In [ImportMode.REPLACE] the current events (and their reminders and checklists) are removed first. */
-    suspend fun import(incoming: BackupData, mode: ImportMode, defaultReminders: Boolean = false): Int {
+    suspend fun import(incoming: BackupData, mode: ImportMode, defaultReminders: Boolean = false, applySettings: Boolean = false): Int {
         val replacedPhotos = ArrayList<String?>()
-        val added = importInTransaction(incoming, mode, defaultReminders, replacedPhotos)
+        val created = ArrayList<String>()
+        val added = try {
+            importInTransaction(incoming, mode, defaultReminders, replacedPhotos, created)
+        } catch (e: Exception) {
+            // A rolled-back import must not leave the photos it already wrote.
+            created.forEach(PhotoStore::delete)
+            throw e
+        }
+        if (applySettings && incoming.settings.isNotEmpty()) settings.update { TransferSettings.apply(it, incoming.settings) }
         // Files go only after the database change is committed: a rolled-back import must not lose photos.
         replacedPhotos.forEach(PhotoStore::delete)
         return added
     }
 
-    private suspend fun importInTransaction(incoming: BackupData, mode: ImportMode, defaultReminders: Boolean, replacedPhotos: MutableList<String?>): Int = db.withTransaction {
+    private suspend fun importInTransaction(incoming: BackupData, mode: ImportMode, defaultReminders: Boolean, replacedPhotos: MutableList<String?>, created: MutableList<String>): Int = db.withTransaction {
         val current = events.allEvents.first()
         if (mode == ImportMode.REPLACE) {
             current.forEach {
@@ -55,12 +90,13 @@ class BackupRepository(
             replacedPhotos += people.deleteAll()
         }
         val known = if (mode == ImportMode.REPLACE) HashSet<String>() else current.map(BackupPlanner::key).toHashSet()
-        val personIds = people.importAll(incoming.people)
+        fun restorePhoto(b64: String?): String? = b64?.let { runCatching { Base64.getDecoder().decode(it) }.getOrNull() }?.let { PhotoStore.save(appContext, it) }?.also { created += it }
+        val personIds = people.importAll(incoming.people) { restorePhoto(incoming.personPhotos[it]) }
         val idMap = HashMap<Long, Long>()
         var added = 0
         for (event in incoming.events) {
             if (!known.add(BackupPlanner.key(event))) continue
-            val newId = events.save(event.copy(id = 0, photoUri = null, contactLookupUri = null, personId = event.personId?.let { if (it == PersonCard.NONE) it else personIds[it] }))
+            val newId = events.save(event.copy(id = 0, photoUri = restorePhoto(incoming.eventPhotos[event.id]), contactLookupUri = null, personId = event.personId?.let { if (it == PersonCard.NONE) it else personIds[it] }))
             idMap[event.id] = newId
             // Events that arrive without reminders (a spreadsheet, or a share without them) start with the usual ones for their type.
             if (defaultReminders && incoming.rules.none { it.eventId == event.id }) reminders.addDefaults(newId, event.type)

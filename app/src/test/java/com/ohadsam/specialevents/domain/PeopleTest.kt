@@ -75,6 +75,27 @@ class PeopleTest {
     }
 
     @Test
+    fun vCardFileIsReadLeniently() {
+        val text = "BEGIN:VCARD\r\nVERSION:3.0\r\nN:כהן;יוסי;;;\r\nFN:יוסי כהן\r\nTEL;TYPE=CELL:050-123\r\n 4567\r\nEMAIL;TYPE=INTERNET:y@x.co\r\nBDAY:1980-03-01\r\nNOTE:שורה\\; ועוד\r\nEND:VCARD\r\n" +
+            "BEGIN:VCARD\nVERSION:2.1\nN:לוי;רחל\nBDAY:--0214\nEND:VCARD\nBEGIN:VCARD\nTEL:1\nEND:VCARD"
+        val entries = VCard.parse(text)
+        assertEquals(2, entries.size)
+        assertEquals("יוסי כהן", entries[0].name)
+        assertEquals("050-1234567", entries[0].phone)
+        assertEquals("y@x.co", entries[0].email)
+        assertEquals(OriginDate(CalendarBasis.GREGORIAN, 1980, 3, 1), entries[0].birthday)
+        assertEquals("שורה; ועוד", entries[0].note)
+        assertEquals("רחל לוי", entries[1].name)
+        assertEquals(OriginDate(CalendarBasis.GREGORIAN, null, 2, 14), entries[1].birthday)
+    }
+
+    @Test
+    fun anImpossibleBirthdayIsDropped() {
+        assertEquals(null, VCard.parseBirthday("1980-02-31"))
+        assertEquals(null, VCard.parseBirthday("garbage"))
+    }
+
+    @Test
     fun peopleAndTheirLinksSurviveABackup() {
         val data = BackupData(
             events = listOf(ev(1, "דנה", EventType.BIRTHDAY, personId = 7), ev(2, "דנה", EventType.YAHRZEIT, personId = PersonCard.NONE)),

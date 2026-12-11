@@ -98,12 +98,12 @@ class PeopleRepository(private val db: AppDatabase, private val events: EventRep
     }
 
     /** Backup import: cards are matched by name with the ones already here; returns file id -> local id. */
-    suspend fun importAll(incoming: List<Person>): Map<Long, Long> = db.withTransaction {
+    suspend fun importAll(incoming: List<Person>, photoFor: (Long) -> String? = { null }): Map<Long, Long> = db.withTransaction {
         val byName = snapshot().associate { TextSearch.normalize(it.name) to it.id }.toMutableMap()
         val map = HashMap<Long, Long>()
         incoming.forEach { p ->
             val key = TextSearch.normalize(p.name)
-            map[p.id] = byName[key] ?: dao.insert(toEntity(p.copy(id = 0, photoUri = null, contactLookupUri = null, createdAt = clock.millis()))).also { byName[key] = it }
+            map[p.id] = byName[key] ?: dao.insert(toEntity(p.copy(id = 0, photoUri = photoFor(p.id), contactLookupUri = null, createdAt = clock.millis()))).also { byName[key] = it }
         }
         map
     }

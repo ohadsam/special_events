@@ -50,28 +50,35 @@ import com.ohadsam.specialevents.ui.upcoming.countdownText
 /** All person cards, as combined cards or as a flat list of their dates; with search and a button to add a card. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PeopleScreen(viewModel: PeopleViewModel, onBack: () -> Unit, onOpenPerson: (Long) -> Unit, onOpenEvent: (Long) -> Unit, onShareDates: () -> Unit) {
+fun PeopleScreen(viewModel: PeopleViewModel, onBack: () -> Unit, onOpenPerson: (Long) -> Unit, onOpenEvent: (Long) -> Unit, onShareDates: () -> Unit, onImportOther: (android.net.Uri) -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var creating by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    val openFile = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let { viewModel.importFile(it) { onImportOther(it) } }
+    }
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.people_title)) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(AppIcons.Back, contentDescription = stringResource(R.string.action_back)) } },
                 actions = {
-                    if (state.total > 0) {
-                        Box {
-                            IconButton(onClick = { menu = true }) { Icon(AppIcons.Export, contentDescription = stringResource(R.string.people_export_all)) }
-                            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    Box {
+                        IconButton(onClick = { menu = true }) { Icon(AppIcons.Export, contentDescription = stringResource(R.string.people_export_all)) }
+                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                            if (state.total > 0) {
                                 DropdownMenuItem(text = { Text(stringResource(R.string.people_export_vcard)) }, onClick = {
                                     menu = false
                                     failed = !PersonActions.shareVCard(context, state.cards.map { it.card }, state.settings.calendarMode, java.time.LocalDate.now())
                                 })
                                 DropdownMenuItem(text = { Text(stringResource(R.string.people_export_dates)) }, onClick = { menu = false; onShareDates() })
                             }
+                            DropdownMenuItem(text = { Text(stringResource(R.string.people_import_file)) }, onClick = {
+                                menu = false
+                                openFile.launch(arrayOf("text/x-vcard", "text/vcard", "text/directory", "application/json", "text/plain", "application/octet-stream"))
+                            })
                         }
                     }
                 },
@@ -111,6 +118,13 @@ fun PeopleScreen(viewModel: PeopleViewModel, onBack: () -> Unit, onOpenPerson: (
                 }
             }
         }
+    }
+    state.notice?.let { n ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = viewModel::noticeShown,
+            text = { Text(if (n.unreadable) stringResource(R.string.people_import_none) else stringResource(R.string.people_import_done, n.cards, n.dates)) },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = viewModel::noticeShown) { Text(stringResource(R.string.action_ok)) } },
+        )
     }
     if (failed) {
         androidx.compose.material3.AlertDialog(onDismissRequest = { failed = false }, text = { Text(stringResource(R.string.person_no_app)) }, confirmButton = { androidx.compose.material3.TextButton(onClick = { failed = false }) { Text(stringResource(R.string.action_ok)) } })

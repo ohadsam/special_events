@@ -94,6 +94,10 @@ fun PersonScreen(
                                     menu = false
                                     if (!PersonActions.shareVCard(context, listOf(card), mode, LocalDate.now())) failure = R.string.person_no_app
                                 })
+                                DropdownMenuItem(text = { Text(stringResource(R.string.person_save_contact)) }, onClick = {
+                                    menu = false
+                                    if (!PersonActions.saveToContacts(context, card)) failure = R.string.person_no_app
+                                })
                                 DropdownMenuItem(text = { Text(stringResource(R.string.person_export_dates)) }, onClick = { menu = false; onShareDates(card.events.map { it.id }) })
                                 DropdownMenuItem(text = { Text(stringResource(R.string.person_open_tree)) }, onClick = { menu = false; card.events.firstOrNull()?.let { onOpenTree(it.id) } })
                                 DropdownMenuItem(text = { Text(stringResource(R.string.person_delete), color = MaterialTheme.colorScheme.error) }, onClick = { menu = false; confirmDelete = true })

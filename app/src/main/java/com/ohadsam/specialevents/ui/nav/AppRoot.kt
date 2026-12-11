@@ -426,6 +426,7 @@ private fun AppScaffold(container: AppContainer, nav: NavHostController, pending
                     onOpenPerson = { nav.navigate(Routes.person(it)) },
                     onOpenEvent = { nav.navigate(Routes.detail(it)) },
                     onShareDates = { nav.navigate(Routes.share()) },
+                    onImportOther = { nav.navigate(Routes.backup(it.toString())) },
                 )
             }
             composable(Routes.PERSON, arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->

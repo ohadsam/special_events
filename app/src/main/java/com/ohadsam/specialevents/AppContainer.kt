@@ -63,7 +63,7 @@ class AppContainer(private val context: Context) {
     val settingsSection = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
     val gcal: com.ohadsam.specialevents.calsync.GoogleCalendarSync by lazy { com.ohadsam.specialevents.calsync.GoogleCalendarSync(context.applicationContext, events, settings, logger) }
     val undoDelete: com.ohadsam.specialevents.data.UndoDelete by lazy { com.ohadsam.specialevents.data.UndoDelete(backups, events) }
-    val backups: BackupRepository by lazy { BackupRepository(database, events, reminders, checklists, greetings, groups, family, people) }
+    val backups: BackupRepository by lazy { BackupRepository(database, events, reminders, checklists, greetings, groups, family, people, settings, appContext) }
 
     val settings: SettingsRepository = SettingsRepository(
         PreferenceDataStoreFactory.create(

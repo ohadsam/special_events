@@ -361,7 +361,7 @@
     <string name="settings_backup_desc">Save all events to a file, restore them, and share the app itself</string>
     <string name="backup_title">Backup and sharing</string>
     <string name="migrate_title">Move to a new phone</string>
-    <string name="migrate_desc">Changing phones? 1) On the old phone tap \"Send to the new phone\" and choose Bluetooth, Quick Share or WhatsApp. 2) On the new phone install the app, tap \"Receive from the old phone\" and pick the file. Your events, reminders, lists, greetings and groups move. Permissions are asked again. The file is plain text; for a password-protected file use \"Backup\" below. Nothing is sent unless you choose where.</string>
+    <string name="migrate_desc">Changing phones? 1) On the old phone tap \"Send to the new phone\" and choose Bluetooth, Quick Share or WhatsApp. 2) On the new phone install the app, tap \"Receive from the old phone\" and pick the file. Your events, people cards, reminders, lists, greetings, groups, photos and settings move. Permissions are asked again. The file is plain text; for a password-protected file use \"Backup\" below. Nothing is sent unless you choose where.</string>
     <string name="migrate_send">📲 Send to the new phone</string>
     <string name="migrate_receive">📥 Receive from the old phone</string>
     <string name="backup_section_save">Backup</string>
@@ -1129,4 +1129,10 @@
     <string name="person_delete_all">Delete with the dates</string>
     <string name="person_no_app">No other app on this device can open this.</string>
     <string name="person_open_card">Open the person card</string>
+    <string name="import_with_settings">Also apply the settings in the file</string>
+    <string name="import_with_photos">The file also holds %1$d photos; they will be restored.</string>
+    <string name="people_import_file">Import from a file (contacts, backup or share)</string>
+    <string name="people_import_none">No readable contacts were found in the file.</string>
+    <string name="people_import_done">Added %1$d cards and %2$d birthdays.</string>
+    <string name="person_save_contact">Save to this phone\'s contacts</string>
 </resources>

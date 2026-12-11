@@ -56,11 +56,15 @@ data class PendingImport(
     val selected: Set<Long> = emptySet(),
     /** Events of the file that already exist here. */
     val existing: Set<Long> = emptySet(),
+    /** For a complete transfer: also apply the settings of the file (the user can untick this). */
+    val withSettings: Boolean = true,
 )
 
 /** What the user is saving to a file. */
 enum class ExportKind(val extension: String, val mime: String) {
     BACKUP("json", "application/json"),
+    /** Everything for another phone: events, people, reminders, templates, photos and settings. */
+    TRANSFER("json", "application/json"),
     ENCRYPTED("sevents", "application/octet-stream"),
     ICS("ics", "text/calendar"),
     CSV("csv", "text/csv"),
@@ -134,6 +138,7 @@ class BackupViewModel(private val container: AppContainer) : ViewModel() {
         val today = LocalDate.now()
         when (kind) {
             ExportKind.BACKUP -> encodeNow()
+            ExportKind.TRANSFER -> encodeNow(complete = true)
             ExportKind.ENCRYPTED -> BackupCrypto.encrypt(encodeNow(), requireNotNull(password) { "password" })
             ExportKind.CSV -> CsvExport.build(container.events.allEvents.first())
             ExportKind.ICS -> {
@@ -256,27 +261,30 @@ class BackupViewModel(private val container: AppContainer) : ViewModel() {
         s.copy(pending = s.pending?.let { p -> p.copy(selected = if (ids.all { it in p.selected }) p.selected - ids.toSet() else p.selected + ids) })
     }
 
+    fun toggleImportSettings() = _state.update { s -> s.copy(pending = s.pending?.let { it.copy(withSettings = !it.withSettings) }) }
+
     fun confirmImport() {
         val pending = _state.value.pending ?: return
         _state.update { it.copy(pending = null) }
         launchBusy {
-            val added = container.backups.import(BackupPlanner.restrict(pending.data, pending.selected), pending.mode, defaultReminders = pending.kind != BackupCodec.KIND_BACKUP)
+            val added = container.backups.import(BackupPlanner.restrict(pending.data, pending.selected), pending.mode, defaultReminders = pending.kind != BackupCodec.KIND_BACKUP && pending.kind != BackupCodec.KIND_TRANSFER, applySettings = pending.withSettings)
             container.logger.i("Backup", "imported $added events (${pending.mode})")
             _state.update { it.copy(message = UiMessage(R.string.backup_imported, listOf(added))) }
         }
     }
 
-    private suspend fun encodeNow(): String = BackupCodec.encode(container.backups.snapshot(), Instant.now().toString(), BuildConfig.VERSION_NAME)
+    private suspend fun encodeNow(complete: Boolean = false): String =
+        BackupCodec.encode(container.backups.snapshot(complete), Instant.now().toString(), BuildConfig.VERSION_NAME, if (complete) BackupCodec.KIND_TRANSFER else BackupCodec.KIND_BACKUP)
 
     private fun readLimited(uri: Uri): String? = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { reader ->
-        val buffer = CharArray(BackupCodec.MAX_CHARS + 1)
-        var used = 0
-        while (used < buffer.size) {
-            val n = reader.read(buffer, used, buffer.size - used)
+        val out = StringBuilder()
+        val chunk = CharArray(READ_CHUNK)
+        while (out.length <= BackupCodec.MAX_CHARS) {
+            val n = reader.read(chunk)
             if (n < 0) break
-            used += n
+            out.append(chunk, 0, n)
         }
-        if (used > BackupCodec.MAX_CHARS) null else String(buffer, 0, used)
+        if (out.length > BackupCodec.MAX_CHARS) null else out.toString()
     }
 
     @StringRes
@@ -316,6 +324,7 @@ class BackupViewModel(private val container: AppContainer) : ViewModel() {
 
     private companion object {
         const val ICS_YEARS = 10
+        const val READ_CHUNK = 64 * 1024
         val ICS_STAMP: java.time.format.DateTimeFormatter = java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'")
     }
 

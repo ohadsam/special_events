@@ -25,6 +25,11 @@ data class BackupData(
     val links: List<PersonLink> = emptyList(),
     /** Person cards; an event's `personId` refers to these ids as numbered inside the file. */
     val people: List<Person> = emptyList(),
+    /** Complete transfer only: JPEG photos as Base64, by event id / person id as numbered inside the file. */
+    val eventPhotos: Map<Long, String> = emptyMap(),
+    val personPhotos: Map<Long, String> = emptyMap(),
+    /** Complete transfer only: see [TransferSettings]. */
+    val settings: Map<String, String> = emptyMap(),
 )
 
 enum class BackupError { NOT_JSON, WRONG_FORMAT, TOO_NEW, TOO_BIG }

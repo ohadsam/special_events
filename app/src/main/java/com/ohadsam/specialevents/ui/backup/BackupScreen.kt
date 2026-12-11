@@ -117,7 +117,7 @@ fun BackupScreen(viewModel: BackupViewModel, onBack: () -> Unit, openUri: String
             Heading(R.string.migrate_title)
             Text(stringResource(R.string.migrate_desc), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Button(
-                onClick = { viewModel.prepareShare(ExportKind.BACKUP, null) { share(it, ExportKind.BACKUP.mime, backupChooser) } },
+                onClick = { viewModel.prepareShare(ExportKind.TRANSFER, null) { share(it, ExportKind.TRANSFER.mime, backupChooser) } },
                 enabled = !state.busy,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) { Text(stringResource(R.string.migrate_send)) }
@@ -214,7 +214,7 @@ fun BackupScreen(viewModel: BackupViewModel, onBack: () -> Unit, openUri: String
     }
 
     state.pending?.let { pending ->
-        val shared = pending.kind != BackupCodec.KIND_BACKUP
+        val shared = pending.kind != BackupCodec.KIND_BACKUP && pending.kind != BackupCodec.KIND_TRANSFER
         val fromCsv = pending.kind == BackupCodec.KIND_CSV
         AlertDialog(
             onDismissRequest = viewModel::cancelImport,
@@ -233,6 +233,19 @@ fun BackupScreen(viewModel: BackupViewModel, onBack: () -> Unit, openUri: String
                     if (pending.skipped > 0) Text(stringResource(R.string.backup_import_skipped, pending.skipped), color = MaterialTheme.colorScheme.error)
                     GroupedEventRows(pending.data.events, pending.selected, onToggle = viewModel::toggleImportEvent, onToggleMany = viewModel::toggleImportMany) { e ->
                         if (e.id in pending.existing) Text(stringResource(R.string.import_exists), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.tertiary)
+                    }
+                    if (pending.data.settings.isNotEmpty()) {
+                        Row(
+                            Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(selected = pending.withSettings, role = Role.Checkbox, onClick = viewModel::toggleImportSettings),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Checkbox(checked = pending.withSettings, onCheckedChange = null)
+                            Text(stringResource(R.string.import_with_settings), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                        }
+                    }
+                    if (pending.data.eventPhotos.isNotEmpty() || pending.data.personPhotos.isNotEmpty()) {
+                        Text(stringResource(R.string.import_with_photos, pending.data.eventPhotos.size + pending.data.personPhotos.size), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     if (!shared) {
                         ModeRow(ImportMode.MERGE, R.string.backup_mode_merge, pending.mode == ImportMode.MERGE, viewModel::setMode)

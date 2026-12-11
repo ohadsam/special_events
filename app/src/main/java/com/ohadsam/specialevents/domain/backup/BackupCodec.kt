@@ -49,12 +49,18 @@ object BackupCodec {
     const val VERSION = 1
     const val KIND_BACKUP = "backup"
 
+    /** A backup for moving to another phone: also carries the photos and the settings. */
+    const val KIND_TRANSFER = "transfer"
+
     /** A file made to hand a few events to someone else (see `SharePlanner`). */
     const val KIND_SHARE = "share"
 
     /** Events read from a spreadsheet; never stored in a file, only used to word the import dialog. */
     const val KIND_CSV = "csv"
-    const val MAX_CHARS = 5_000_000
+    const val MAX_CHARS = 12_000_000
+
+    /** Photos are added to a transfer file only until this many Base64 characters, so the file stays importable. */
+    const val MAX_PHOTO_CHARS = 8_000_000
     private const val MAX_ENTRIES = 50_000
     private const val MAX_TITLE = 200
     private const val MAX_TEXT = 5_000
@@ -79,6 +85,9 @@ object BackupCodec {
             put("groups", JsonArray(data.groups.map(::groupJson)))
             put("members", JsonArray(data.members.map { (e, g) -> buildJsonObject { put("eventId", e); put("groupId", g) } }))
             put("people", JsonArray(data.people.map(::personJson)))
+            if (data.eventPhotos.isNotEmpty()) put("eventPhotos", JsonArray(data.eventPhotos.map { (id, b64) -> buildJsonObject { put("id", id); put("data", b64) } }))
+            if (data.personPhotos.isNotEmpty()) put("personPhotos", JsonArray(data.personPhotos.map { (id, b64) -> buildJsonObject { put("id", id); put("data", b64) } }))
+            if (data.settings.isNotEmpty()) put("settings", buildJsonObject { data.settings.forEach { (k, v) -> put(k, v) } })
             put("links", JsonArray(data.links.map { l -> buildJsonObject { put("from", l.fromId); put("to", l.toId); put("kind", l.kind.name); l.viaId?.let { put("via", it) } } }))
         },
     )
@@ -111,7 +120,13 @@ object BackupCodec {
                 )
             },
         )
-        return DecodeResult.Ok(data.copy(people = read<Person>("people") { parsePerson(it) }), root.str("exportedAt"), skipped, root.str("kind") ?: KIND_BACKUP)
+        fun photos(key: String): Map<Long, String> = read<Pair<Long, String>>(key) { o ->
+            val id = o.long("id") ?: return@read null
+            val b64 = o.str("data")?.takeIf { it.length <= MAX_PHOTO_CHARS } ?: return@read null
+            id to b64
+        }.toMap()
+        val settings = (root["settings"] as? JsonObject)?.entries?.mapNotNull { (k, v) -> (v as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull?.let { k.take(MAX_TITLE) to it.take(MAX_TITLE) } }?.take(MAX_ENTRIES)?.toMap().orEmpty()
+        return DecodeResult.Ok(data.copy(people = read<Person>("people") { parsePerson(it) }, eventPhotos = photos("eventPhotos"), personPhotos = photos("personPhotos"), settings = settings), root.str("exportedAt"), skipped, root.str("kind") ?: KIND_BACKUP)
     }
 
     private fun eventJson(e: SpecialEvent) = buildJsonObject {

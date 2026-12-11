@@ -3,6 +3,7 @@ package com.ohadsam.specialevents.ui.people
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.provider.ContactsContract
 import com.ohadsam.specialevents.R
 import com.ohadsam.specialevents.backup.BackupFiles
 import com.ohadsam.specialevents.domain.people.PersonCard
@@ -26,6 +27,16 @@ object PersonActions {
     }
 
     fun mail(context: Context, email: String): Boolean = start(context, Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + Uri.encode(email))))
+
+    /** Opens the phone's "new contact" screen filled in with this person (needs no permission; the user saves it there). */
+    fun saveToContacts(context: Context, card: PersonCard): Boolean {
+        val intent = Intent(ContactsContract.Intents.Insert.ACTION).setType(ContactsContract.RawContacts.CONTENT_TYPE)
+            .putExtra(ContactsContract.Intents.Insert.NAME, card.name)
+        card.phone?.let { intent.putExtra(ContactsContract.Intents.Insert.PHONE, it) }
+        card.email?.let { intent.putExtra(ContactsContract.Intents.Insert.EMAIL, it) }
+        card.person.notes?.let { intent.putExtra(ContactsContract.Intents.Insert.NOTES, it) }
+        return start(context, intent)
+    }
 
     fun openContact(context: Context, lookupUri: String): Boolean = start(context, Intent(Intent.ACTION_VIEW, Uri.parse(lookupUri)))
 

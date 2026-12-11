@@ -367,7 +367,7 @@
     <string name="settings_backup_desc">שמירת כל האירועים לקובץ, שחזור, ושיתוף האפליקציה עצמה</string>
     <string name="backup_title">גיבוי ושיתוף</string>
     <string name="migrate_title">מעבר לטלפון חדש</string>
-    <string name="migrate_desc">מחליפים טלפון? 1) בטלפון הישן לוחצים \"שלח לטלפון החדש\" ובוחרים בלוטות, Quick Share או וואטסאפ. 2) בטלפון החדש מתקינים את האפליקציה, לוחצים \"קבל מהטלפון הישן\" ובוחרים את הקובץ. עוברים האירועים, התזכורות, הרשימות, הברכות והקבוצות. הרשאות מאשרים מחדש. הקובץ בטקסט גלוי; לקובץ מוצפן בסיסמה השתמשו ב\"גיבוי\" למטה. שום דבר לא נשלח בלי שבחרתם לאן.</string>
+    <string name="migrate_desc">מחליפים טלפון? 1) בטלפון הישן לוחצים \"שלח לטלפון החדש\" ובוחרים בלוטות, Quick Share או וואטסאפ. 2) בטלפון החדש מתקינים את האפליקציה, לוחצים \"קבל מהטלפון הישן\" ובוחרים את הקובץ. עוברים האירועים, כרטיסי האנשים, התזכורות, הרשימות, הברכות, הקבוצות, התמונות וההגדרות. הרשאות מאשרים מחדש. הקובץ בטקסט גלוי; לקובץ מוצפן בסיסמה השתמשו ב\"גיבוי\" למטה. שום דבר לא נשלח בלי שבחרתם לאן.</string>
     <string name="migrate_send">📲 שלח לטלפון החדש</string>
     <string name="migrate_receive">📥 קבל מהטלפון הישן</string>
     <string name="backup_section_save">גיבוי</string>
@@ -1137,4 +1137,10 @@
     <string name="person_delete_all">מחיקה עם התאריכים</string>
     <string name="person_no_app">אין באפליקציה אחרת שיכולה לפתוח את זה במכשיר.</string>
     <string name="person_open_card">פתיחת כרטיס האדם</string>
+    <string name="import_with_settings">החל גם את ההגדרות מהקובץ</string>
+    <string name="import_with_photos">בקובץ יש גם %1$d תמונות, והן ישוחזרו.</string>
+    <string name="people_import_file">ייבוא מקובץ (אנשי קשר, גיבוי או שיתוף)</string>
+    <string name="people_import_none">לא נמצאו בקובץ אנשי קשר שאפשר לקרוא.</string>
+    <string name="people_import_done">נוספו %1$d כרטיסים ו-%2$d ימי הולדת.</string>
+    <string name="person_save_contact">שמירה באנשי הקשר של הטלפון</string>
 </resources>
