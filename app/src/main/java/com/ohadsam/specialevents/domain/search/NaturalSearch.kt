@@ -9,7 +9,7 @@ import java.time.temporal.TemporalAdjusters
 data class ParsedSearch(val steps: List<SearchStep>, val leftover: String)
 
 /**
- * Turns a free Hebrew phrase ("ימי הולדת באדר", "אזכרות בשנה הבאה", "בני 40+", "עגולים החודש #משפחה") into search steps, offline.
+ * Turns a free Hebrew or English phrase ("birthdays in March", "memorials next year", "40+", "round this month") or a Hebrew one ("ימי הולדת באדר", "אזכרות בשנה הבאה", "בני 40+", "עגולים החודש #משפחה") into search steps, offline.
  * Anything not recognised becomes a plain text step. The phrase is normalised first (no nikud/quotes), and each recogniser removes
  * the words it used.
  */
@@ -32,7 +32,25 @@ object NaturalSearch {
         "אירועי משפחה|משפחה" to EventType.FAMILY,
     )
 
-    private val STOP_WORDS = setOf("של", "את", "עם", "כל", "ה", "לי", "אירועים", "אירוע")
+    private val ENGLISH_GREGORIAN_MONTHS = listOf("january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december")
+
+    // English names of the Hebrew months; an English month word counts as a month only after "in" / "month of" ("may" is also a name).
+    private val ENGLISH_HEBREW_MONTHS: List<Pair<String, Set<Int>>> = listOf(
+        "adar ii|adar 2|adar bet" to setOf(13), "adar i|adar 1|adar aleph" to setOf(12), "adar" to setOf(12, 13),
+        "tishrei|tishri" to setOf(7), "cheshvan|heshvan|marcheshvan" to setOf(8), "kislev" to setOf(9), "tevet|teves" to setOf(10), "shevat|shvat" to setOf(11),
+        "nisan|nissan" to setOf(1), "iyar|iyyar" to setOf(2), "sivan" to setOf(3), "tammuz|tamuz" to setOf(4), "av" to setOf(5), "elul" to setOf(6),
+    )
+
+    private val ENGLISH_TYPE_WORDS: List<Pair<String, EventType>> = listOf(
+        "birthdays?|birthday" to EventType.BIRTHDAY,
+        "anniversar(?:y|ies)|weddings?" to EventType.ANNIVERSARY,
+        "memorials?|yahrzeits?|yahrtzeits?|yartzeits?" to EventType.YAHRZEIT,
+        "bar mitzvahs?|bat mitzvahs?|bar/bat mitzvahs?" to EventType.BAR_BAT_MITZVAH,
+        "work events?" to EventType.WORK,
+        "family events?" to EventType.FAMILY,
+    )
+
+    private val STOP_WORDS = setOf("של", "את", "עם", "כל", "ה", "לי", "אירועים", "אירוע", "the", "of", "a", "for", "my", "all", "events", "event", "with", "and", "in", "on")
 
     private fun word(pattern: String) = Regex("(?<=\\s)(?:$pattern)(?=\\s)")
 
@@ -55,6 +73,14 @@ object NaturalSearch {
         }
         for ((i, name) in GREGORIAN_MONTHS.withIndex()) {
             if (take(word("ב$name|חודש $name")) { SearchStep.GregorianMonths(setOf(i + 1), "ב$name") }) break
+        }
+
+        // --- English months ---
+        for ((names, months) in ENGLISH_HEBREW_MONTHS) {
+            if (take(word("(?:in |month of )(?:$names)")) { SearchStep.HebrewMonths(months, it.value.trim()) }) break
+        }
+        for ((i, name) in ENGLISH_GREGORIAN_MONTHS.withIndex()) {
+            if (take(word("(?:in |month of )$name")) { SearchStep.GregorianMonths(setOf(i + 1), it.value.trim()) }) break
         }
 
         // --- time windows (longest phrases first; only the first that matches is used) ---
@@ -84,21 +110,52 @@ object NaturalSearch {
                     SearchStep.Range(sat, sat, "בשבת הקרובה")
                 }
 
+        take(word("(?:in )?(?:the )?next (\\d+) days")) { SearchStep.Range(today, today.plusDays(it.groupValues[1].toLong()), it.value.trim()) } ||
+            take(word("(?:in )?next week")) {
+                val start = today.with(TemporalAdjusters.next(DayOfWeek.SUNDAY))
+                SearchStep.Range(start, start.plusDays(6), "next week")
+            } ||
+            take(word("(?:in |during )?this week")) {
+                val start = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY))
+                SearchStep.Range(start, start.plusDays(6), "this week")
+            } ||
+            take(word("(?:in )?next month")) {
+                val first = today.withDayOfMonth(1).plusMonths(1)
+                SearchStep.Range(first, first.withDayOfMonth(first.lengthOfMonth()), "next month")
+            } ||
+            take(word("(?:in |during )?this month")) { SearchStep.Range(today.withDayOfMonth(1), today.withDayOfMonth(today.lengthOfMonth()), "this month") } ||
+            take(word("(?:in )?next year")) { SearchStep.Range(LocalDate.of(today.year + 1, 1, 1), LocalDate.of(today.year + 1, 12, 31), "next year") } ||
+            take(word("(?:in |during )?this year")) { SearchStep.Range(LocalDate.of(today.year, 1, 1), LocalDate.of(today.year, 12, 31), "this year") } ||
+            take(word("day after tomorrow")) { SearchStep.Range(today.plusDays(2), today.plusDays(2), "day after tomorrow") } ||
+            take(word("tomorrow")) { SearchStep.Range(today.plusDays(1), today.plusDays(1), "tomorrow") } ||
+            take(word("today")) { SearchStep.Range(today, today, "today") }
+
         // --- Shabbat, round numbers, jubilee ---
         take(word("בשבת")) { SearchStep.ShabbatOnly }
         take(word("(?:ה)?עגול(?:ים|ות|ה)?")) { SearchStep.RoundOnly }
-        take(word("(?:ב)?יובל")) { SearchStep.Age(50, 50) }
+        take(word("(?:ב)?יובל|jubilee")) { SearchStep.Age(50, 50) }
+        take(word("on shabbat|on saturday")) { SearchStep.ShabbatOnly }
+        take(word("round|milestones?")) { SearchStep.RoundOnly }
 
         // --- age ---
         take(word("(?:בני|בנות|גיל|בגיל) (\\d+) ?(?:\\+|ומעלה)")) { SearchStep.Age(it.groupValues[1].toInt(), null) } ||
             take(word("(?:מעל|מעל גיל|מעל ל) ?(\\d+)")) { SearchStep.Age(it.groupValues[1].toInt() + 1, null) } ||
             take(word("מתחת (?:ל|לגיל ?|ל-)?(\\d+)")) { SearchStep.Age(null, it.groupValues[1].toInt() - 1) } ||
-            take(word("(?:בני|בנות|גיל|בגיל) (\\d+)")) { SearchStep.Age(it.groupValues[1].toInt(), it.groupValues[1].toInt()) }
+            take(word("(?:בני|בנות|גיל|בגיל) (\\d+)")) { SearchStep.Age(it.groupValues[1].toInt(), it.groupValues[1].toInt()) } ||
+            take(word("(?:aged?|turning|age) (\\d+) ?(?:\\+|and over|or older)")) { SearchStep.Age(it.groupValues[1].toInt(), null) } ||
+            take(word("(?:over|older than|above) (\\d+)")) { SearchStep.Age(it.groupValues[1].toInt() + 1, null) } ||
+            take(word("(?:under|younger than|below) (\\d+)")) { SearchStep.Age(null, it.groupValues[1].toInt() - 1) } ||
+            take(word("(?:aged?|turning) (\\d+)")) { SearchStep.Age(it.groupValues[1].toInt(), it.groupValues[1].toInt()) }
 
         // --- types (all found are combined into one step, shown first) ---
         val types = LinkedHashSet<EventType>()
         for ((pattern, type) in TYPE_WORDS) {
             val m = word("(?:ה)?(?:$pattern)").find(rest) ?: continue
+            types.add(type)
+            rest = " " + rest.removeRange(m.range) + " "
+        }
+        for ((pattern, type) in ENGLISH_TYPE_WORDS) {
+            val m = word("(?:$pattern)").find(rest) ?: continue
             types.add(type)
             rest = " " + rest.removeRange(m.range) + " "
         }

@@ -152,4 +152,18 @@ class SearchTest {
         assertEquals(saved, SearchCodec.decodeSaved(SearchCodec.encodeSaved(saved)))
         assertEquals(emptyList<SearchStep>(), SearchCodec.decode("garbage|x;Z|1"))
     }
+
+    @Test
+    fun englishPhrases() {
+        assertEquals(setOf(EventType.BIRTHDAY), (parse("birthdays in March").first() as SearchStep.Types).types)
+        assertEquals(SearchStep.GregorianMonths(setOf(3), "in march"), parse("birthdays in March")[1])
+        assertEquals(SearchStep.HebrewMonths(setOf(13), "in adar ii"), parse("in Adar II").single())
+        assertEquals(SearchStep.Range(LocalDate.of(2027, 1, 1), LocalDate.of(2027, 12, 31), "next year"), parse("memorials next year").first { it is SearchStep.Range })
+        assertEquals(SearchStep.Range(today, today.plusDays(1), "next 1 days"), parse("next 1 days").single())
+        assertEquals(SearchStep.Age(40, null), parse("aged 40+").single())
+        assertEquals(SearchStep.Age(null, 29), parse("under 30").single())
+        assertEquals(SearchStep.RoundOnly, parse("round this month").first())
+        // "may" alone is a name, not the month.
+        assertEquals(listOf<SearchStep>(SearchStep.Text("may")), parse("may"))
+    }
 }

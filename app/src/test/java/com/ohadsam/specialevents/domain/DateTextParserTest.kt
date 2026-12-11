@@ -164,4 +164,28 @@ class DateTextParserTest {
         assertEquals(LocalDate.of(1986, 11, 22), h.gregorian)
         assertFalse(ok("17 באוקטובר").toEditorDate(today).hasYear)
     }
+
+    @Test
+    fun readsEnglishDates() {
+        listOf("October 17, 1980", "17 Oct 1980", "17th of October 1980", "born on Oct 17th, 1980", "1980 oct 17").forEach { text ->
+            val d = ok(text)
+            assertEquals(text, CalendarBasis.GREGORIAN, d.basis)
+            assertEquals(text, listOf(1980, 10, 17), listOf(d.year, d.month, d.day))
+        }
+    }
+
+    @Test
+    fun readsEnglishHebrewDatesWeekdayAgeAndSunset() {
+        val d = ok("Born Tuesday 13 Elul 5747 after sunset")
+        assertEquals(CalendarBasis.HEBREW, d.basis)
+        assertEquals(listOf(5747, 6, 13), listOf(d.year, d.month, d.day))
+        assertTrue(d.afterSunset)
+        assertEquals(DayOfWeek.TUESDAY, d.weekday)
+        val adar = ok("Adar II 14 5784")
+        assertEquals(listOf(13, 14), listOf(adar.month, adar.day))
+        val aged = ok("turned 46 on 17 October")
+        assertEquals(46, aged.age)
+        assertEquals(1980, aged.year)
+        assertEquals(46, ok("17 October, 46 years old").age)
+    }
 }
