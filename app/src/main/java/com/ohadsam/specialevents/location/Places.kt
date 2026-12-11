@@ -23,14 +23,16 @@ data class GeoPlace(
 /** Built-in places for manual selection; the first entry (Jerusalem) is the last-resort default. */
 object Places {
     private const val IL = "Asia/Jerusalem"
-    private const val DEFAULT_CANDLES = 18
+    // Israeli cities light 20 minutes before sunset (Jerusalem 40); the diaspora custom is 18.
+    private const val ISRAEL_CANDLES = 20
+    private const val DIASPORA_CANDLES = 18
     private const val JERUSALEM_CANDLES = 40
 
-    private fun il(id: String, he: String, lat: Double, lon: Double, elev: Double = 0.0, candles: Int = DEFAULT_CANDLES) =
+    private fun il(id: String, he: String, lat: Double, lon: Double, elev: Double = 0.0, candles: Int = ISRAEL_CANDLES) =
         GeoPlace(id, he, lat, lon, elev, IL, true, candles)
 
     private fun world(id: String, he: String, lat: Double, lon: Double, zone: String) =
-        GeoPlace(id, he, lat, lon, 0.0, zone, false, DEFAULT_CANDLES)
+        GeoPlace(id, he, lat, lon, 0.0, zone, false, DIASPORA_CANDLES)
 
     val JERUSALEM = il("jerusalem", "ירושלים", 31.7683, 35.2137, 754.0, JERUSALEM_CANDLES)
 
