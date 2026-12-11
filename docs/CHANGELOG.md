@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.44.0
+- עץ בהדפסה: `FamilyTreeSvg.build(branchColors, photos)`, `BranchColors.assign` (ענף = אב קדמון עליון; זוג בראש העץ וחתן/כלה שנכנסו לענף חולקים צבע), נר זיכרון מצויר ב-SVG לנפטרים; מתגים במסך ההדפסה (תמונות, צבע לפי ענף), גם בספר המשפחה.
+- כרטיס אדם: בחירת תמונה מהגלריה (`PhotoStore.saveFrom`), תמונות שלא נשמרו נמחקות.
+- העברה מלאה: `BackupData.sent` / `SentRecord` (היסטוריית ברכות לאדם עצמו; נמען אחר לא עובר), `GreetingRepository.addSent`.
+- אנגלית: `DateTextParser` (חודשים לועזיים ועבריים, ימי שבוע, גיל, אחרי השקיעה, סימוני סדר 17th) ו-`NaturalSearch` (סוגים, חודשים אחרי in/month of, חלונות זמן, גיל, עגולים).
+
 ## 0.43.0
 - ספר משפחה: `PrintKind.FAMILY_BOOK`, `PrintHtml.yearbook` + `YearbookPerson` (עטיפה עם העץ, ואז בלוק לכל אדם: תמונה, פרטים, תאריכים). נבדק בבדיקת יחידה (בריחה מ-HTML, URI לא בטוח).
 - זמני צום: `ZmanimHolyTimes.fastStart` (עלות השחר 16.1°, גיבוי 72 דקות לפני הזריחה) ו-`fastEnd` (צאת הכוכבים לפי השיטה שנבחרה); שורה ב-`TimesLines` ובתצוגת היום (`FastLines`). בתשעה באב רק שעת היציאה.
