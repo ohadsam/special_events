@@ -50,6 +50,8 @@ fun DaySection(date: LocalDate, state: CalendarState, onOpenEvent: (Long) -> Uni
     val parsha = remember(date, settings.inIsrael, prefs.showParsha) {
         if (prefs.showParsha && CalendarData.isShabbat(date)) Parsha.ofShabbat(date, settings.inIsrael) else null
     }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val fastLine = remember(date, marks, settings.placeId, settings.tzeit) { FastLines.forDay(context, date, marks, settings.placeId, settings.tzeit) }
     val items = state.byDate[date].orEmpty()
     val isToday = date == state.today
     Card(
@@ -67,6 +69,7 @@ fun DaySection(date: LocalDate, state: CalendarState, onOpenEvent: (Long) -> Uni
             if (parsha != null) {
                 Text(stringResource(R.string.calendar_parsha, ParshaNames.label(parsha)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
             }
+            fastLine?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
             if (marks.isNotEmpty()) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) { marks.forEach { MarkChip(it) } }
             }

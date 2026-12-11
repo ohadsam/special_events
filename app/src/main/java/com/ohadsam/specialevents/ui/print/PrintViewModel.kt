@@ -324,6 +324,9 @@ class PrintViewModel(private val container: AppContainer, private val initialEve
             },
             holyIn = { context.getString(R.string.times_holy_in, it) },
             holyOut = { context.getString(R.string.times_holy_out, it) },
+            fastStart = { d -> time(holy.fastStart(d)) },
+            fastEnd = { d -> time(holy.fastEnd(d)) },
+            fastLine = { start, end -> if (start != null) context.getString(R.string.times_fast, start, end) else context.getString(R.string.times_fast_tisha, end) },
         )
     }
 

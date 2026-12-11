@@ -1156,4 +1156,6 @@
     <string name="print_family_book_hint">ספר אחד: העץ המשפחתי בעמוד הראשון ואחריו כל אדם עם תמונה, פרטים ותאריכים. אפשר להדפיס או לשמור כ-PDF.</string>
     <string name="family_book_title">ספר המשפחה</string>
     <string name="family_book_empty">עוד אין אנשים בספר. הוסיפו ימי הולדת או אזכרות, ואפשר גם לקשר ביניהם בעץ המשפחתי.</string>
+    <string name="times_fast">צום: %1$s–%2$s</string>
+    <string name="times_fast_tisha">הצום מתחיל בשקיעה בערב, ויוצא ב-%1$s</string>
 </resources>

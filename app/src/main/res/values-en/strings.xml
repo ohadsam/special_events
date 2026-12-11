@@ -1148,4 +1148,6 @@
     <string name="print_family_book_hint">One book: the family tree on the first page, then every person with photo, facts and dates. Print it or save it as a PDF.</string>
     <string name="family_book_title">The family book</string>
     <string name="family_book_empty">No people yet. Add birthdays or memorials, and link them in the family tree.</string>
+    <string name="times_fast">Fast: %1$s–%2$s</string>
+    <string name="times_fast_tisha">The fast begins at sunset the evening before and ends at %1$s</string>
 </resources>

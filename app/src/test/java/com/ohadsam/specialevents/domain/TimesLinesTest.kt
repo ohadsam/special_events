@@ -40,4 +40,26 @@ class TimesLinesTest {
         val days = TimesLines.build(LocalDate.of(2026, 9, 1), inIsrael = true, labels = labels).map { it.date.removePrefix("d").toInt() }
         assertEquals(days.sorted(), days)
     }
+
+    @Test
+    fun fastDaysGetStartAndEndTimes_tishaBavOnlyTheEnd() {
+        val withFast = TimesLabels(
+            date = { "d${it.dayOfMonth}" },
+            mark = { it.kind.name },
+            parsha = { null },
+            candles = { null },
+            nightfall = { null },
+            shabbat = { _, _, _ -> "S" },
+            holyIn = { "in $it" },
+            holyOut = { "out $it" },
+            fastStart = { "04:00" },
+            fastEnd = { "19:00" },
+            fastLine = { start, end -> "fast ${start ?: "-"} $end" },
+        )
+        val lines = TimesLines.build(LocalDate.of(2026, 7, 1), inIsrael = true, labels = withFast).map { it.text }
+        assertTrue(lines.contains("fast 04:00 19:00"))
+        assertTrue(lines.contains("fast - 19:00"))
+        // The default labels (no fast clock) add nothing.
+        assertTrue(TimesLines.build(LocalDate.of(2026, 7, 1), inIsrael = true, labels = labels).none { it.text.isEmpty() })
+    }
 }

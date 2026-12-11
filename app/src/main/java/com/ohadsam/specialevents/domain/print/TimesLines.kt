@@ -3,6 +3,7 @@ package com.ohadsam.specialevents.domain.print
 import com.ohadsam.specialevents.calendar.CalendarMark
 import com.ohadsam.specialevents.calendar.Holidays
 import com.ohadsam.specialevents.calendar.JewishCalendar
+import com.ohadsam.specialevents.calendar.MarkKind
 import com.ohadsam.specialevents.domain.CalendarData
 import java.time.LocalDate
 
@@ -18,6 +19,11 @@ class TimesLabels(
     val shabbat: (parsha: String?, candles: String?, nightfall: String?) -> String,
     val holyIn: (candles: String) -> String,
     val holyOut: (nightfall: String) -> String,
+    /** Fast start ("HH:mm"; null when unknown) and end of a fast on [LocalDate]; both default to nothing so older callers keep working. */
+    val fastStart: (LocalDate) -> String? = { null },
+    val fastEnd: (LocalDate) -> String? = { null },
+    /** The line for a fast day: [start] is null on Tisha B'Av (it begins at sunset the evening before). */
+    val fastLine: (start: String?, end: String) -> String = { _, _ -> "" },
 )
 
 /**
@@ -33,7 +39,13 @@ object TimesLines {
             if (shabbat) {
                 lines += SheetLine(labels.date(date), labels.shabbat(labels.parsha(date), labels.candles(date.minusDays(1)), labels.nightfall(date)))
             }
-            JewishCalendar.marksOn(date, inIsrael).forEach { lines += SheetLine(labels.date(date), labels.mark(it)) }
+            JewishCalendar.marksOn(date, inIsrael).forEach { mark ->
+                lines += SheetLine(labels.date(date), labels.mark(mark))
+                if (mark.fast) labels.fastEnd(date)?.let { end ->
+                    val start = if (mark.kind == MarkKind.TISHA_BAV) null else labels.fastStart(date)
+                    lines += SheetLine(labels.date(date), labels.fastLine(start, end))
+                }
+            }
             if (!shabbat && Holidays.isYomTov(date, inIsrael)) {
                 if (!Holidays.isHolyDay(date.minusDays(1), inIsrael)) labels.candles(date.minusDays(1))?.let { lines += SheetLine(labels.date(date), labels.holyIn(it)) }
                 if (!Holidays.isHolyDay(date.plusDays(1), inIsrael)) labels.nightfall(date)?.let { lines += SheetLine(labels.date(date), labels.holyOut(it)) }

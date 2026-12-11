@@ -39,6 +39,14 @@ class ZmanimHolyTimes(private val place: GeoPlace, private val tzeit: TzeitMetho
         }
     }
 
+    /** Dawn (alot hashachar, sun 16.1° below the horizon), when a daytime fast begins; 72 minutes before sunrise where that angle never occurs. */
+    fun fastStart(date: LocalDate): Instant? =
+        SunCalc.event(date, place.latitude, place.longitude, place.zone, ALOT_ZENITH, rising = true)
+            ?: SunCalc.sunrise(date, place.latitude, place.longitude, place.zone)?.minus(Duration.ofMinutes(ALOT_FALLBACK_MIN))
+
+    /** A fast ends at nightfall, by the user's chosen method. */
+    fun fastEnd(date: LocalDate): Instant? = havdalah(date)
+
     private fun periodStartingOn(first: LocalDate): HolyPeriod? {
         var last = first
         while (isHoly(last.plusDays(1))) last = last.plusDays(1)
@@ -63,5 +71,7 @@ class ZmanimHolyTimes(private val place: GeoPlace, private val tzeit: TzeitMetho
 
     private companion object {
         const val DEFAULT_TZEIT_MIN = 42L
+        const val ALOT_ZENITH = 106.1
+        const val ALOT_FALLBACK_MIN = 72L
     }
 }
