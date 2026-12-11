@@ -1167,4 +1167,6 @@
     <string name="times_fast_from">תחילת הצום (עלות השחר): %1$s</string>
     <string name="times_fast_to">סיום הצום: %1$s</string>
     <string name="times_fast_tisha_note">הצום מתחיל בשקיעה בערב הקודם</string>
+    <string name="groups_move_up">הזזת הקבוצה %1$s למעלה</string>
+    <string name="groups_move_down">הזזת הקבוצה %1$s למטה</string>
 </resources>

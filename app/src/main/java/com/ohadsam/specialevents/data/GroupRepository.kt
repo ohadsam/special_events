@@ -7,6 +7,7 @@ import com.ohadsam.specialevents.data.db.EventGroupMember
 import com.ohadsam.specialevents.domain.backup.BackupCodec
 import com.ohadsam.specialevents.domain.groups.EventGroup
 import com.ohadsam.specialevents.domain.groups.GroupDefaults
+import com.ohadsam.specialevents.domain.groups.GroupOrder
 import com.ohadsam.specialevents.domain.reminders.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -52,6 +53,15 @@ class GroupRepository(private val db: AppDatabase) {
     }
 
     suspend fun snapshot(): Pair<List<EventGroup>, List<EventGroupMember>> = groups.first() to dao.observeMembers().first()
+
+    /** Moves a group one place up (-1) or down (+1) and renumbers everyone, so the order stays stable. */
+    suspend fun move(id: Long, delta: Int) = db.withTransaction {
+        val all = dao.groups()
+        val order = GroupOrder.move(all.map { it.id }, id, delta)
+        if (order == all.map { it.id }) return@withTransaction
+        val byId = all.associateBy { it.id }
+        order.forEachIndexed { i, gid -> byId[gid]?.takeIf { it.sortOrder != i }?.let { dao.update(it.copy(sortOrder = i)) } }
+    }
 
     private suspend fun nextOrder(): Int = (dao.groups().maxOfOrNull { it.sortOrder } ?: -1) + 1
 

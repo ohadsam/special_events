@@ -1159,4 +1159,6 @@
     <string name="times_fast_from">Fast begins (dawn): %1$s</string>
     <string name="times_fast_to">Fast ends: %1$s</string>
     <string name="times_fast_tisha_note">The fast begins at sunset the evening before</string>
+    <string name="groups_move_up">Move group %1$s up</string>
+    <string name="groups_move_down">Move group %1$s down</string>
 </resources>

@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -73,7 +73,7 @@ fun GroupsScreen(viewModel: GroupsViewModel, onBack: () -> Unit, onOpenGroup: (L
                     }
                 }
             }
-            items(state.rows, key = { it.group.id }) { row ->
+            itemsIndexed(state.rows, key = { _, row -> row.group.id }) { index, row ->
                 Row(
                     Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable { onOpenGroup(row.group.id) },
                     verticalAlignment = Alignment.CenterVertically,
@@ -83,6 +83,12 @@ fun GroupsScreen(viewModel: GroupsViewModel, onBack: () -> Unit, onOpenGroup: (L
                     Column(Modifier.weight(1f)) {
                         Text(row.group.name, style = MaterialTheme.typography.titleMedium)
                         Text(stringResource(R.string.groups_members, row.members), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    IconButton(onClick = { viewModel.move(row.group.id, -1) }, enabled = index > 0) {
+                        Icon(AppIcons.ChevronUp, contentDescription = stringResource(R.string.groups_move_up, row.group.name))
+                    }
+                    IconButton(onClick = { viewModel.move(row.group.id, 1) }, enabled = index < state.rows.lastIndex) {
+                        Icon(AppIcons.ChevronDown, contentDescription = stringResource(R.string.groups_move_down, row.group.name))
                     }
                 }
             }
