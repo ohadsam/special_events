@@ -39,7 +39,7 @@ object GedcomImport {
         var indi: Indi? = null
         var fam: Fam? = null
         var event: String? = null
-        for (raw in text.removePrefix("﻿").lineSequence()) {
+        for (raw in text.removePrefix("\uFEFF").lineSequence()) {
             val m = LINE.matchEntire(raw.trimEnd()) ?: continue
             val level = m.groupValues[1].toInt()
             val xref = m.groupValues[2]
