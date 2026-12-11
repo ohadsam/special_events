@@ -46,6 +46,8 @@ Each batch ends with a short **"suggestions"** note (in AGENT.md → Ideas) of w
 ## Autonomy
 Owner asked (2026-10-17) to plan then develop continuously batch by batch, push to GitHub, merge to main. Open questions go to `AGENT.md` → Open items (and `SPEC.md` Appendix A), not as blockers; defaults marked **[החלטה]** apply meanwhile.
 
+| 16 | People cards (DB v14), auto-recognition, card screens, vCard in/out, per-person selection in share/import, complete phone transfer (photos + settings) | - | 0.41.0 | [x] |
+
 ## Ideas backlog (not scheduled — decide after the core ships)
 Gift ideas by relation/age · "year in review" stats · shared family calendar via exported link · relationship graph ("אמא של…") · launcher shortcuts + Quick-Settings "add event" tile · share-target (add event from shared text) · yahrzeit extras (candle reminder, link to Tehilim Daily for ilui nishmat) · Wear OS glance · DND-aware delivery · localized (Yiddish/Russian/French) greetings · widget themes marketplace.
 

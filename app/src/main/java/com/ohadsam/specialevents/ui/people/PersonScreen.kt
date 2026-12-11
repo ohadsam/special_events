@@ -51,6 +51,8 @@ import com.ohadsam.specialevents.ui.common.EventUnavailable
 import com.ohadsam.specialevents.ui.common.badgeRes
 import com.ohadsam.specialevents.ui.common.labelRes
 import com.ohadsam.specialevents.ui.family.FamilyText
+import com.ohadsam.specialevents.ui.help.HelpButton
+import com.ohadsam.specialevents.ui.help.HelpTopic
 import com.ohadsam.specialevents.ui.upcoming.countdownText
 import java.time.LocalDate
 
@@ -85,6 +87,7 @@ fun PersonScreen(
                 title = { Text(stringResource(R.string.person_title)) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(AppIcons.Back, contentDescription = stringResource(R.string.action_back)) } },
                 actions = {
+                    HelpButton(HelpTopic.PEOPLE)
                     if (card != null) {
                         IconButton(onClick = { editing = true }) { Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.detail_edit)) }
                         androidx.compose.foundation.layout.Box {

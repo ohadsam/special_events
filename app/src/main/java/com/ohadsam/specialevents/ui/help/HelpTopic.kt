@@ -14,6 +14,7 @@ enum class HelpTopic(val key: String, @StringRes val title: Int, @StringRes val 
     EVENT("event", R.string.help_event_title, R.string.help_event_body),
     REMINDERS("reminders", R.string.help_reminders_title, R.string.help_reminders_body),
     GREETINGS("greetings", R.string.help_greetings_title, R.string.help_greetings_body),
+    PEOPLE("people", R.string.help_people_title, R.string.help_people_body),
     GROUPS("groups", R.string.help_groups_title, R.string.help_groups_body),
     CHECKLIST("checklist", R.string.help_checklist_title, R.string.help_checklist_body),
     SEARCH("search", R.string.help_search_title, R.string.help_search_body),

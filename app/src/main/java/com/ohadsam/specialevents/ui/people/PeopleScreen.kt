@@ -45,6 +45,9 @@ import com.ohadsam.specialevents.ui.common.AppIcons
 import com.ohadsam.specialevents.ui.common.EventAvatar
 import com.ohadsam.specialevents.ui.common.Illustration
 import com.ohadsam.specialevents.ui.common.labelRes
+import com.ohadsam.specialevents.ui.help.HelpButton
+import com.ohadsam.specialevents.ui.help.HelpTopic
+import com.ohadsam.specialevents.ui.theme.SpecialEventsTheme
 import com.ohadsam.specialevents.ui.upcoming.countdownText
 
 /** All person cards, as combined cards or as a flat list of their dates; with search and a button to add a card. */
@@ -65,6 +68,7 @@ fun PeopleScreen(viewModel: PeopleViewModel, onBack: () -> Unit, onOpenPerson: (
                 title = { Text(stringResource(R.string.people_title)) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(AppIcons.Back, contentDescription = stringResource(R.string.action_back)) } },
                 actions = {
+                    HelpButton(HelpTopic.PEOPLE)
                     Box {
                         IconButton(onClick = { menu = true }) { Icon(AppIcons.Export, contentDescription = stringResource(R.string.people_export_all)) }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
@@ -107,11 +111,11 @@ fun PeopleScreen(viewModel: PeopleViewModel, onBack: () -> Unit, onOpenPerson: (
                     if (state.cards.isEmpty()) {
                         Text(stringResource(R.string.people_none_found), Modifier.padding(24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     } else if (state.view == PeopleView.CARDS) {
-                        LazyColumn(contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        LazyColumn(contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 96.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(state.cards, key = { it.card.person.id }) { row -> CardItem(row, onClick = { onOpenPerson(row.card.person.id) }) }
                         }
                     } else {
-                        LazyColumn(contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        LazyColumn(contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 96.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(state.dates, key = { it.item.event.id }) { row -> DateItem(row, onClick = { onOpenEvent(row.item.event.id) }) }
                         }
                     }
@@ -187,4 +191,16 @@ private fun DateItem(row: DateRow, onClick: () -> Unit) {
 @Composable
 internal fun PersonAvatar(card: PersonCard, size: androidx.compose.ui.unit.Dp) {
     EventAvatar(card.photoUri, "👤", MaterialTheme.colorScheme.primaryContainer, size)
+}
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true)
+@Composable
+private fun PeopleLightPreview() {
+    SpecialEventsTheme(darkTheme = false) { Column { Empty(); CardItem(CardRow(PersonCard(Person(name = "דנה לוי"), emptyList()), null), onClick = {}) } }
+}
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true)
+@Composable
+private fun PeopleDarkPreview() {
+    SpecialEventsTheme(darkTheme = true) { Column { Empty(); CardItem(CardRow(PersonCard(Person(name = "דנה לוי"), emptyList()), null), onClick = {}) } }
 }

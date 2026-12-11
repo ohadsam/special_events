@@ -35,6 +35,11 @@ POST_NOTIFICATIONS, SCHEDULE_EXACT_ALARM, RECEIVE_BOOT_COMPLETED, VIBRATE (remin
 ## 0.35.0 additions
 - No new permissions. The calendar ContentObserver only fires a debounced re-check (the calendar is read only when calendar permission and Google sync are on); a calendar edit can rename an app event only for entries carrying the app's mark and only when the app's own title was unchanged since the last write. `androidx.profileinstaller` adds no permission or network access.
 
+## 0.41.0 additions
+- Person cards (`people` table: name, phone, e-mail, notes) stay on the device like events. vCard import is untrusted input: size-capped (2 MB, 2000 cards), names/notes clamped, nothing is written before the user picks the file; vCard export goes through the system share sheet (FileProvider, one file kept in the cache).
+- The complete-transfer file (`kind: transfer`) is plain text and also holds photos (Base64, at most 8M characters in total) and a safe subset of the settings. On import every setting is validated (enum names, place id, country code, hour range); app lock, hide-content, folders and calendar-sync state are never exported or applied. Photos are decoded by `PhotoStore` (downscaled JPEG) and written only for events that are imported; files written by a rolled-back import are deleted.
+- No new permission: the contact picker, the new-contact screen, call/WhatsApp/e-mail are system intents the user completes.
+
 ## Known limits / ideas
 - The database is not encrypted at rest beyond Android's file-based encryption (SQLCipher with a Keystore key is an option if required).
 - Authentication uses the system confirm screen; a BiometricPrompt with crypto binding would be stronger.

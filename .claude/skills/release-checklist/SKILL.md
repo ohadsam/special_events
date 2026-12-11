@@ -58,6 +58,7 @@ Real incidents carried over from earlier apps (keep concrete; add new ones below
 - When a UI test fails to find a node, make the helper dump the semantics tree (all roots) into the failure message - one CI round then tells you what was on screen.
 - A lambda parameter named like an outer value silently shadows it (`cell` row height vs grid `cell`): name the outer one for what it is.
 - Collapsing/accordion screens hide rows from UI tests: the test must open the section first.
+- Kotlin source written from a script: `return` is not allowed in an expression-bodied function (`fun f() = X(a ?: return null)` fails - use a block body), and an escape like `\;` is invalid in a Kotlin string (write `\\;`). Check generated test strings too: a test file with a bad escape fails the whole unit-test compile.
 - KSP occasionally flakes (`Expected start of the object '{', but had 'EOF'`) — re-run CI, don't "fix".
 
 ## 8. Merge
