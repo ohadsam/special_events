@@ -1154,4 +1154,9 @@
     <string name="person_photo_pick">Choose a photo from the gallery</string>
     <string name="person_photo_change">Change photo</string>
     <string name="person_photo_remove">Remove photo</string>
+    <string name="settings_times_places">Cities for Shabbat and holiday times</string>
+    <string name="settings_times_places_desc">Times for every ticked city appear side by side in the calendar and the printed book</string>
+    <string name="times_fast_from">Fast begins (dawn): %1$s</string>
+    <string name="times_fast_to">Fast ends: %1$s</string>
+    <string name="times_fast_tisha_note">The fast begins at sunset the evening before</string>
 </resources>

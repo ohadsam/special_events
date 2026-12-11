@@ -24,6 +24,8 @@ data class AppSettings(
     /** City whose sunset/nightfall is used for Shabbat and Yom Tov timing (`Places`). */
     val placeId: String = "jerusalem",
     val tzeit: TzeitMethod = TzeitMethod.DEGREES_8_5,
+    /** Cities whose Shabbat / Yom Tov / fast times are listed side by side in the calendar and the printed year book (`Places` ids). */
+    val timesPlaceIds: List<String> = listOf("tel_aviv", "jerusalem", "haifa", "beer_sheva"),
     /** "Me" for greetings and reminders sent to myself, and the country code that completes local phone numbers. */
     val selfPhone: String = "",
     val selfEmail: String = "",

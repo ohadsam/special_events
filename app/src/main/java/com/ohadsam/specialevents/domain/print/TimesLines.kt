@@ -37,13 +37,16 @@ object TimesLines {
             val date = first.withDayOfMonth(day)
             val shabbat = CalendarData.isShabbat(date)
             if (shabbat) {
-                lines += SheetLine(labels.date(date), labels.shabbat(labels.parsha(date), labels.candles(date.minusDays(1)), labels.nightfall(date)))
+                // One line per part ("parsha", "candle lighting in ...", "nightfall in ..."), so several cities stay readable; later parts have no date.
+                labels.shabbat(labels.parsha(date), labels.candles(date.minusDays(1)), labels.nightfall(date)).split("\n").forEachIndexed { i, part ->
+                    lines += SheetLine(if (i == 0) labels.date(date) else "", part)
+                }
             }
             JewishCalendar.marksOn(date, inIsrael).forEach { mark ->
                 lines += SheetLine(labels.date(date), labels.mark(mark))
                 if (mark.fast) labels.fastEnd(date)?.let { end ->
                     val start = if (mark.kind == MarkKind.TISHA_BAV) null else labels.fastStart(date)
-                    lines += SheetLine(labels.date(date), labels.fastLine(start, end))
+                    labels.fastLine(start, end).split("\n").forEachIndexed { i, part -> lines += SheetLine(if (i == 0) labels.date(date) else "", part) }
                 }
             }
             if (!shabbat && Holidays.isYomTov(date, inIsrael)) {

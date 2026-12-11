@@ -30,6 +30,7 @@ object TransferSettings {
         "remindersEnabled" to s.remindersEnabled.toString(),
         "placeId" to s.placeId,
         "tzeit" to s.tzeit.name,
+        "timesPlaceIds" to s.timesPlaceIds.joinToString(","),
         "selfPhone" to s.selfPhone,
         "selfEmail" to s.selfEmail,
         "countryCode" to s.countryCode,
@@ -60,6 +61,7 @@ object TransferSettings {
             remindersEnabled = bool("remindersEnabled", base.remindersEnabled),
             placeId = m["placeId"]?.takeIf { Places.byId(it) != null } ?: base.placeId,
             tzeit = enumOr<TzeitMethod>(m["tzeit"], base.tzeit),
+            timesPlaceIds = m["timesPlaceIds"]?.split(",")?.filter { Places.byId(it) != null }?.take(MAX_TIMES_PLACES)?.takeIf { it.isNotEmpty() } ?: base.timesPlaceIds,
             selfPhone = m["selfPhone"]?.take(MAX_TEXT) ?: base.selfPhone,
             selfEmail = m["selfEmail"]?.take(MAX_TEXT) ?: base.selfEmail,
             countryCode = m["countryCode"]?.takeIf { c -> c.length in 1..4 && c.all { it.isDigit() } } ?: base.countryCode,
@@ -75,6 +77,7 @@ object TransferSettings {
     }
 
     private const val MAX_TEXT = 100
+    private const val MAX_TIMES_PLACES = 12
 
     private inline fun <reified E : Enum<E>> enumOr(name: String?, default: E): E = enumValues<E>().firstOrNull { it.name == name } ?: default
 }

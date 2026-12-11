@@ -39,6 +39,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
             remindersEnabled = p[REMINDERS_ENABLED] ?: d.remindersEnabled,
             placeId = p[PLACE_ID] ?: d.placeId,
             tzeit = p[TZEIT].toEnum(d.tzeit),
+            timesPlaceIds = p[TIMES_PLACES]?.split(",")?.filter { it.isNotBlank() } ?: d.timesPlaceIds,
             selfPhone = p[SELF_PHONE] ?: d.selfPhone,
             selfEmail = p[SELF_EMAIL] ?: d.selfEmail,
             countryCode = p[COUNTRY_CODE] ?: d.countryCode,
@@ -84,6 +85,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
         p[REMINDERS_ENABLED] = s.remindersEnabled
         p[PLACE_ID] = s.placeId
         p[TZEIT] = s.tzeit.name
+        p[TIMES_PLACES] = s.timesPlaceIds.joinToString(",")
         p[SELF_PHONE] = s.selfPhone
         p[SELF_EMAIL] = s.selfEmail
         p[COUNTRY_CODE] = s.countryCode
@@ -129,6 +131,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
         val WEEK_STARTS_SUNDAY = booleanPreferencesKey("week_starts_sunday")
         val REMINDERS_ENABLED = booleanPreferencesKey("reminders_enabled")
         val PLACE_ID = stringPreferencesKey("place_id")
+        val TIMES_PLACES = stringPreferencesKey("times_place_ids")
         val TZEIT = stringPreferencesKey("tzeit")
         val SELF_PHONE = stringPreferencesKey("self_phone")
         val SELF_EMAIL = stringPreferencesKey("self_email")

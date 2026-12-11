@@ -65,7 +65,8 @@ object PrintHtml {
             .num span.alt { font-weight: normal; font-size: 8pt; color: #66656e; }
             .entry { margin-top: 0.5mm; }
             .note { color: $ac; font-size: 7.5pt; margin-top: 0.5mm; }
-            .times { margin-top: 4mm; font-size: 9pt; columns: 2; column-gap: 8mm; }
+            .times { margin-top: 4mm; font-size: 8pt; columns: 2; column-gap: 8mm; }
+            .times .cont { padding-inline-start: 3mm; color: #444; }
             .times div { break-inside: avoid; margin: 0.6mm 0; }
             .times b { color: $ac; }
             .page { page-break-after: always; }
@@ -83,7 +84,7 @@ object PrintHtml {
                     d.notes.joinToString("") { """<div class="note">${escape(it)}</div>""" } + "</td>"
             } + "</tr>"
         }
-        val times = if (sheet.footer.isEmpty()) "" else """<div class="times">${sheet.footer.joinToString("") { "<div><b>${escape(it.date)}</b> · ${escape(it.text)}</div>" }}</div>"""
+        val times = if (sheet.footer.isEmpty()) "" else """<div class="times">${sheet.footer.joinToString("") { if (it.date.isEmpty()) "<div class=\"cont\">${escape(it.text)}</div>" else "<div><b>${escape(it.date)}</b> · ${escape(it.text)}</div>" }}</div>"""
         return "<h1>${escape(sheet.title)}</h1>" + sheet.subtitle?.let { """<div class="sub">${escape(it)}</div>""" }.orEmpty() +
             "<table class=\"sheet\"><thead><tr>$head</tr></thead><tbody>$rows</tbody></table>" + times
     }

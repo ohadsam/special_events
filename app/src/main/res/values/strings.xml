@@ -1162,4 +1162,9 @@
     <string name="person_photo_pick">בחירת תמונה מהגלריה</string>
     <string name="person_photo_change">החלפת תמונה</string>
     <string name="person_photo_remove">הסרת תמונה</string>
+    <string name="settings_times_places">ערים לזמני שבת וחג בהדפסה וביומן</string>
+    <string name="settings_times_places_desc">הזמנים של כל הערים שתסמנו יוצגו זה לצד זה, בלוח ובספר המודפס</string>
+    <string name="times_fast_from">תחילת הצום (עלות השחר): %1$s</string>
+    <string name="times_fast_to">סיום הצום: %1$s</string>
+    <string name="times_fast_tisha_note">הצום מתחיל בשקיעה בערב הקודם</string>
 </resources>

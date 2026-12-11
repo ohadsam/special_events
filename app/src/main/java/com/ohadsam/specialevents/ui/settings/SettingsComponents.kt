@@ -90,6 +90,42 @@ fun <T> ChoiceRow(title: String, options: List<Pair<T, String>>, selected: T, on
     }
 }
 
+/** Like [ChoiceRow] but several values can be ticked; [onChange] gets the new set each time. Keeps the options' own order. */
+@Composable
+fun <T> MultiChoiceRow(title: String, options: List<Pair<T, String>>, selected: List<T>, onChange: (List<T>) -> Unit, description: String? = null) {
+    var open by remember { mutableStateOf(false) }
+    val current = options.filter { it.first in selected }.joinToString(", ") { it.second }
+    ListItem(
+        modifier = Modifier.clickable { open = true },
+        headlineContent = { Text(title) },
+        supportingContent = { Text(if (description != null) "$current\n$description" else current) },
+    )
+    if (open) {
+        AlertDialog(
+            onDismissRequest = { open = false },
+            title = { Text(title) },
+            text = {
+                Column(Modifier.heightIn(max = MAX_DIALOG_HEIGHT).verticalScroll(rememberScrollState())) {
+                    description?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 8.dp)) }
+                    options.forEach { (value, label) ->
+                        val on = value in selected
+                        Row(
+                            Modifier.fillMaxWidth().toggleable(value = on, role = Role.Checkbox, onValueChange = { checked ->
+                                onChange(options.map { it.first }.filter { if (it == value) checked else it in selected })
+                            }).heightIn(min = 48.dp).padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            androidx.compose.material3.Checkbox(checked = on, onCheckedChange = null)
+                            Text(label, modifier = Modifier.padding(start = 12.dp))
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.action_close)) } },
+        )
+    }
+}
+
 @Composable
 fun ResetRow(onReset: () -> Unit) {
     TextButton(onClick = onReset, modifier = Modifier.padding(horizontal = 8.dp)) { Text(stringResource(R.string.settings_reset_group)) }

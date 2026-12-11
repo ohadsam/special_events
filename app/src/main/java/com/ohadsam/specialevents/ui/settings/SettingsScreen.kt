@@ -150,6 +150,13 @@ fun SettingsScreen(viewModel: SettingsViewModel, onOpenLogs: () -> Unit, onOpenR
                     selected = settings.placeId,
                     onSelect = viewModel::setPlace,
                 )
+                MultiChoiceRow(
+                    title = stringResource(R.string.settings_times_places),
+                    description = stringResource(R.string.settings_times_places_desc),
+                    options = Places.ALL.map { it.id to it.nameHe },
+                    selected = settings.timesPlaceIds,
+                    onChange = { v -> viewModel.update { it.copy(timesPlaceIds = v.ifEmpty { it.timesPlaceIds }) } },
+                )
                 ChoiceRow(
                     title = stringResource(R.string.settings_tzeit),
                     options = TzeitMethod.entries.map { it to stringResource(it.labelRes()) },

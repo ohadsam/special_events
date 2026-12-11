@@ -10,7 +10,7 @@ import com.ohadsam.specialevents.calendar.HebrewCalendar
 import com.ohadsam.specialevents.calendar.HebrewNumerals
 import com.ohadsam.specialevents.calendar.Parsha
 import com.ohadsam.specialevents.calendar.ParshaNames
-import com.ohadsam.specialevents.calendar.ZmanimHolyTimes
+import com.ohadsam.specialevents.calendar.CityTimes
 import com.ohadsam.specialevents.data.prefs.AppSettings
 import com.ohadsam.specialevents.data.prefs.CalendarMode
 import com.ohadsam.specialevents.domain.CalendarData
@@ -62,9 +62,7 @@ import com.ohadsam.specialevents.ui.common.hebrewMonthYear
 import com.ohadsam.specialevents.ui.common.labelRes
 import com.ohadsam.specialevents.ui.family.FamilyText
 import com.ohadsam.specialevents.ui.upcoming.groupTitleText
-import java.time.Instant
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -322,28 +320,29 @@ class PrintViewModel(private val container: AppContainer, private val initialEve
 
     /** The clock of the chosen place, used for candle lighting and nightfall in the year book. */
     private fun timesLabels(): TimesLabels {
-        val place = Places.byId(settings.placeId) ?: Places.JERUSALEM
-        val holy = ZmanimHolyTimes(place, settings.tzeit)
-        val clock = DateTimeFormatter.ofPattern("HH:mm").withZone(place.zone)
-        fun time(at: Instant?) = at?.let(clock::format)
+        // The cities chosen in settings, side by side; the main place when the list is empty.
+        val places = settings.timesPlaceIds.mapNotNull(Places::byId).ifEmpty { listOf(Places.byId(settings.placeId) ?: Places.JERUSALEM) }
+        val cities = CityTimes(places, settings.tzeit)
         return TimesLabels(
             date = { d -> gregorianShort(d) + " · " + HebrewCalendar.fromLocalDate(d).format(withYear = false) },
             mark = { markText(context, it) },
             parsha = { d -> Parsha.ofShabbat(d, settings.inIsrael)?.let { context.getString(R.string.calendar_parsha, ParshaNames.label(it)) } },
-            candles = { d -> time(holy.candleLighting(d)) },
-            nightfall = { d -> time(holy.havdalah(d)) },
+            candles = { d -> cities.candles(d) },
+            nightfall = { d -> cities.nightfall(d) },
             shabbat = { parsha, candles, nightfall ->
                 listOfNotNull(
                     parsha ?: context.getString(R.string.times_shabbat),
                     candles?.let { context.getString(R.string.times_candles, it) },
                     nightfall?.let { context.getString(R.string.times_nightfall, it) },
-                ).joinToString(" · ")
+                ).joinToString("\n")
             },
             holyIn = { context.getString(R.string.times_holy_in, it) },
             holyOut = { context.getString(R.string.times_holy_out, it) },
-            fastStart = { d -> time(holy.fastStart(d)) },
-            fastEnd = { d -> time(holy.fastEnd(d)) },
-            fastLine = { start, end -> if (start != null) context.getString(R.string.times_fast, start, end) else context.getString(R.string.times_fast_tisha, end) },
+            fastStart = { d -> cities.fastStart(d) },
+            fastEnd = { d -> cities.fastEnd(d) },
+            fastLine = { start, end ->
+                listOf(start?.let { context.getString(R.string.times_fast_from, it) } ?: context.getString(R.string.times_fast_tisha_note), context.getString(R.string.times_fast_to, end)).joinToString("\n")
+            },
         )
     }
 

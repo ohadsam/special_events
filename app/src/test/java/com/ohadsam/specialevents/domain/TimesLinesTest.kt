@@ -1,5 +1,6 @@
 package com.ohadsam.specialevents.domain
 
+import com.ohadsam.specialevents.domain.print.SheetLine
 import com.ohadsam.specialevents.domain.print.TimesLabels
 import com.ohadsam.specialevents.domain.print.TimesLines
 import java.time.LocalDate
@@ -61,5 +62,24 @@ class TimesLinesTest {
         assertTrue(lines.contains("fast - 19:00"))
         // The default labels (no fast clock) add nothing.
         assertTrue(TimesLines.build(LocalDate.of(2026, 7, 1), inIsrael = true, labels = labels).none { it.text.isEmpty() })
+    }
+
+    @Test
+    fun shabbatPartsAreSeparateLinesAndOnlyTheFirstHasADate() {
+        val multi = TimesLabels(
+            date = { "d${it.dayOfMonth}" },
+            mark = { "mark" },
+            parsha = { "p" },
+            candles = { "TLV 16:00 · JLM 15:40" },
+            nightfall = { "TLV 17:00 · JLM 17:01" },
+            shabbat = { p, c, n -> listOfNotNull(p, "in $c", "out $n").joinToString("\n") },
+            holyIn = { "in $it" },
+            holyOut = { "out $it" },
+        )
+        val lines = TimesLines.build(LocalDate.of(2026, 10, 1), inIsrael = true, labels = multi)
+        val i = lines.indexOfFirst { it.date == "d3" && it.text == "p" }
+        assertTrue(i >= 0)
+        assertEquals(SheetLine("", "in TLV 16:00 · JLM 15:40"), lines[i + 1])
+        assertEquals(SheetLine("", "out TLV 17:00 · JLM 17:01"), lines[i + 2])
     }
 }
