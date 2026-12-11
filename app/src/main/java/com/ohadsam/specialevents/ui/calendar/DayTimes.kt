@@ -5,6 +5,7 @@ import com.ohadsam.specialevents.R
 import com.ohadsam.specialevents.calendar.CalendarMark
 import com.ohadsam.specialevents.calendar.CityTimes
 import com.ohadsam.specialevents.calendar.Holidays
+import com.ohadsam.specialevents.calendar.JewishCalendar
 import com.ohadsam.specialevents.calendar.MarkKind
 import com.ohadsam.specialevents.data.prefs.AppSettings
 import com.ohadsam.specialevents.domain.CalendarData
@@ -37,6 +38,20 @@ object DayTimes {
                 out += context.getString(R.string.times_fast_to, end)
             }
         }
+        return out
+    }
+
+    /** What the morning summary adds for [date]: fast start/end, tonight's candle lighting on an eve, and the exit time on a holy day. */
+    fun forSummary(context: Context, date: LocalDate, settings: AppSettings): List<String> {
+        val places = settings.timesPlaceIds.mapNotNull(Places::byId).ifEmpty { listOf(Places.byId(settings.placeId) ?: Places.JERUSALEM) }
+        val cities = CityTimes(places, settings.tzeit)
+        val out = ArrayList<String>()
+        val holy = Holidays.isHolyDay(date, settings.inIsrael)
+        val nextHoly = Holidays.isHolyDay(date.plusDays(1), settings.inIsrael)
+        if (!holy && nextHoly) cities.candles(date)?.let { out += context.getString(R.string.times_candles, it) }
+        if (holy && !nextHoly) cities.nightfall(date)?.let { out += context.getString(R.string.times_nightfall, it) }
+        // The fast lines come from the same code as the calendar day (Shabbat/Yom Tov lines are skipped above, so only a fast remains).
+        if (!holy) out += forDay(context, date, JewishCalendar.marksOn(date, settings.inIsrael), settings)
         return out
     }
 }

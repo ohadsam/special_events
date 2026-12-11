@@ -45,10 +45,12 @@ object DailySummary {
         val today = LocalDate.now()
         val items = EventTimeline.upcoming(container.events.allEvents.first().filter { !it.archived }, today, settings.inIsrael, settings.dateRules)
         val (now, tomorrow) = DailySummaryLogic.pick(items)
-        if (now.isEmpty() && tomorrow.isEmpty()) return
+        val times = com.ohadsam.specialevents.ui.calendar.DayTimes.forSummary(context, today, settings)
+        if (now.isEmpty() && tomorrow.isEmpty() && times.isEmpty()) return
         val lines = listOfNotNull(
             now.takeIf { it.isNotEmpty() }?.let { context.getString(R.string.daily_summary_today, names(context, it)) },
             tomorrow.takeIf { it.isNotEmpty() }?.let { context.getString(R.string.daily_summary_tomorrow, names(context, it)) },
+            times.takeIf { it.isNotEmpty() }?.joinToString(" · "),
         )
         container.notifications.show(
             NotificationContent(NOTIFICATION_ID, 0, context.getString(R.string.daily_summary_title), lines.joinToString("\n"), SoundProfile.DEFAULT_KEY, "upcoming"),

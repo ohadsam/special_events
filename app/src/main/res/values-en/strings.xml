@@ -399,7 +399,7 @@
     <string name="template_delete_action">Delete</string>
     <string name="permission_denied">Permission not granted: you can allow it in the device settings under Apps</string>
     <string name="settings_daily_summary">Daily morning summary</string>
-    <string name="settings_daily_summary_desc">One notification a day with today\'s and tomorrow\'s events (off by default)</string>
+    <string name="settings_daily_summary_desc">One notification a day with today\'s and tomorrow\'s events, plus fast and candle-lighting times when relevant (off by default)</string>
     <string name="settings_daily_summary_hour">Summary time</string>
     <string name="daily_summary_title">Today\'s and tomorrow\'s events</string>
     <string name="daily_summary_today">Today: %1$s</string>

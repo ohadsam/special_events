@@ -405,7 +405,7 @@
     <string name="template_delete_action">מחיקה</string>
     <string name="permission_denied">ההרשאה לא ניתנה — אפשר לאשר אותה בהגדרות המכשיר ← אפליקציות</string>
     <string name="settings_daily_summary">סיכום יומי בבוקר</string>
-    <string name="settings_daily_summary_desc">התראה אחת ביום עם האירועים של היום ושל מחר (כבוי כברירת מחדל)</string>
+    <string name="settings_daily_summary_desc">התראה אחת ביום עם האירועים של היום ושל מחר, וגם זמני צום והדלקת נרות כשיש (כבוי כברירת מחדל)</string>
     <string name="settings_daily_summary_hour">שעת הסיכום</string>
     <string name="daily_summary_title">האירועים של היום ומחר</string>
     <string name="daily_summary_today">היום: %1$s</string>
