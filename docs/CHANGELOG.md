@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.43.0
+- ספר משפחה: `PrintKind.FAMILY_BOOK`, `PrintHtml.yearbook` + `YearbookPerson` (עטיפה עם העץ, ואז בלוק לכל אדם: תמונה, פרטים, תאריכים). נבדק בבדיקת יחידה (בריחה מ-HTML, URI לא בטוח).
+- זמני צום: `ZmanimHolyTimes.fastStart` (עלות השחר 16.1°, גיבוי 72 דקות לפני הזריחה) ו-`fastEnd` (צאת הכוכבים לפי השיטה שנבחרה); שורה ב-`TimesLines` ובתצוגת היום (`FastLines`). בתשעה באב רק שעת היציאה.
+
 ## 0.42.0
 - ייצוא PDF ישיר: `android.print.PdfWriter` (קובץ Kotlin בחבילת `android.print` כדי לגשת ל-callbacks החבויים) + `PrintOutput.htmlToPdf` + `PdfShare`; כפתור במסך ההדפסה ופריט בתפריט העץ. נסיגה: חלון ההדפסה. נבדק בבדיקת אמולטור `PdfExportTest`.
 - ייבוא GEDCOM: `GedcomImport` (פרסור, תאריכים אזרחיים מלאים בלבד) + `GedcomImporter` (יום הולדת/אזכרה/יום נישואין, קשרים, בלי כפילויות, בעסקה אחת). כניסה: עץ משפחה ← תפריט.
