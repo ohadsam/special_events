@@ -182,3 +182,4 @@ Notification timing, permission flows, visuals, TalkBack.
 - Dynamic-color / palette picker in Settings (theme already supports `dynamicColor`).
 - Show "what's new" automatically once after an update.
 - English UI: add `values-en`, then make layout direction follow the locale.
+- v0.47.0: printable week sheet (`PrintKind.WEEK`); candle lighting 20 min in Israeli cities (Jerusalem 40, diaspora 18). Haifa's customary 30 not applied.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.47.0
+- דף שבוע להדפסה: `PrintKind.WEEK`, `PrintHtml.week`, `TimesLines.build(only=...)`.
+- הדלקת נרות: `Places.ISRAEL_CANDLES`=20 (ירושלים 40, חו״ל 18).
+
 ## 0.46.0
 - עץ על המסך: `BranchColors`, תמונות מעוגלות (`PhotoStore.thumb` ברקע) ונר זיכרון ב-`TreeCanvas`.
 - פרסר תאריכים: `RelativeDate` (אתמול, שלשום, לפני N ימים/שבועות/חודשים/שנים, yesterday, N units ago, last week/month/year); נקרא לפני דפוס הגיל.
