@@ -64,6 +64,7 @@ import com.ohadsam.specialevents.backup.BackupFiles
 import com.ohadsam.specialevents.domain.EventType
 import com.ohadsam.specialevents.domain.print.CardTheme
 import com.ohadsam.specialevents.domain.print.Paper
+import com.ohadsam.specialevents.print.PdfShare
 import com.ohadsam.specialevents.domain.print.PrintFont
 import com.ohadsam.specialevents.domain.views.GroupBy
 import com.ohadsam.specialevents.print.PrintOutput
@@ -162,6 +163,16 @@ fun PrintScreen(viewModel: PrintViewModel, onBack: () -> Unit) {
                 enabled = state.html.isNotEmpty(),
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(stringResource(R.string.print_action)) }
+            OutlinedButton(
+                onClick = {
+                    val name = state.jobName.ifBlank { "special-events" }
+                    PdfShare.share(context, state.html, state.style.paper, state.style.landscape, name, chooser) {
+                        web?.let { PrintOutput.print(context, it, name, state.style.paper, state.style.landscape) }
+                    }
+                },
+                enabled = state.html.isNotEmpty() && !state.busy,
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(stringResource(R.string.print_pdf_direct)) }
             Text(stringResource(R.string.print_pdf_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedButton(
                 onClick = {

@@ -115,6 +115,7 @@ fun FamilyScreen(viewModel: FamilyViewModel, onBack: () -> Unit, onOpenEvent: (L
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                             DropdownMenuItem(text = { Text(stringResource(R.string.family_print)) }, onClick = { menu = false; onPrint() })
                             DropdownMenuItem(text = { Text(stringResource(R.string.family_export_svg)) }, onClick = { menu = false; FamilyExport.shareSvg(context, state) })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.family_export_pdf)) }, onClick = { menu = false; FamilyExport.sharePdf(context, state) })
                             DropdownMenuItem(text = { Text(stringResource(R.string.family_export_gedcom)) }, onClick = { menu = false; FamilyExport.shareGedcom(context, state) })
                             DropdownMenuItem(text = { Text(stringResource(R.string.family_import_gedcom)) }, onClick = { menu = false; openGedcom.launch(arrayOf("*/*")) })
                         }

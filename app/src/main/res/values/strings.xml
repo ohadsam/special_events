@@ -1149,4 +1149,7 @@
     <string name="family_import_none">לא נמצאו בקובץ אנשים שאפשר לקרוא.</string>
     <string name="family_import_done">נוספו %1$d אנשים, %2$d תאריכים ו-%3$d קשרים לעץ.</string>
     <string name="family_import_skipped">%1$d אנשים בלי תאריך לידה או פטירה מלא לא נוספו.</string>
+    <string name="print_pdf_direct">שמירה/שיתוף כקובץ PDF</string>
+    <string name="pdf_failed">לא הצלחנו ליצור PDF במכשיר הזה. אפשר להשתמש בהדפסה ← שמירה כ-PDF.</string>
+    <string name="family_export_pdf">ייצוא כקובץ PDF</string>
 </resources>

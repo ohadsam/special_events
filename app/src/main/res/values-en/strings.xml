@@ -1141,4 +1141,7 @@
     <string name="family_import_none">No readable people were found in the file.</string>
     <string name="family_import_done">Added %1$d people, %2$d dates and %3$d ties to the tree.</string>
     <string name="family_import_skipped">%1$d people without a complete birth or death date were not added.</string>
+    <string name="print_pdf_direct">Save / share as a PDF file</string>
+    <string name="pdf_failed">Could not create a PDF on this device. Use print, then \"Save as PDF\".</string>
+    <string name="family_export_pdf">Export as a PDF file</string>
 </resources>

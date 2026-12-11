@@ -46,6 +46,29 @@ object PrintOutput {
         manager.print(jobName, webView.createPrintDocumentAdapter(jobName), PrintAttributes.Builder().setMediaSize(media).build())
     }
 
+    /**
+     * Writes [html] to [out] as a PDF with no dialog, off-screen. [onDone] gets true on success; on false the caller should fall back
+     * to [print]. Everything runs on the main thread, as WebView requires.
+     */
+    fun htmlToPdf(context: Context, html: String, paper: Paper, landscape: Boolean, jobName: String, out: File, onDone: (Boolean) -> Unit) {
+        val web = newWebView(context)
+        web.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView, url: String?) {
+                val size = if (paper == Paper.A5) PrintAttributes.MediaSize.ISO_A5 else PrintAttributes.MediaSize.ISO_A4
+                runCatching {
+                    android.print.PdfWriter.write(view.createPrintDocumentAdapter(jobName), if (landscape) size.asLandscape() else size, out) { ok ->
+                        view.destroy()
+                        onDone(ok)
+                    }
+                }.onFailure {
+                    view.destroy()
+                    onDone(false)
+                }
+            }
+        }
+        load(web, html)
+    }
+
     /** A small round-able JPEG of an event's photo as a `data:` URI, or null when there is none. */
     fun photoDataUri(uri: String?): String? {
         val bitmap = uri?.let { PhotoStore.thumb(it, PHOTO_SIDE_PX) } ?: return null

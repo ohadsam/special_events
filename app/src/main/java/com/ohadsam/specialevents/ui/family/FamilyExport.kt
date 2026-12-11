@@ -6,6 +6,9 @@ import com.ohadsam.specialevents.R
 import com.ohadsam.specialevents.backup.BackupFiles
 import com.ohadsam.specialevents.domain.family.FamilyTreeSvg
 import com.ohadsam.specialevents.domain.family.Gedcom
+import com.ohadsam.specialevents.domain.print.PrintHtml
+import com.ohadsam.specialevents.domain.print.PrintStyle
+import com.ohadsam.specialevents.print.PdfShare
 import java.time.LocalDate
 
 /** Hands the tree over as files: a vector picture (SVG) and a GEDCOM file for family-tree programs. */
@@ -27,6 +30,14 @@ object FamilyExport {
     fun shareSvg(context: Context, state: FamilyState) {
         val rtl = context.resources.configuration.layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL
         send(context, "svg", "image/svg+xml", svg(context, state, rtl))
+    }
+
+    /** The tree on a landscape A4 page as a PDF file, no print dialog. */
+    fun sharePdf(context: Context, state: FamilyState) {
+        val rtl = context.resources.configuration.layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL
+        val title = context.getString(R.string.family_title)
+        val style = PrintStyle(landscape = true)
+        PdfShare.share(context, PrintHtml.tree(title, svg(context, state, rtl, title = null), style), style.paper, true, "presentsimple-family-tree", context.getString(R.string.family_export_chooser))
     }
 
     fun shareGedcom(context: Context, state: FamilyState) = send(context, "ged", "text/plain", Gedcom.build(state.graph, "PresentSimple", LocalDate.now()))
