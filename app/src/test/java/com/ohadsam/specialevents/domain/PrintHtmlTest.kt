@@ -128,4 +128,13 @@ class PrintHtmlTest {
         assertTrue(html.contains("<svg></svg>"))
         assertTrue(PrintHtml.yearbook("ספר", "", emptyList(), "ריק", PrintStyle()).contains("ריק"))
     }
+
+    @Test
+    fun sheetsWithTimesUseShorterCellsSoABusyMonthFitsOnePage() {
+        val bare = com.ohadsam.specialevents.domain.print.MonthSheet("t", null, emptyList(), emptyList())
+        val withTimes = bare.copy(footer = listOf(com.ohadsam.specialevents.domain.print.SheetLine("1", "x")))
+        assertTrue(PrintHtml.month(bare, PrintStyle()).contains("height: 27mm"))
+        assertTrue(PrintHtml.month(withTimes, PrintStyle()).contains("height: 23mm"))
+        assertTrue(PrintHtml.book("b", listOf(withTimes, withTimes), PrintStyle()).contains("height: 23mm"))
+    }
 }

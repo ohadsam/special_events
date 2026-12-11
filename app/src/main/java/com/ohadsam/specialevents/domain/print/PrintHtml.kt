@@ -6,6 +6,10 @@ package com.ohadsam.specialevents.domain.print
  */
 object PrintHtml {
     private val COLOR = Regex("#[0-9A-Fa-f]{6}")
+    private const val CELL_MM = 27
+    private const val CELL_WITH_TIMES_MM = 23
+
+    private fun cellFor(sheet: MonthSheet) = if (sheet.footer.isEmpty()) CELL_MM else CELL_WITH_TIMES_MM
 
     fun escape(text: String): String = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")
 
@@ -53,12 +57,13 @@ object PrintHtml {
         return page(card.headline, style, css, body)
     }
 
-    private fun monthCss(ac: String) = """
+    /** [cellMm] is the least height of a day cell; sheets with a list of times under the grid use shorter cells so a busy month still fits one page. */
+    private fun monthCss(ac: String, cellMm: Int = CELL_MM) = """
             h1 { text-align: center; color: $ac; margin: 0 0 1mm; font-size: 22pt; }
             .sub { text-align: center; color: #55545c; margin-bottom: 4mm; font-size: 11pt; }
             table.sheet { width: 100%; border-collapse: collapse; table-layout: fixed; }
             table.sheet th { background: $ac; color: #fff; padding: 2mm; font-size: 10pt; }
-            table.sheet td { border: 1px solid #b9b8c1; vertical-align: top; height: 27mm; padding: 1mm 1.5mm; font-size: 8.5pt; }
+            table.sheet td { border: 1px solid #b9b8c1; vertical-align: top; height: ${cellMm}mm; padding: 1mm 1.5mm; font-size: 8.5pt; }
             td.out { background: #f1f0f4; color: #8b8a93; }
             td.shabbat { background: #ecebf5; }
             .num { display: flex; justify-content: space-between; font-weight: bold; font-size: 11pt; }
@@ -89,11 +94,11 @@ object PrintHtml {
             "<table class=\"sheet\"><thead><tr>$head</tr></thead><tbody>$rows</tbody></table>" + times
     }
 
-    fun month(sheet: MonthSheet, style: PrintStyle): String = page(sheet.title, style, monthCss(accent(style)), monthBody(sheet))
+    fun month(sheet: MonthSheet, style: PrintStyle): String = page(sheet.title, style, monthCss(accent(style), cellFor(sheet)), monthBody(sheet))
 
     /** A whole year as one designed sheet per month, each starting a new page, with the times and holidays under its grid. */
     fun book(title: String, sheets: List<MonthSheet>, style: PrintStyle): String =
-        page(title, style, monthCss(accent(style)), sheets.joinToString("") { """<div class="page">${monthBody(it)}</div>""" })
+        page(title, style, monthCss(accent(style), sheets.minOfOrNull { cellFor(it) } ?: CELL_MM), sheets.joinToString("") { """<div class="page">${monthBody(it)}</div>""" })
 
     /** The family tree: a title and the SVG picture scaled to the page width (the page is landscape). */
     fun tree(title: String, svg: String, style: PrintStyle): String {
