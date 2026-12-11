@@ -110,7 +110,7 @@ fun PrintScreen(viewModel: PrintViewModel, onBack: () -> Unit) {
         if (state.loading) return@Scaffold
         Column(Modifier.fillMaxSize().padding(padding).imePadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PrintKind.entries.forEach { k -> FilterChip(selected = state.kind == k, onClick = { viewModel.setKind(k) }, label = { Text(stringResource(kindLabel(k))) }) }
             }
 
@@ -121,6 +121,14 @@ fun PrintScreen(viewModel: PrintViewModel, onBack: () -> Unit) {
                         IconButton(onClick = { viewModel.stepMonth(-1) }) { Icon(AppIcons.ChevronStart, contentDescription = stringResource(R.string.calendar_previous)) }
                         Text(state.jobName.ifBlank { gregorianMonthYear(state.month) }, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                         IconButton(onClick = { viewModel.stepMonth(1) }) { Icon(AppIcons.ChevronEnd, contentDescription = stringResource(R.string.calendar_next)) }
+                    }
+                    SwitchRow(R.string.print_show_marks, state.showMarks, viewModel::setShowMarks)
+                }
+                PrintKind.WEEK -> {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = { viewModel.stepWeek(-1) }) { Icon(AppIcons.ChevronStart, contentDescription = stringResource(R.string.calendar_previous)) }
+                        Text(state.jobName, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        IconButton(onClick = { viewModel.stepWeek(1) }) { Icon(AppIcons.ChevronEnd, contentDescription = stringResource(R.string.calendar_next)) }
                     }
                     SwitchRow(R.string.print_show_marks, state.showMarks, viewModel::setShowMarks)
                 }
@@ -321,6 +329,7 @@ private fun kindLabel(k: PrintKind) = when (k) {
     PrintKind.TREE -> R.string.print_kind_tree
     PrintKind.LIST -> R.string.print_kind_list
     PrintKind.FAMILY_BOOK -> R.string.print_kind_family_book
+    PrintKind.WEEK -> R.string.print_kind_week
 }
 
 private fun themeLabel(t: CardTheme) = when (t) {

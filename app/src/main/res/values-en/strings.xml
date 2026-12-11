@@ -1161,4 +1161,6 @@
     <string name="times_fast_tisha_note">The fast begins at sunset the evening before</string>
     <string name="groups_move_up">Move group %1$s up</string>
     <string name="groups_move_down">Move group %1$s down</string>
+    <string name="print_kind_week">Week sheet</string>
+    <string name="print_week_title">Week starting %1$s</string>
 </resources>

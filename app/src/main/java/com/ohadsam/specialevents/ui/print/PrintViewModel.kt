@@ -73,7 +73,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-enum class PrintKind { CARD, MONTH, YEAR, BOOK, TREE, LIST, FAMILY_BOOK }
+enum class PrintKind { CARD, MONTH, YEAR, BOOK, TREE, LIST, FAMILY_BOOK, WEEK }
 
 data class PrintState(
     val loading: Boolean = true,
@@ -94,6 +94,8 @@ data class PrintState(
     val branchColors: Boolean = true,
     // month sheet
     val month: LocalDate = LocalDate.now().withDayOfMonth(1),
+    /** Any day of the week to print on the week sheet. */
+    val weekAnchor: LocalDate = LocalDate.now(),
     val showMarks: Boolean = true,
     // list
     val year: Int = LocalDate.now().year,
@@ -140,7 +142,7 @@ class PrintViewModel(private val container: AppContainer, private val initialEve
         }
     }
 
-    fun setKind(kind: PrintKind) = change { it.copy(kind = kind, style = it.style.copy(paper = if (kind == PrintKind.CARD) Paper.A5 else Paper.A4, landscape = kind == PrintKind.TREE)) }
+    fun setKind(kind: PrintKind) = change { it.copy(kind = kind, style = it.style.copy(paper = if (kind == PrintKind.CARD) Paper.A5 else Paper.A4, landscape = kind == PrintKind.TREE || kind == PrintKind.WEEK)) }
 
     fun setPaper(paper: Paper) = change { it.copy(style = it.style.copy(paper = paper)) }
 
@@ -161,6 +163,8 @@ class PrintViewModel(private val container: AppContainer, private val initialEve
     fun setBranchColors(on: Boolean) = change { it.copy(branchColors = on) }
 
     fun setIncludeDates(on: Boolean) = change { it.copy(includeDates = on) }
+
+    fun stepWeek(delta: Int) = change { it.copy(weekAnchor = it.weekAnchor.plusWeeks(delta.toLong())) }
 
     fun stepMonth(delta: Int) = change { it.copy(month = CalendarData.step(CalendarLevel.MONTH, it.month, delta, settings.calendarMode == CalendarMode.HEBREW)) }
 
@@ -220,6 +224,7 @@ class PrintViewModel(private val container: AppContainer, private val initialEve
                     PrintKind.TREE -> treeHtml(s)
                     PrintKind.LIST -> listHtml(s)
                     PrintKind.FAMILY_BOOK -> familyBookHtml(s)
+                    PrintKind.WEEK -> weekHtml(s)
                 }
             }
             _state.update { it.copy(html = html, jobName = job) }
@@ -344,6 +349,20 @@ class PrintViewModel(private val container: AppContainer, private val initialEve
                 listOf(start?.let { context.getString(R.string.times_fast_from, it) } ?: context.getString(R.string.times_fast_tisha_note), context.getString(R.string.times_fast_to, end)).joinToString("\n")
             },
         )
+    }
+
+    /** One week on a landscape page: seven tall day boxes with their events and marks, and the times of that week under them. */
+    private fun weekHtml(s: PrintState): Pair<String, String> {
+        // The week is found in a civil-month grid; a Hebrew-only calendar setting shows both dates on the sheet.
+        val mode = if (settings.calendarMode == CalendarMode.HEBREW) CalendarMode.DUAL else settings.calendarMode
+        val first = s.weekAnchor.withDayOfMonth(1)
+        val (sheet, _) = monthSheet(s.events, first, mode, s.showMarks, withTimes = false)
+        val week = sheet.weeks.firstOrNull { w -> w.any { it.date == s.weekAnchor } } ?: sheet.weeks.first()
+        val range = week.first().date..week.last().date
+        val labels = timesLabels()
+        val times = (setOf(range.start.withDayOfMonth(1), range.endInclusive.withDayOfMonth(1))).flatMap { m -> TimesLines.build(m, settings.inIsrael, labels, only = range) }
+        val title = context.getString(R.string.print_week_title, gregorianShort(range.start))
+        return PrintHtml.week(sheet.copy(title = title, subtitle = null, weeks = listOf(week), footer = times), s.style) to title
     }
 
     private fun monthHtml(s: PrintState): Pair<String, String> {

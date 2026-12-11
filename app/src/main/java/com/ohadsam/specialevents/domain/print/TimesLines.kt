@@ -31,10 +31,11 @@ class TimesLabels(
  * entering and leaving times. One line per thing, in date order. Pure.
  */
 object TimesLines {
-    fun build(first: LocalDate, inIsrael: Boolean, labels: TimesLabels): List<SheetLine> {
+    fun build(first: LocalDate, inIsrael: Boolean, labels: TimesLabels, only: ClosedRange<LocalDate>? = null): List<SheetLine> {
         val lines = ArrayList<SheetLine>()
         for (day in 1..first.lengthOfMonth()) {
             val date = first.withDayOfMonth(day)
+            if (only != null && date !in only) continue
             val shabbat = CalendarData.isShabbat(date)
             if (shabbat) {
                 // One line per part ("parsha", "candle lighting in ...", "nightfall in ..."), so several cities stay readable; later parts have no date.

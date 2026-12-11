@@ -8,6 +8,7 @@ object PrintHtml {
     private val COLOR = Regex("#[0-9A-Fa-f]{6}")
     private const val CELL_MM = 27
     private const val CELL_WITH_TIMES_MM = 23
+    private const val WEEK_CELL_MM = 95
 
     private fun cellFor(sheet: MonthSheet) = if (sheet.footer.isEmpty()) CELL_MM else CELL_WITH_TIMES_MM
 
@@ -95,6 +96,9 @@ object PrintHtml {
     }
 
     fun month(sheet: MonthSheet, style: PrintStyle): String = page(sheet.title, style, monthCss(accent(style), cellFor(sheet)), monthBody(sheet))
+
+    /** One week of a sheet (a single row of tall day boxes) with its times under it; landscape. */
+    fun week(sheet: MonthSheet, style: PrintStyle): String = page(sheet.title, style, monthCss(accent(style), WEEK_CELL_MM), monthBody(sheet))
 
     /** A whole year as one designed sheet per month, each starting a new page, with the times and holidays under its grid. */
     fun book(title: String, sheets: List<MonthSheet>, style: PrintStyle): String =

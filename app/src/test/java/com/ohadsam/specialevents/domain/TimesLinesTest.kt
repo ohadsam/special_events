@@ -82,4 +82,13 @@ class TimesLinesTest {
         assertEquals(SheetLine("", "in TLV 16:00 · JLM 15:40"), lines[i + 1])
         assertEquals(SheetLine("", "out TLV 17:00 · JLM 17:01"), lines[i + 2])
     }
+
+    @Test
+    fun onlyTheRequestedDaysAreListed() {
+        val range = LocalDate.of(2026, 10, 10)..LocalDate.of(2026, 10, 16)
+        val lines = TimesLines.build(LocalDate.of(2026, 10, 1), inIsrael = true, labels = labels, only = range)
+        val days = lines.filter { it.date.isNotEmpty() }.map { it.date.removePrefix("d").toInt() }
+        assertTrue(10 in days)
+        assertTrue(days.all { it in 10..16 })
+    }
 }
