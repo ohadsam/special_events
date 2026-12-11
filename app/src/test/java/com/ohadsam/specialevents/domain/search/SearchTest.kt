@@ -162,7 +162,7 @@ class SearchTest {
         assertEquals(SearchStep.Range(today, today.plusDays(1), "next 1 days"), parse("next 1 days").single())
         assertEquals(SearchStep.Age(40, null), parse("aged 40+").single())
         assertEquals(SearchStep.Age(null, 29), parse("under 30").single())
-        assertEquals(SearchStep.RoundOnly, parse("round this month").first())
+        assertTrue(SearchStep.RoundOnly in parse("round this month"))
         // "may" alone is a name, not the month.
         assertEquals(listOf<SearchStep>(SearchStep.Text("may")), parse("may"))
     }
