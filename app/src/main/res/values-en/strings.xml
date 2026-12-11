@@ -1151,4 +1151,7 @@
     <string name="times_fast">Fast: %1$s–%2$s</string>
     <string name="times_fast_tisha">The fast begins at sunset the evening before and ends at %1$s</string>
     <string name="print_branch_colors">A colour for each family branch</string>
+    <string name="person_photo_pick">Choose a photo from the gallery</string>
+    <string name="person_photo_change">Change photo</string>
+    <string name="person_photo_remove">Remove photo</string>
 </resources>

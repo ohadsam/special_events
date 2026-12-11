@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.map
 enum class SendChannel { WHATSAPP, EMAIL, SMS, SHARE }
 
 /** One greeting that was sent (or at least handed to WhatsApp / mail / SMS). */
-data class GreetingSent(val id: Long, val eventId: Long, val occurrenceDay: Long, val channel: SendChannel, val sentAt: Long, val preview: String)
+data class GreetingSent(val id: Long, val eventId: Long, val occurrenceDay: Long, val channel: SendChannel, val sentAt: Long, val preview: String, val recipient: String? = null)
 
 /** The user's own greeting templates and the history of greetings sent. */
 class GreetingRepository(db: AppDatabase, private val clock: Clock = Clock.systemUTC()) {
@@ -62,8 +62,13 @@ class GreetingRepository(db: AppDatabase, private val clock: Clock = Clock.syste
         )
 
     private fun toSent(e: GreetingSentEntity) = GreetingSent(
-        e.id, e.eventId, e.occurrenceDay, SendChannel.entries.firstOrNull { it.name == e.channel } ?: SendChannel.SHARE, e.sentAt, e.preview,
+        e.id, e.eventId, e.occurrenceDay, SendChannel.entries.firstOrNull { it.name == e.channel } ?: SendChannel.SHARE, e.sentAt, e.preview, e.recipient,
     )
+
+    /** Re-adds a greeting from a transfer file, keeping when it was sent (the recipient is not carried: it names a device-specific contact). */
+    suspend fun addSent(eventId: Long, occurrenceDay: Long, channel: SendChannel, sentAt: Long, preview: String) {
+        dao.insertSent(GreetingSentEntity(eventId = eventId, occurrenceDay = occurrenceDay, channel = channel.name, sentAt = sentAt, preview = preview.take(PREVIEW_CHARS)))
+    }
 
     private companion object {
         const val PREVIEW_CHARS = 200

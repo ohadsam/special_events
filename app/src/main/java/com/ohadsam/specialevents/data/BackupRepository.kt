@@ -9,6 +9,7 @@ import com.ohadsam.specialevents.domain.TextSearch
 import com.ohadsam.specialevents.data.prefs.SettingsRepository
 import com.ohadsam.specialevents.domain.backup.BackupCodec
 import com.ohadsam.specialevents.domain.backup.BackupData
+import com.ohadsam.specialevents.domain.backup.SentRecord
 import com.ohadsam.specialevents.domain.backup.TransferSettings
 import com.ohadsam.specialevents.domain.backup.BackupPlanner
 import com.ohadsam.specialevents.domain.backup.ImportMode
@@ -46,6 +47,7 @@ class BackupRepository(
             eventPhotos = base.events.mapNotNull { e -> photo(e.photoUri)?.let { e.id to it } }.toMap(),
             personPhotos = base.people.mapNotNull { p -> photo(p.photoUri)?.let { p.id to it } }.toMap(),
             settings = TransferSettings.toMap(settings.settings.first()),
+            sent = greetings.allSent.first().filter { it.recipient == null }.map { SentRecord(it.eventId, it.occurrenceDay, it.channel.name, it.sentAt, it.preview) },
         )
     }
 
@@ -108,6 +110,10 @@ class BackupRepository(
         }
         incoming.checklist.forEach { i -> idMap[i.eventId]?.let { checklists.save(i.copy(id = 0, eventId = it)) } }
         importTemplates(incoming, groupIds)
+        incoming.sent.forEach { s ->
+            val id = idMap[s.eventId] ?: return@forEach
+            greetings.addSent(id, s.occurrenceDay, SendChannel.entries.firstOrNull { it.name == s.channel } ?: SendChannel.SHARE, s.sentAt, s.preview)
+        }
         // Family ties follow their events to the new ids; a tie whose event was not added (a duplicate) is dropped.
         family.addAll(incoming.links.mapNotNull { l -> idMap[l.fromId]?.let { f -> idMap[l.toId]?.let { t -> l.copy(fromId = f, toId = t, viaId = l.viaId?.let(idMap::get)) } } })
         // Dates that arrived without a card (an older backup, a spreadsheet, a share) are recognised by name.

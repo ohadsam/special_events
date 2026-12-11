@@ -47,4 +47,12 @@ class TransferTest {
         assertEquals(mapOf("calendarMode" to "HEBREW"), ok.data.settings)
         assertTrue(BackupCodec.decode(BackupCodec.encode(data.copy(eventPhotos = emptyMap(), personPhotos = emptyMap(), settings = emptyMap()), "d", "t")).let { (it as DecodeResult.Ok).data.settings.isEmpty() })
     }
+
+    @Test
+    fun greetingHistorySurvivesATransferFile() {
+        val sent = listOf(com.ohadsam.specialevents.domain.backup.SentRecord(4L, 20_500L, "WHATSAPP", 1_700_000_000_000L, "מזל טוב"))
+        val data = BackupData(events = emptyList(), rules = emptyList(), checklist = emptyList(), templates = emptyList(), sent = sent)
+        val ok = BackupCodec.decode(BackupCodec.encode(data, "2026-12-11", "test", BackupCodec.KIND_TRANSFER)) as DecodeResult.Ok
+        assertEquals(sent, ok.data.sent)
+    }
 }

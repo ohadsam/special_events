@@ -1159,4 +1159,7 @@
     <string name="times_fast">צום: %1$s–%2$s</string>
     <string name="times_fast_tisha">הצום מתחיל בשקיעה בערב, ויוצא ב-%1$s</string>
     <string name="print_branch_colors">צבע לכל ענף משפחה</string>
+    <string name="person_photo_pick">בחירת תמונה מהגלריה</string>
+    <string name="person_photo_change">החלפת תמונה</string>
+    <string name="person_photo_remove">הסרת תמונה</string>
 </resources>

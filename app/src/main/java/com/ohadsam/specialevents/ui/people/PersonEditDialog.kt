@@ -28,6 +28,9 @@ import androidx.compose.ui.unit.dp
 import com.ohadsam.specialevents.R
 import com.ohadsam.specialevents.domain.Gender
 import com.ohadsam.specialevents.domain.people.Person
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Create or edit a person card. [readContact] reads what the system contact picker returned (no permission needed). */
 @Composable
@@ -46,6 +49,26 @@ fun PersonEditDialog(
     var lookup by rememberSaveable { mutableStateOf(initial.contactLookupUri) }
     var photo by rememberSaveable { mutableStateOf(initial.photoUri) }
     var nameError by remember { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    // Photos copied from the gallery during this dialog; the ones not kept are deleted when it closes.
+    val picked = remember { mutableListOf<String>() }
+    fun discardUnused(keep: String?) {
+        picked.filter { it != keep }.forEach { com.ohadsam.specialevents.contacts.PhotoStore.delete(it) }
+        picked.clear()
+    }
+    val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        uri?.let {
+            scope.launch {
+                val saved = withContext(Dispatchers.IO) { com.ohadsam.specialevents.contacts.PhotoStore.saveFrom(context, it) }
+                if (saved != null) {
+                    photo?.takeIf { old -> old in picked }?.let { old -> com.ohadsam.specialevents.contacts.PhotoStore.delete(old); picked.remove(old) }
+                    picked += saved
+                    photo = saved
+                }
+            }
+        }
+    }
     val pickContact = rememberLauncherForActivityResult(ActivityResultContracts.PickContact()) { uri ->
         uri?.let {
             readContact(it) { pickedName, pickedPhone, pickedEmail, pickedLookup, pickedPhoto ->
@@ -58,7 +81,7 @@ fun PersonEditDialog(
         }
     }
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { discardUnused(null); onDismiss() },
         title = { Text(stringResource(if (initial.id == 0L) R.string.person_new_title else R.string.person_edit_title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -76,6 +99,12 @@ fun PersonEditDialog(
                 }
                 OutlinedTextField(phone, { phone = it }, label = { Text(stringResource(R.string.person_field_phone)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(email, { email = it }, label = { Text(stringResource(R.string.person_field_email)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), modifier = Modifier.fillMaxWidth())
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { pickPhoto.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
+                        Text(stringResource(if (photo == null) R.string.person_photo_pick else R.string.person_photo_change))
+                    }
+                    if (photo != null) TextButton(onClick = { photo = null }) { Text(stringResource(R.string.person_photo_remove)) }
+                }
                 OutlinedButton(onClick = { pickContact.launch(null) }, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(if (lookup == null) R.string.person_link_contact else R.string.person_relink_contact))
                 }
@@ -89,6 +118,7 @@ fun PersonEditDialog(
                 if (name.isBlank()) {
                     nameError = true
                 } else {
+                    discardUnused(photo)
                     onSave(
                         initial.copy(
                             name = name.trim(),
@@ -104,6 +134,6 @@ fun PersonEditDialog(
                 }
             }) { Text(stringResource(R.string.action_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = { TextButton(onClick = { discardUnused(null); onDismiss() }) { Text(stringResource(R.string.action_cancel)) } },
     )
 }

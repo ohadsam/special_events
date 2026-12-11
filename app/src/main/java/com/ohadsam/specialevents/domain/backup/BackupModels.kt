@@ -30,7 +30,12 @@ data class BackupData(
     val personPhotos: Map<Long, String> = emptyMap(),
     /** Complete transfer only: see [TransferSettings]. */
     val settings: Map<String, String> = emptyMap(),
+    /** Complete transfer only: the greeting history (to the event's own person), by event id as numbered inside the file. */
+    val sent: List<SentRecord> = emptyList(),
 )
+
+/** One entry of the greeting history in a transfer file; [channel] is a `SendChannel` name. */
+data class SentRecord(val eventId: Long, val occurrenceDay: Long, val channel: String, val sentAt: Long, val preview: String)
 
 enum class BackupError { NOT_JSON, WRONG_FORMAT, TOO_NEW, TOO_BIG }
 

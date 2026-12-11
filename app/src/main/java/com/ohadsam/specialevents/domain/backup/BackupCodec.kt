@@ -87,6 +87,7 @@ object BackupCodec {
             put("people", JsonArray(data.people.map(::personJson)))
             if (data.eventPhotos.isNotEmpty()) put("eventPhotos", JsonArray(data.eventPhotos.map { (id, b64) -> buildJsonObject { put("id", id); put("data", b64) } }))
             if (data.personPhotos.isNotEmpty()) put("personPhotos", JsonArray(data.personPhotos.map { (id, b64) -> buildJsonObject { put("id", id); put("data", b64) } }))
+            if (data.sent.isNotEmpty()) put("sent", JsonArray(data.sent.map { buildJsonObject { put("event", it.eventId); put("day", it.occurrenceDay); put("channel", it.channel); put("at", it.sentAt); put("text", it.preview) } }))
             if (data.settings.isNotEmpty()) put("settings", buildJsonObject { data.settings.forEach { (k, v) -> put(k, v) } })
             put("links", JsonArray(data.links.map { l -> buildJsonObject { put("from", l.fromId); put("to", l.toId); put("kind", l.kind.name); l.viaId?.let { put("via", it) } } }))
         },
@@ -126,7 +127,7 @@ object BackupCodec {
             id to b64
         }.toMap()
         val settings = (root["settings"] as? JsonObject)?.entries?.mapNotNull { (k, v) -> (v as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull?.let { k.take(MAX_TITLE) to it.take(MAX_TITLE) } }?.take(MAX_ENTRIES)?.toMap().orEmpty()
-        return DecodeResult.Ok(data.copy(people = read<Person>("people") { parsePerson(it) }, eventPhotos = photos("eventPhotos"), personPhotos = photos("personPhotos"), settings = settings), root.str("exportedAt"), skipped, root.str("kind") ?: KIND_BACKUP)
+        return DecodeResult.Ok(data.copy(people = read<Person>("people") { parsePerson(it) }, eventPhotos = photos("eventPhotos"), personPhotos = photos("personPhotos"), settings = settings, sent = read<SentRecord>("sent") { o -> SentRecord(o.long("event") ?: return@read null, o.long("day") ?: return@read null, o.str("channel") ?: return@read null, o.long("at") ?: return@read null, (o.str("text") ?: "").take(MAX_TITLE)) }), root.str("exportedAt"), skipped, root.str("kind") ?: KIND_BACKUP)
     }
 
     private fun eventJson(e: SpecialEvent) = buildJsonObject {
