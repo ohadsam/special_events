@@ -103,6 +103,32 @@ object PrintHtml {
         return page(title, style, css, """<div class="tree">$svg</div>""")
     }
 
+    /** The family yearbook: a cover with the tree, then one block per person (photo, facts, dates), several to a page. */
+    fun yearbook(title: String, svg: String, people: List<YearbookPerson>, emptyText: String, style: PrintStyle): String {
+        val ac = accent(style)
+        val css = """
+            h1 { text-align: center; color: $ac; margin: 0 0 3mm; font-size: 24pt; }
+            .tree svg { width: 100%; height: auto; max-height: 230mm; }
+            .tree { page-break-after: always; }
+            .people { column-count: 2; column-gap: 8mm; }
+            .p { break-inside: avoid; page-break-inside: avoid; border: 1px solid $ac; border-radius: 3mm; padding: 3mm; margin: 0 0 4mm; display: flex; gap: 3mm; align-items: flex-start; }
+            .p img { width: 22mm; height: 22mm; border-radius: 50%; object-fit: cover; border: 2px solid $ac; flex: none; }
+            .p h2 { margin: 0 0 1mm; font-size: 13pt; color: $ac; }
+            .p div div { font-size: 10pt; line-height: 1.45; }
+            .d { color: #55545c; }
+            .empty { text-align: center; color: #55545c; margin-top: 20mm; }
+        """
+        val tree = if (svg.isBlank()) "" else """<div class="tree"><h1>${escape(title)}</h1>$svg</div>"""
+        val blocks = people.joinToString("") { p ->
+            val photo = p.photoDataUri?.takeIf { it.startsWith("data:image/") }?.let { """<img src="${escape(it)}" alt="">""" }.orEmpty()
+            val lines = p.lines.joinToString("") { "<div>${text(it)}</div>" }
+            val dates = p.dates.joinToString("") { """<div class="d">${text(it)}</div>""" }
+            """<div class="p">$photo<div><h2>${escape(p.name)}</h2>$lines$dates</div></div>"""
+        }
+        val body = tree + if (people.isEmpty()) """<p class="empty">${escape(emptyText)}</p>""" else """<div class="people">$blocks</div>"""
+        return page(title, style, css, body)
+    }
+
     fun year(sheet: YearSheet, style: PrintStyle): String {
         val ac = accent(style)
         val css = """

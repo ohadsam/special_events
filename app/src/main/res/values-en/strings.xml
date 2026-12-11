@@ -1144,4 +1144,8 @@
     <string name="print_pdf_direct">Save / share as a PDF file</string>
     <string name="pdf_failed">Could not create a PDF on this device. Use print, then \"Save as PDF\".</string>
     <string name="family_export_pdf">Export as a PDF file</string>
+    <string name="print_kind_family_book">Family book</string>
+    <string name="print_family_book_hint">One book: the family tree on the first page, then every person with photo, facts and dates. Print it or save it as a PDF.</string>
+    <string name="family_book_title">The family book</string>
+    <string name="family_book_empty">No people yet. Add birthdays or memorials, and link them in the family tree.</string>
 </resources>

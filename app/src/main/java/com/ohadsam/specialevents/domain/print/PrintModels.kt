@@ -20,6 +20,9 @@ enum class CardTheme { CLASSIC, FESTIVE, MINIMAL }
 /** How a printout looks. [accent] is "#RRGGBB". */
 data class PrintStyle(val paper: Paper = Paper.A4, val font: PrintFont = PrintFont.SANS, val accent: String = "#4A3AB8", val landscape: Boolean = false)
 
+/** One person's page in the family yearbook: [lines] are facts (born, died, age), [dates] the dates the app tracks for them. */
+data class YearbookPerson(val name: String, val photoDataUri: String?, val lines: List<String>, val dates: List<String>)
+
 /** A greeting card page: big emoji, headline, the message, and a small line (dates) at the foot. */
 data class CardPage(
     val emoji: String,

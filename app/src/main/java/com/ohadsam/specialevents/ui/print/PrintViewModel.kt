@@ -28,6 +28,7 @@ import com.ohadsam.specialevents.domain.greetings.GreetingRenderer
 import com.ohadsam.specialevents.domain.greetings.GreetingTemplate
 import com.ohadsam.specialevents.domain.groups.EventGroup
 import com.ohadsam.specialevents.domain.print.CardPage
+import com.ohadsam.specialevents.domain.print.YearbookPerson
 import com.ohadsam.specialevents.domain.print.CardTheme
 import com.ohadsam.specialevents.domain.print.ListSheet
 import com.ohadsam.specialevents.domain.print.MonthLabels
@@ -73,7 +74,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-enum class PrintKind { CARD, MONTH, YEAR, BOOK, TREE, LIST }
+enum class PrintKind { CARD, MONTH, YEAR, BOOK, TREE, LIST, FAMILY_BOOK }
 
 data class PrintState(
     val loading: Boolean = true,
@@ -215,6 +216,7 @@ class PrintViewModel(private val container: AppContainer, private val initialEve
                     PrintKind.BOOK -> bookHtml(s)
                     PrintKind.TREE -> treeHtml(s)
                     PrintKind.LIST -> listHtml(s)
+                    PrintKind.FAMILY_BOOK -> familyBookHtml(s)
                 }
             }
             _state.update { it.copy(html = html, jobName = job) }
@@ -240,6 +242,31 @@ class PrintViewModel(private val container: AppContainer, private val initialEve
             theme = s.theme,
         )
         return PrintHtml.card(page, s.style.copy(accent = accent)) to headline
+    }
+
+    /** A printable family yearbook: the tree on the cover, then every person with photo, facts and tracked dates. */
+    private fun familyBookHtml(s: PrintState): Pair<String, String> {
+        val title = context.getString(R.string.family_book_title)
+        val today = LocalDate.now()
+        val graph = FamilyGraph.build(s.events, familyLinks)
+        val byId = s.events.associateBy { it.id }
+        val rtl = context.resources.configuration.layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL
+        val svg = if (graph.people.isEmpty()) "" else FamilyTreeSvg.build(
+            FamilyLayout.compute(graph),
+            lines = { FamilyText.lines(context, it, today, settings.calendarMode) },
+            wedding = FamilyText::weddingShort,
+            accent = s.style.accent,
+            rtl = rtl,
+            title = null,
+        )
+        val people = graph.people.values.sortedBy { it.name }.map { p ->
+            val own = p.eventIds.mapNotNull { byId[it] }
+            val dates = own.mapNotNull { e ->
+                EventTimeline.forEvent(e, today, 1, settings.dateRules).firstOrNull()?.let { "${e.iconKey ?: e.type.defaultEmoji()} ${e.title} · ${gregorianLong(it.date)} · ${it.hebrew.format()}" }
+            }
+            YearbookPerson(p.name, own.firstNotNullOfOrNull { it.photoUri }?.let { PrintOutput.photoDataUri(it) }, FamilyText.lines(context, p, today, settings.calendarMode, compact = false), dates)
+        }
+        return PrintHtml.yearbook(title, svg, people, context.getString(R.string.family_book_empty), s.style) to title
     }
 
     /** The whole family tree as one landscape page: the same SVG as the export, in the chosen accent colour. */

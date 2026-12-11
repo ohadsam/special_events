@@ -1152,4 +1152,8 @@
     <string name="print_pdf_direct">שמירה/שיתוף כקובץ PDF</string>
     <string name="pdf_failed">לא הצלחנו ליצור PDF במכשיר הזה. אפשר להשתמש בהדפסה ← שמירה כ-PDF.</string>
     <string name="family_export_pdf">ייצוא כקובץ PDF</string>
+    <string name="print_kind_family_book">ספר משפחה</string>
+    <string name="print_family_book_hint">ספר אחד: העץ המשפחתי בעמוד הראשון ואחריו כל אדם עם תמונה, פרטים ותאריכים. אפשר להדפיס או לשמור כ-PDF.</string>
+    <string name="family_book_title">ספר המשפחה</string>
+    <string name="family_book_empty">עוד אין אנשים בספר. הוסיפו ימי הולדת או אזכרות, ואפשר גם לקשר ביניהם בעץ המשפחתי.</string>
 </resources>

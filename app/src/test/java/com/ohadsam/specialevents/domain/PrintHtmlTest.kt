@@ -113,4 +113,19 @@ class PrintHtmlTest {
         val html = PrintHtml.card(CardPage("🎉", "x", "y", theme = CardTheme.CLASSIC), PrintStyle())
         assertTrue(html.contains("background: url(\"data:image/svg+xml"))
     }
+
+    @Test
+    fun yearbookEscapesAndShowsEveryone() {
+        val people = listOf(
+            com.ohadsam.specialevents.domain.print.YearbookPerson("<b>דן</b>", "data:image/jpeg;base64,AAAA", listOf("נולד 1.1.1950"), listOf("🎂 יום הולדת")),
+            com.ohadsam.specialevents.domain.print.YearbookPerson("רות", "javascript:alert(1)", emptyList(), emptyList()),
+        )
+        val html = PrintHtml.yearbook("ספר", "<svg></svg>", people, "ריק", PrintStyle())
+        assertTrue(html.contains("&lt;b&gt;דן"))
+        assertFalse(html.contains("<b>דן"))
+        assertTrue(html.contains("data:image/jpeg;base64,AAAA"))
+        assertFalse(html.contains("javascript:"))
+        assertTrue(html.contains("<svg></svg>"))
+        assertTrue(PrintHtml.yearbook("ספר", "", emptyList(), "ריק", PrintStyle()).contains("ריק"))
+    }
 }

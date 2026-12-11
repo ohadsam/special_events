@@ -133,6 +133,7 @@ fun PrintScreen(viewModel: PrintViewModel, onBack: () -> Unit) {
                     Text(stringResource(R.string.print_book_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 PrintKind.TREE -> Text(stringResource(R.string.print_tree_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                PrintKind.FAMILY_BOOK -> Text(stringResource(R.string.print_family_book_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 PrintKind.LIST -> ListOptions(state, viewModel)
             }
 
@@ -307,6 +308,7 @@ private fun kindLabel(k: PrintKind) = when (k) {
     PrintKind.BOOK -> R.string.print_kind_book
     PrintKind.TREE -> R.string.print_kind_tree
     PrintKind.LIST -> R.string.print_kind_list
+    PrintKind.FAMILY_BOOK -> R.string.print_kind_family_book
 }
 
 private fun themeLabel(t: CardTheme) = when (t) {
