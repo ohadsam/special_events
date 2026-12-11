@@ -70,7 +70,7 @@ class PeopleTest {
         assertTrue(text.contains("TEL;TYPE=CELL:0501234567"))
         assertTrue(text.contains("EMAIL;TYPE=INTERNET:a@b.c"))
         assertTrue(text.contains("BDAY:1980-03-01"))
-        assertTrue(text.contains("NOTE:שורה\; עם\\, תווים\\nיום הולדת"))
+        assertTrue(text.contains("NOTE:שורה\\; עם\\, תווים\\nיום הולדת"))
         assertTrue(text.trimEnd().endsWith("END:VCARD"))
     }
 
