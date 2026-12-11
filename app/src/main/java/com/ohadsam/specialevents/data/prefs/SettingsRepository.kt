@@ -42,6 +42,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
             timesPlaceIds = p[TIMES_PLACES]?.split(",")?.filter { it.isNotBlank() } ?: d.timesPlaceIds,
             selfPhone = p[SELF_PHONE] ?: d.selfPhone,
             selfEmail = p[SELF_EMAIL] ?: d.selfEmail,
+            senderName = p[SENDER_NAME] ?: d.senderName,
             countryCode = p[COUNTRY_CODE] ?: d.countryCode,
             calendarLevel = p[CALENDAR_LEVEL].toEnum(d.calendarLevel),
             upcomingGroupBy = p[UPCOMING_GROUP].toEnum(d.upcomingGroupBy),
@@ -88,6 +89,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
         p[TIMES_PLACES] = s.timesPlaceIds.joinToString(",")
         p[SELF_PHONE] = s.selfPhone
         p[SELF_EMAIL] = s.selfEmail
+        p[SENDER_NAME] = s.senderName
         p[COUNTRY_CODE] = s.countryCode
         p[CALENDAR_LEVEL] = s.calendarLevel.name
         p[UPCOMING_GROUP] = s.upcomingGroupBy.name
@@ -135,6 +137,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
         val TZEIT = stringPreferencesKey("tzeit")
         val SELF_PHONE = stringPreferencesKey("self_phone")
         val SELF_EMAIL = stringPreferencesKey("self_email")
+        val SENDER_NAME = stringPreferencesKey("sender_name")
         val COUNTRY_CODE = stringPreferencesKey("country_code")
         val CALENDAR_LEVEL = stringPreferencesKey("calendar_level")
         val UPCOMING_GROUP = stringPreferencesKey("upcoming_group")

@@ -52,6 +52,8 @@ data class PendingImport(
     val preview: ImportPreview,
     /** "backup" (my own file) or "share" (events someone sent me): the dialog words itself accordingly. */
     val kind: String = BackupCodec.KIND_BACKUP,
+    /** Who sent the file, when the sender wrote a name in their settings. */
+    val sender: String? = null,
     /** Events of the file the user wants to take in (ids as numbered in the file). */
     val selected: Set<Long> = emptySet(),
     /** Events of the file that already exist here. */
@@ -227,15 +229,15 @@ class BackupViewModel(private val container: AppContainer) : ViewModel() {
     private suspend fun showPreview(text: String?) {
         when (val result = text?.let(BackupCodec::decode) ?: DecodeResult.Failure(BackupError.TOO_BIG)) {
             is DecodeResult.Failure -> _state.update { it.copy(message = UiMessage(errorText(result.error))) }
-            is DecodeResult.Ok -> showPending(result.data, result.skipped, result.kind)
+            is DecodeResult.Ok -> showPending(result.data, result.skipped, result.kind, result.sender)
         }
     }
 
-    private suspend fun showPending(data: BackupData, skipped: Int, kind: String) {
+    private suspend fun showPending(data: BackupData, skipped: Int, kind: String, sender: String? = null) {
         val here = container.events.allEvents.first()
         val known = here.map(BackupPlanner::key).toSet()
         val pending = PendingImport(
-            data, skipped, ImportMode.MERGE, container.backups.preview(data, ImportMode.MERGE), kind,
+            data, skipped, ImportMode.MERGE, container.backups.preview(data, ImportMode.MERGE), kind, sender,
             selected = BackupPlanner.defaultSelection(here, data.events, ImportMode.MERGE),
             existing = data.events.filter { BackupPlanner.key(it) in known }.map { it.id }.toSet(),
         )

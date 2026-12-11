@@ -118,7 +118,7 @@ class ShareViewModel(private val container: AppContainer, private val initial: S
         viewModelScope.launch {
             try {
                 val data = SharePlanner.build(s.selected, container.backups.snapshot(), s.fields)
-                val text = BackupCodec.encode(data, Instant.now().toString(), BuildConfig.VERSION_NAME, BackupCodec.KIND_SHARE)
+                val text = BackupCodec.encode(data, Instant.now().toString(), BuildConfig.VERSION_NAME, BackupCodec.KIND_SHARE, container.settings.settings.first().senderName)
                 val file = withContext(Dispatchers.IO) {
                     BackupFiles.backupFile(context, BackupFiles.fileName("special-events-share", "sevents", LocalDate.now())).also { it.writeText(text) }
                 }

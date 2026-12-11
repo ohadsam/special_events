@@ -70,7 +70,7 @@ object BackupCodec {
 
     private val json = Json { prettyPrint = true }
 
-    fun encode(data: BackupData, exportedAt: String, appVersion: String, kind: String = KIND_BACKUP): String = json.encodeToString(
+    fun encode(data: BackupData, exportedAt: String, appVersion: String, kind: String = KIND_BACKUP, sender: String = ""): String = json.encodeToString(
         JsonElement.serializer(),
         buildJsonObject {
             put("format", FORMAT)
@@ -78,6 +78,7 @@ object BackupCodec {
             put("exportedAt", exportedAt)
             put("kind", kind)
             put("app", appVersion)
+            if (sender.isNotBlank()) put("from", sender.trim().take(MAX_TITLE))
             put("events", JsonArray(data.events.map(::eventJson)))
             put("rules", JsonArray(data.rules.map(::ruleJson)))
             put("checklist", JsonArray(data.checklist.map(::itemJson)))
@@ -127,7 +128,7 @@ object BackupCodec {
             id to b64
         }.toMap()
         val settings = (root["settings"] as? JsonObject)?.entries?.mapNotNull { (k, v) -> (v as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull?.let { k.take(MAX_TITLE) to it.take(MAX_TITLE) } }?.take(MAX_ENTRIES)?.toMap().orEmpty()
-        return DecodeResult.Ok(data.copy(people = read<Person>("people") { parsePerson(it) }, eventPhotos = photos("eventPhotos"), personPhotos = photos("personPhotos"), settings = settings, sent = read<SentRecord>("sent") { o -> SentRecord(o.long("event") ?: return@read null, o.long("day") ?: return@read null, o.str("channel") ?: return@read null, o.long("at") ?: return@read null, (o.str("text") ?: "").take(MAX_TITLE)) }), root.str("exportedAt"), skipped, root.str("kind") ?: KIND_BACKUP)
+        return DecodeResult.Ok(data.copy(people = read<Person>("people") { parsePerson(it) }, eventPhotos = photos("eventPhotos"), personPhotos = photos("personPhotos"), settings = settings, sent = read<SentRecord>("sent") { o -> SentRecord(o.long("event") ?: return@read null, o.long("day") ?: return@read null, o.str("channel") ?: return@read null, o.long("at") ?: return@read null, (o.str("text") ?: "").take(MAX_TITLE)) }), root.str("exportedAt"), skipped, root.str("kind") ?: KIND_BACKUP, root.str("from")?.trim()?.take(MAX_TITLE)?.ifEmpty { null })
     }
 
     private fun eventJson(e: SpecialEvent) = buildJsonObject {

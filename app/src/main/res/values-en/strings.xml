@@ -399,7 +399,7 @@
     <string name="template_delete_action">Delete</string>
     <string name="permission_denied">Permission not granted: you can allow it in the device settings under Apps</string>
     <string name="settings_daily_summary">Daily morning summary</string>
-    <string name="settings_daily_summary_desc">One notification a day with today\'s and tomorrow\'s events, plus fast and candle-lighting times when relevant (off by default)</string>
+    <string name="settings_daily_summary_desc">One notification a day with today\'s and tomorrow\'s events (off by default)</string>
     <string name="settings_daily_summary_hour">Summary time</string>
     <string name="daily_summary_title">Today\'s and tomorrow\'s events</string>
     <string name="daily_summary_today">Today: %1$s</string>
@@ -1163,4 +1163,7 @@
     <string name="groups_move_down">Move group %1$s down</string>
     <string name="print_kind_week">Week sheet</string>
     <string name="print_week_title">Week starting %1$s</string>
+    <string name="settings_sender_name">My name in shared files</string>
+    <string name="settings_sender_name_desc">It shows to whoever receives a share file from me, so they know who sent it. Leave empty to add no name.</string>
+    <string name="share_import_from">Sent by %1$s</string>
 </resources>

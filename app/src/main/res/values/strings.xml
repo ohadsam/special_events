@@ -1171,4 +1171,7 @@
     <string name="groups_move_down">הזזת הקבוצה %1$s למטה</string>
     <string name="print_kind_week">גיליון שבוע</string>
     <string name="print_week_title">שבוע שמתחיל ב-%1$s</string>
+    <string name="settings_sender_name">שם השולח בקבצים שאני משתף</string>
+    <string name="settings_sender_name_desc">השם יופיע אצל מי שמקבל קובץ שיתוף ממני, כדי שיידע ממי הוא הגיע. השאר ריק כדי לא לצרף שם.</string>
+    <string name="share_import_from">נשלח על ידי %1$s</string>
 </resources>

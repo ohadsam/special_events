@@ -188,6 +188,13 @@ fun SettingsScreen(viewModel: SettingsViewModel, onOpenLogs: () -> Unit, onOpenR
                 AboutRow(AppIcons.ContactLink, R.string.settings_family, R.string.settings_family_desc, onOpenFamily)
                 AboutRow(AppIcons.ChatBubble, R.string.settings_templates, R.string.settings_templates_desc, onOpenTemplates)
                 TextRow(
+                    title = stringResource(R.string.settings_sender_name),
+                    value = settings.senderName,
+                    placeholder = stringResource(R.string.settings_not_set),
+                    description = stringResource(R.string.settings_sender_name_desc),
+                    onChange = { v -> viewModel.update { it.copy(senderName = v.take(60)) } },
+                )
+                TextRow(
                     title = stringResource(R.string.settings_self_phone),
                     value = settings.selfPhone,
                     placeholder = stringResource(R.string.settings_not_set),

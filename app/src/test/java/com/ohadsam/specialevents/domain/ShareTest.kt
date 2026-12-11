@@ -173,4 +173,14 @@ class BackupRetentionTest {
         assertTrue(r.isStale(60 * day, 100 * day, 30, hasEvents = true))
         assertTrue(r.isStale(100 * day, 50 * day, 30, hasEvents = true))
     }
+
+    @Test
+    fun senderNameTravelsInTheFileAndIsOptional() {
+        val empty = BackupData(emptyList(), emptyList(), emptyList(), emptyList())
+        val named = com.ohadsam.specialevents.domain.backup.BackupCodec.encode(empty, "2026-01-01T00:00:00Z", "1", com.ohadsam.specialevents.domain.backup.BackupCodec.KIND_SHARE, " דנה ")
+        val ok = com.ohadsam.specialevents.domain.backup.BackupCodec.decode(named) as com.ohadsam.specialevents.domain.backup.DecodeResult.Ok
+        org.junit.Assert.assertEquals("דנה", ok.sender)
+        val anon = com.ohadsam.specialevents.domain.backup.BackupCodec.encode(empty, "2026-01-01T00:00:00Z", "1", com.ohadsam.specialevents.domain.backup.BackupCodec.KIND_SHARE)
+        org.junit.Assert.assertNull((com.ohadsam.specialevents.domain.backup.BackupCodec.decode(anon) as com.ohadsam.specialevents.domain.backup.DecodeResult.Ok).sender)
+    }
 }

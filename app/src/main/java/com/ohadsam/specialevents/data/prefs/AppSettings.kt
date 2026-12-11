@@ -29,6 +29,8 @@ data class AppSettings(
     /** "Me" for greetings and reminders sent to myself, and the country code that completes local phone numbers. */
     val selfPhone: String = "",
     val selfEmail: String = "",
+    /** Written into files this device shares ("from"), so the receiver sees who sent them. Empty = not stated. */
+    val senderName: String = "",
     val countryCode: String = "972",
     /** How the views open: the calendar level, and the upcoming list's grouping and order. */
     val calendarLevel: CalendarLevel = CalendarLevel.MONTH,

@@ -230,6 +230,7 @@ fun BackupScreen(viewModel: BackupViewModel, onBack: () -> Unit, openUri: String
                             stringResource(R.string.backup_import_summary, pending.preview.newEvents, pending.preview.duplicateEvents, pending.preview.newTemplates)
                         },
                     )
+                    if (shared) pending.sender?.let { Text(stringResource(R.string.share_import_from, it), style = MaterialTheme.typography.labelLarge) }
                     if (pending.skipped > 0) Text(stringResource(R.string.backup_import_skipped, pending.skipped), color = MaterialTheme.colorScheme.error)
                     GroupedEventRows(pending.data.events, pending.selected, onToggle = viewModel::toggleImportEvent, onToggleMany = viewModel::toggleImportMany) { e ->
                         if (e.id in pending.existing) Text(stringResource(R.string.import_exists), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.tertiary)
