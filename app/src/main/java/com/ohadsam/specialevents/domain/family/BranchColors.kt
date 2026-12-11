@@ -17,7 +17,9 @@ object BranchColors {
         val rootOfPerson = graph.people.keys.associateWith { id ->
             if (graph.parentsOf[id].isNullOrEmpty()) {
                 // A person who married in belongs to the spouse's branch (when the spouse has a known family).
-                graph.spousesOf[id].orEmpty().firstOrNull { !graph.parentsOf[it].isNullOrEmpty() }?.let(::rootOf) ?: id
+                val spouses = graph.spousesOf[id].orEmpty()
+                // Two top ancestors who are a couple share one branch, named by the smaller id.
+                spouses.firstOrNull { !graph.parentsOf[it].isNullOrEmpty() }?.let(::rootOf) ?: (spouses + id).minOrNull() ?: id
             } else {
                 rootOf(id)
             }
