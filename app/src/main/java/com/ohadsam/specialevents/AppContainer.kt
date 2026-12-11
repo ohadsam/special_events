@@ -13,6 +13,7 @@ import com.ohadsam.specialevents.data.BackupRepository
 import com.ohadsam.specialevents.data.ChecklistRepository
 import com.ohadsam.specialevents.data.EventRepository
 import com.ohadsam.specialevents.data.FamilyRepository
+import com.ohadsam.specialevents.data.GedcomImporter
 import com.ohadsam.specialevents.data.PeopleRepository
 import com.ohadsam.specialevents.data.GroupRepository
 import com.ohadsam.specialevents.data.GreetingRepository
@@ -58,6 +59,7 @@ class AppContainer(private val context: Context) {
     val groups: GroupRepository by lazy { GroupRepository(database) }
     val family: FamilyRepository by lazy { FamilyRepository(database) }
     val people: PeopleRepository by lazy { PeopleRepository(database, events) }
+    val gedcomImporter: GedcomImporter by lazy { GedcomImporter(database, events, family, reminders, people) }
 
     /** A settings section another screen wants opened (the update prompt asks for "updates"); the screen clears it once shown. */
     val settingsSection = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)

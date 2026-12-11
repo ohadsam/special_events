@@ -98,6 +98,8 @@ fun FamilyScreen(viewModel: FamilyViewModel, onBack: () -> Unit, onOpenEvent: (L
     var menu by remember { mutableStateOf(false) }
     var selected by rememberSaveable { mutableStateOf<Long?>(null) }
     var adding by remember { mutableStateOf<SpecialEvent?>(null) }
+    val imported by viewModel.imported.collectAsStateWithLifecycle()
+    val openGedcom = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri -> uri?.let(viewModel::importGedcom) }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -114,6 +116,7 @@ fun FamilyScreen(viewModel: FamilyViewModel, onBack: () -> Unit, onOpenEvent: (L
                             DropdownMenuItem(text = { Text(stringResource(R.string.family_print)) }, onClick = { menu = false; onPrint() })
                             DropdownMenuItem(text = { Text(stringResource(R.string.family_export_svg)) }, onClick = { menu = false; FamilyExport.shareSvg(context, state) })
                             DropdownMenuItem(text = { Text(stringResource(R.string.family_export_gedcom)) }, onClick = { menu = false; FamilyExport.shareGedcom(context, state) })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.family_import_gedcom)) }, onClick = { menu = false; openGedcom.launch(arrayOf("*/*")) })
                         }
                     }
                 },
@@ -148,6 +151,18 @@ fun FamilyScreen(viewModel: FamilyViewModel, onBack: () -> Unit, onOpenEvent: (L
                 }
             }
         }
+    }
+    imported?.let { outcome ->
+        val r = outcome.result
+        AlertDialog(
+            onDismissRequest = viewModel::importShown,
+            text = {
+                Text(
+                    if (r == null) stringResource(R.string.family_import_none) else stringResource(R.string.family_import_done, r.people, r.events, r.links) + if (r.skippedPeople > 0) "\n" + stringResource(R.string.family_import_skipped, r.skippedPeople) else "",
+                )
+            },
+            confirmButton = { TextButton(onClick = viewModel::importShown) { Text(stringResource(R.string.action_ok)) } },
+        )
     }
     selected?.let { id ->
         state.graph.people[id]?.let { person ->

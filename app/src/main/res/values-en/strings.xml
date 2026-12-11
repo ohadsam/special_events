@@ -1137,4 +1137,8 @@
     <string name="person_save_contact">Save to this phone\'s contacts</string>
     <string name="help_people_title">People cards</string>
     <string name="help_people_body">Settings → Greetings → People cards.\n• All of a person\'s dates (birthday, memorial, bar mitzvah, anniversary and more) on one card. The app recognises them by the linked contact or by name.\n• \"Cards\" shows one card per person; \"By date\" shows every date on its own, nearest first.\n• On a card: call, WhatsApp, e-mail and open the contact on this phone. Changing the phone or e-mail on a card updates all of that person\'s dates.\n• \"Add a date\" opens a new event with the person\'s name ready. \"Move to a card of its own\" suits two people with the same name.\n• Deleting a card: you can keep the dates (they will not be turned into a card again) or delete them too.\n• Export: a contact (vCard) for this phone\'s contacts, or a file of chosen dates. Import: a contacts file, backup or share, from the screen\'s menu.</string>
+    <string name="family_import_gedcom">Import from a GEDCOM file</string>
+    <string name="family_import_none">No readable people were found in the file.</string>
+    <string name="family_import_done">Added %1$d people, %2$d dates and %3$d ties to the tree.</string>
+    <string name="family_import_skipped">%1$d people without a complete birth or death date were not added.</string>
 </resources>

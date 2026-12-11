@@ -10,6 +10,7 @@ import com.ohadsam.specialevents.domain.SpecialEvent
 import com.ohadsam.specialevents.domain.TextSearch
 import com.ohadsam.specialevents.domain.family.FamilyGraph
 import com.ohadsam.specialevents.domain.family.FamilyLayout
+import com.ohadsam.specialevents.domain.family.GedcomImport
 import com.ohadsam.specialevents.domain.family.PersonLink
 import com.ohadsam.specialevents.domain.family.TreeLayout
 import com.ohadsam.specialevents.domain.family.TreeScope
@@ -25,6 +26,7 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class FamilyState(
     val loading: Boolean = true,
@@ -85,6 +87,25 @@ class FamilyViewModel(private val container: AppContainer, private val initialEv
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), FamilyState())
 
+    /** The outcome of the last GEDCOM import, shown once; [GedcomOutcome.result] is null when the file could not be read. */
+    private val _imported = MutableStateFlow<GedcomOutcome?>(null)
+    val imported: StateFlow<GedcomOutcome?> = _imported
+
+    fun importShown() {
+        _imported.value = null
+    }
+
+    /** Reads a GEDCOM file the user picked and adds its people, dates and ties (nothing is changed when the file holds no people). */
+    fun importGedcom(uri: android.net.Uri) {
+        viewModelScope.launch {
+            val text = withContext(Dispatchers.IO) {
+                runCatching { container.appContext.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText().take(MAX_GEDCOM_CHARS) } }.getOrNull()
+            }
+            val data = text?.let { GedcomImport.parse(it) }
+            _imported.value = if (data == null || data.people.isEmpty()) GedcomOutcome(null) else GedcomOutcome(runCatching { container.gedcomImporter.import(data) }.getOrNull())
+        }
+    }
+
     /** Centres the tree on a person by any of their events. */
     fun focusOn(eventId: Long?) {
         focusEvent.value = eventId
@@ -118,5 +139,9 @@ class FamilyViewModel(private val container: AppContainer, private val initialEv
 
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L
+        const val MAX_GEDCOM_CHARS = 10_000_000
     }
 }
+
+/** [result] = what was added; null = nothing could be read from the file. */
+data class GedcomOutcome(val result: com.ohadsam.specialevents.data.GedcomResult?)
