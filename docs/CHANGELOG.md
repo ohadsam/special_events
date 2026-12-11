@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.48.0
+- הסיכום היומי: `DayTimes.forSummary` מוסיף זמני צום, הדלקת נרות בערב שבת/חג וזמן יציאה (לפי הערים שנבחרו בהגדרות). זה סוגר את "זמני צום בתזכורות".
+
 ## 0.47.0
 - דף שבוע להדפסה: `PrintKind.WEEK`, `PrintHtml.week`, `TimesLines.build(only=...)`.
 - הדלקת נרות: `Places.ISRAEL_CANDLES`=20 (ירושלים 40, חו״ל 18).
