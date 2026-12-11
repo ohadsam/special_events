@@ -70,8 +70,8 @@ object PrintOutput {
     }
 
     /** A small round-able JPEG of an event's photo as a `data:` URI, or null when there is none. */
-    fun photoDataUri(uri: String?): String? {
-        val bitmap = uri?.let { PhotoStore.thumb(it, PHOTO_SIDE_PX) } ?: return null
+    fun photoDataUri(uri: String?, side: Int = PHOTO_SIDE_PX): String? {
+        val bitmap = uri?.let { PhotoStore.thumb(it, side) } ?: return null
         val out = ByteArrayOutputStream()
         bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, out)
         return "data:image/jpeg;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)

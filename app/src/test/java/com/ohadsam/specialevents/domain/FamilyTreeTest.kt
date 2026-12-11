@@ -132,4 +132,33 @@ class FamilyTreeTest {
         assertEquals(data.links.toSet(), decoded.links.toSet())
         assertTrue((BackupCodec.decode(text.replace("\"kind\": \"PARENT\"", "\"kind\": \"NOPE\"")) as DecodeResult.Ok).data.links.none { it.kind == LinkKind.PARENT })
     }
+
+    @Test
+    fun branchColorsFollowTheTopAncestorAndMarriedInPeopleJoinTheirSpouse() {
+        val colors = com.ohadsam.specialevents.domain.family.BranchColors.assign(graph)
+        assertEquals(1, colors.values.toSet().size)
+        val other = FamilyGraph.build(events + person(7, "זר", 1970), links)
+        val more = com.ohadsam.specialevents.domain.family.BranchColors.assign(other)
+        assertEquals(colors[4L], more[4L])
+        assertTrue(more[7L] != more[1L])
+    }
+
+    @Test
+    fun treeSvgShowsBranchColourPhotoAndMemorialMarkSafely() {
+        val dead = events.map { if (it.id == 1L) it.copy(type = EventType.YAHRZEIT) else it }
+        val g = FamilyGraph.build(dead, links)
+        val svg = FamilyTreeSvg.build(
+            FamilyLayout.compute(g),
+            lines = { emptyList() },
+            wedding = { null },
+            accent = "#4527A0",
+            rtl = false,
+            branchColors = mapOf(3L to "#00796B", 5L to "javascript:x"),
+            photos = mapOf(3L to "data:image/jpeg;base64,AAAA", 5L to "http://evil/x.png"),
+        )
+        assertTrue(svg.contains("stroke=\"#00796B\""))
+        assertTrue(svg.contains("data:image/jpeg;base64,AAAA"))
+        assertTrue(!svg.contains("evil") && !svg.contains("javascript"))
+        assertTrue(svg.contains("fill=\"#FFB300\""))
+    }
 }

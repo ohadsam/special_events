@@ -132,8 +132,14 @@ fun PrintScreen(viewModel: PrintViewModel, onBack: () -> Unit) {
                     YearStepper(state.year, viewModel::stepYear)
                     Text(stringResource(R.string.print_book_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                PrintKind.TREE -> Text(stringResource(R.string.print_tree_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                PrintKind.FAMILY_BOOK -> Text(stringResource(R.string.print_family_book_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                PrintKind.TREE -> {
+                    Text(stringResource(R.string.print_tree_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    TreeOptions(state, viewModel)
+                }
+                PrintKind.FAMILY_BOOK -> {
+                    Text(stringResource(R.string.print_family_book_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    TreeOptions(state, viewModel)
+                }
                 PrintKind.LIST -> ListOptions(state, viewModel)
             }
 
@@ -228,6 +234,12 @@ private fun CardOptions(state: PrintState, vm: PrintViewModel, onPickEvent: () -
     }
     SwitchRow(R.string.print_include_photo, state.includePhoto, vm::setIncludePhoto)
     SwitchRow(R.string.print_include_dates, state.includeDates, vm::setIncludeDates)
+}
+
+@Composable
+private fun TreeOptions(state: PrintState, vm: PrintViewModel) {
+    SwitchRow(R.string.print_include_photo, state.includePhoto, vm::setIncludePhoto)
+    SwitchRow(R.string.print_branch_colors, state.branchColors, vm::setBranchColors)
 }
 
 @Composable

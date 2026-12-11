@@ -12,6 +12,12 @@ object FamilyTreeSvg {
     private const val TITLE_BAND = 46f
     private const val NAME_MAX = 20
     private const val LINE_MAX = 26
+    private const val PHOTO_R = 15f
+    private val COLOR = Regex("#[0-9A-Fa-f]{6}")
+
+    /** A tiny memorial candle in the box corner: a body and a flame, drawn so no emoji font is needed. */
+    private fun candle(x: Float, y: Float) =
+        """<rect x="${f(x)}" y="${f(y + 5)}" width="5" height="9" rx="1" fill="#625B70" stroke="none"/><ellipse cx="${f(x + 2.5f)}" cy="${f(y + 2.5f)}" rx="1.8" ry="3" fill="#FFB300" stroke="none"/>"""
 
     private fun esc(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
 
@@ -29,6 +35,10 @@ object FamilyTreeSvg {
         rtl: Boolean,
         title: String? = null,
         highlight: Set<Long> = emptySet(),
+        /** Border colour per person (validated "#RRGGBB"); people not in the map use [accent]. */
+        branchColors: Map<Long, String> = emptyMap(),
+        /** Small round photos (`data:image/` URIs) pinned to a box's corner. */
+        photos: Map<Long, String> = emptyMap(),
     ): String {
         val l = if (rtl) layout.mirrored() else layout
         val top = if (title != null) TITLE_BAND else 0f
@@ -53,11 +63,21 @@ object FamilyTreeSvg {
         for (n in l.nodes) {
             val p = n.person
             val dead = p.death != null
-            val border = if (p.id in highlight) "#FFB300" else accent
+            val own = branchColors[p.id]?.takeIf { COLOR.matches(it) } ?: accent
+            val border = if (p.id in highlight) "#FFB300" else own
             val bw = if (p.id in highlight) 4 else 1.6
             sb.append("""<rect x="${f(n.x)}" y="${f(n.y)}" width="${f(l.nodeWidth)}" height="${f(l.nodeHeight)}" rx="12" fill="${if (dead) "#F0EAF8" else "#FFFFFF"}" stroke="$border" stroke-width="$bw"/>""")
             val cx = n.x + l.nodeWidth / 2f
             sb.append("""<text x="${f(cx)}" y="${f(n.y + 22)}" text-anchor="middle" font-size="14.5" font-weight="bold" fill="#1B1B1F" stroke="none" style="unicode-bidi:plaintext">${esc(cut(p.name, NAME_MAX))}</text>""")
+            if (dead) sb.append(candle(n.x + l.nodeWidth - 14f, n.y + 6f))
+            photos[p.id]?.takeIf { it.startsWith("data:image/") }?.let { uri ->
+                val r = PHOTO_R
+                val px = n.x - r / 2f
+                val py = n.y - r / 2f
+                sb.append("""<clipPath id="c${p.id}"><circle cx="${f(px + r)}" cy="${f(py + r)}" r="${f(r)}"/></clipPath>""")
+                sb.append("""<image href="${esc(uri)}" x="${f(px)}" y="${f(py)}" width="${f(r * 2)}" height="${f(r * 2)}" preserveAspectRatio="xMidYMid slice" clip-path="url(#c${p.id})"/>""")
+                sb.append("""<circle cx="${f(px + r)}" cy="${f(py + r)}" r="${f(r)}" fill="none" stroke="$own" stroke-width="1.6"/>""")
+            }
             lines(p).take(3).forEachIndexed { i, line ->
                 sb.append("""<text x="${f(cx)}" y="${f(n.y + 40 + i * 14)}" text-anchor="middle" font-size="11.5" fill="#625B70" stroke="none" style="unicode-bidi:plaintext">${esc(cut(line, LINE_MAX))}</text>""")
             }

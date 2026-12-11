@@ -19,6 +19,7 @@ import com.ohadsam.specialevents.domain.EventTimeline
 import com.ohadsam.specialevents.domain.EventType
 import com.ohadsam.specialevents.domain.SpecialEvent
 import com.ohadsam.specialevents.domain.UpcomingItem
+import com.ohadsam.specialevents.domain.family.BranchColors
 import com.ohadsam.specialevents.domain.family.FamilyGraph
 import com.ohadsam.specialevents.domain.family.FamilyLayout
 import com.ohadsam.specialevents.domain.family.FamilyTreeSvg
@@ -91,6 +92,8 @@ data class PrintState(
     val theme: CardTheme = CardTheme.CLASSIC,
     val includePhoto: Boolean = true,
     val includeDates: Boolean = true,
+    // family tree
+    val branchColors: Boolean = true,
     // month sheet
     val month: LocalDate = LocalDate.now().withDayOfMonth(1),
     val showMarks: Boolean = true,
@@ -156,6 +159,8 @@ class PrintViewModel(private val container: AppContainer, private val initialEve
     fun setTheme(theme: CardTheme) = change { it.copy(theme = theme) }
 
     fun setIncludePhoto(on: Boolean) = change { it.copy(includePhoto = on) }
+
+    fun setBranchColors(on: Boolean) = change { it.copy(branchColors = on) }
 
     fun setIncludeDates(on: Boolean) = change { it.copy(includeDates = on) }
 
@@ -244,6 +249,14 @@ class PrintViewModel(private val container: AppContainer, private val initialEve
         return PrintHtml.card(page, s.style.copy(accent = accent)) to headline
     }
 
+    /** Small photos for the tree boxes, by person id; people without a photo are simply left out. */
+    private fun treePhotos(graph: FamilyGraph, events: List<SpecialEvent>): Map<Long, String> {
+        val byId = events.associateBy { it.id }
+        return graph.people.values.mapNotNull { p ->
+            p.eventIds.firstNotNullOfOrNull { byId[it]?.photoUri }?.let { PrintOutput.photoDataUri(it, TREE_PHOTO_PX) }?.let { p.id to it }
+        }.toMap()
+    }
+
     /** A printable family yearbook: the tree on the cover, then every person with photo, facts and tracked dates. */
     private fun familyBookHtml(s: PrintState): Pair<String, String> {
         val title = context.getString(R.string.family_book_title)
@@ -258,6 +271,8 @@ class PrintViewModel(private val container: AppContainer, private val initialEve
             accent = s.style.accent,
             rtl = rtl,
             title = null,
+            branchColors = if (s.branchColors) BranchColors.assign(graph) else emptyMap(),
+            photos = if (s.includePhoto) treePhotos(graph, s.events) else emptyMap(),
         )
         val people = graph.people.values.sortedBy { it.name }.map { p ->
             val own = p.eventIds.mapNotNull { byId[it] }
@@ -282,6 +297,8 @@ class PrintViewModel(private val container: AppContainer, private val initialEve
             accent = s.style.accent,
             rtl = rtl,
             title = title,
+            branchColors = if (s.branchColors) BranchColors.assign(graph) else emptyMap(),
+            photos = if (s.includePhoto) treePhotos(graph, s.events) else emptyMap(),
         )
         return PrintHtml.tree(title, svg, s.style) to title
     }
@@ -398,6 +415,7 @@ class PrintViewModel(private val container: AppContainer, private val initialEve
 
     private companion object {
         const val MONTHS_IN_YEAR = 12
+        const val TREE_PHOTO_PX = 96
         const val DAYS_IN_WEEK = 7
     }
 }

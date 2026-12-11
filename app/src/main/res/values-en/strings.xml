@@ -1150,4 +1150,5 @@
     <string name="family_book_empty">No people yet. Add birthdays or memorials, and link them in the family tree.</string>
     <string name="times_fast">Fast: %1$s–%2$s</string>
     <string name="times_fast_tisha">The fast begins at sunset the evening before and ends at %1$s</string>
+    <string name="print_branch_colors">A colour for each family branch</string>
 </resources>
