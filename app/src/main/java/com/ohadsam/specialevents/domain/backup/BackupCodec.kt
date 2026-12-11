@@ -185,15 +185,19 @@ object BackupCodec {
         put("notes", p.notes)
     }
 
-    private fun parsePerson(o: JsonObject): Person? = Person(
-        id = o.long("id") ?: return null,
-        name = o.str("name")?.trim()?.take(MAX_TITLE)?.takeIf { it.isNotEmpty() } ?: return null,
-        gender = enumOf<Gender>(o.str("gender")),
-        phone = o.str("phone")?.take(MAX_TITLE),
-        email = o.str("email")?.take(MAX_TITLE),
-        relation = o.str("relation")?.take(MAX_TITLE),
-        notes = o.str("notes")?.take(MAX_TEXT),
-    )
+    private fun parsePerson(o: JsonObject): Person? {
+        val id = o.long("id") ?: return null
+        val name = o.str("name")?.trim()?.take(MAX_TITLE)?.takeIf { it.isNotEmpty() } ?: return null
+        return Person(
+            id = id,
+            name = name,
+            gender = enumOf<Gender>(o.str("gender")),
+            phone = o.str("phone")?.take(MAX_TITLE),
+            email = o.str("email")?.take(MAX_TITLE),
+            relation = o.str("relation")?.take(MAX_TITLE),
+            notes = o.str("notes")?.take(MAX_TEXT),
+        )
+    }
 
     /** A list of rules as JSON text, for places that store a reminder template (groups). */
     fun encodeRules(rules: List<ReminderRule>): String = JsonArray(rules.map(::ruleJson)).toString()

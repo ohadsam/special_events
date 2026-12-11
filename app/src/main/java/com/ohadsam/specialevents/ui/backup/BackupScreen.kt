@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ohadsam.specialevents.R
 import com.ohadsam.specialevents.ui.common.defaultEmoji
+import com.ohadsam.specialevents.ui.people.GroupedEventRows
 import com.ohadsam.specialevents.backup.BackupFiles
 import com.ohadsam.specialevents.domain.backup.BackupCodec
 import com.ohadsam.specialevents.domain.backup.BackupCrypto
@@ -230,16 +231,8 @@ fun BackupScreen(viewModel: BackupViewModel, onBack: () -> Unit, openUri: String
                         },
                     )
                     if (pending.skipped > 0) Text(stringResource(R.string.backup_import_skipped, pending.skipped), color = MaterialTheme.colorScheme.error)
-                    pending.data.events.forEach { e ->
-                        Row(
-                            Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(selected = e.id in pending.selected, role = Role.Checkbox, onClick = { viewModel.toggleImportEvent(e.id) }),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Checkbox(checked = e.id in pending.selected, onCheckedChange = null)
-                            Text((e.iconKey ?: e.type.defaultEmoji()) + " " + e.title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                            if (e.id in pending.existing) Text(stringResource(R.string.import_exists), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.tertiary)
-                        }
+                    GroupedEventRows(pending.data.events, pending.selected, onToggle = viewModel::toggleImportEvent, onToggleMany = viewModel::toggleImportMany) { e ->
+                        if (e.id in pending.existing) Text(stringResource(R.string.import_exists), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.tertiary)
                     }
                     if (!shared) {
                         ModeRow(ImportMode.MERGE, R.string.backup_mode_merge, pending.mode == ImportMode.MERGE, viewModel::setMode)

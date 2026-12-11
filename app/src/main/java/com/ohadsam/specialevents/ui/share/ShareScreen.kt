@@ -48,6 +48,7 @@ import com.ohadsam.specialevents.domain.share.ShareField
 import com.ohadsam.specialevents.greetings.GreetingSender
 import com.ohadsam.specialevents.ui.common.AppIcons
 import com.ohadsam.specialevents.ui.common.defaultEmoji
+import com.ohadsam.specialevents.ui.people.GroupedEventRows
 import com.ohadsam.specialevents.ui.help.HelpButton
 import com.ohadsam.specialevents.ui.help.HelpTopic
 
@@ -82,12 +83,7 @@ fun ShareScreen(viewModel: ShareViewModel, onBack: () -> Unit) {
                 TextButton(onClick = { viewModel.selectShown(false) }) { Text(stringResource(R.string.import_select_none)) }
             }
             if (state.shown.isEmpty()) Text(stringResource(R.string.group_no_events), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            state.shown.forEach { e ->
-                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { viewModel.toggle(e.id) }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Checkbox(checked = e.id in state.selected, onCheckedChange = null)
-                    Text((e.iconKey ?: e.type.defaultEmoji()) + " " + e.title, style = MaterialTheme.typography.bodyLarge)
-                }
-            }
+            GroupedEventRows(state.shown, state.selected, onToggle = viewModel::toggle, onToggleMany = viewModel::toggleMany)
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             Heading(R.string.share_events_file)

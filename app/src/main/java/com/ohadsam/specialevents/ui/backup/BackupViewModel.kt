@@ -252,6 +252,10 @@ class BackupViewModel(private val container: AppContainer) : ViewModel() {
         s.copy(pending = s.pending?.let { p -> p.copy(selected = if (id in p.selected) p.selected - id else p.selected + id) })
     }
 
+    fun toggleImportMany(ids: List<Long>) = _state.update { s ->
+        s.copy(pending = s.pending?.let { p -> p.copy(selected = if (ids.all { it in p.selected }) p.selected - ids.toSet() else p.selected + ids) })
+    }
+
     fun confirmImport() {
         val pending = _state.value.pending ?: return
         _state.update { it.copy(pending = null) }

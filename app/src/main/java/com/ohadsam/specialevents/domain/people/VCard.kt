@@ -27,5 +27,5 @@ object VCard {
         runCatching { LocalDate.of(e.origin.year!!, e.origin.month, e.origin.day).toString() }.getOrNull()
     }
 
-    private fun escape(s: String) = s.replace("\\", "\\\\").replace(";", "\;").replace(",", "\\,").replace("\r\n", "\n").replace("\n", "\\n")
+    private fun escape(s: String) = s.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\r\n", "\n").replace("\n", "\\n")
 }

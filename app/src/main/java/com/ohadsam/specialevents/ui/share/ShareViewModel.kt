@@ -67,6 +67,12 @@ class ShareViewModel(private val container: AppContainer, private val initial: S
         refreshCard()
     }
 
+    /** Selects all of [ids], or clears them when they are all selected already. */
+    fun toggleMany(ids: List<Long>) {
+        _state.update { s -> s.copy(selected = if (ids.all { it in s.selected }) s.selected - ids.toSet() else s.selected + ids) }
+        refreshCard()
+    }
+
     fun selectShown(all: Boolean) {
         _state.update { s -> s.copy(selected = if (all) s.selected + s.shown.map { it.id } else s.selected - s.shown.map { it.id }.toSet()) }
         refreshCard()
