@@ -25,6 +25,7 @@ object SharePlanner {
                 iconKey = e.iconKey.takeIf { ShareField.STYLE in fields },
                 photoUri = null,
                 contactLookupUri = null,
+                personId = null,
             )
         }
         val chosen = events.map { it.id }.toSet()

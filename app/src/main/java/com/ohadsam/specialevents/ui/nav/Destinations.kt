@@ -26,6 +26,10 @@ object Routes {
     /** [ids] are preselected events; empty = the user picks. */
     fun share(ids: Collection<Long> = emptyList()) = "share" + if (ids.isEmpty()) "" else "?ids=" + ids.joinToString(",")
     const val PRINT = "print?event={event}&tree={tree}"
+    const val PEOPLE = "people"
+    const val PERSON = "person/{id}"
+
+    fun person(id: Long) = "person/$id"
     const val FAMILY = "family?focus={focus}"
 
     /** [eventId] centres the tree on that person (any of their events). */
@@ -53,11 +57,12 @@ object Routes {
     const val EVENT_REMINDERS = "reminders/{id}"
 
     fun eventReminders(id: Long) = "reminders/$id"
-    const val EDITOR = "editor/{id}?date={date}"
+    const val EDITOR = "editor/{id}?date={date}&person={person}"
     const val DETAIL = "event/{id}"
 
     /** [id] 0 = a new event. */
-    fun editor(id: Long, date: java.time.LocalDate? = null) = "editor/$id" + (date?.let { "?date=$it" } ?: "")
+    fun editor(id: Long, date: java.time.LocalDate? = null, personId: Long? = null) =
+        "editor/$id" + listOfNotNull(date?.let { "date=$it" }, personId?.let { "person=$it" }).let { if (it.isEmpty()) "" else "?" + it.joinToString("&") }
 
     fun detail(id: Long) = "event/$id"
 }

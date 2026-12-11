@@ -21,6 +21,7 @@ import com.ohadsam.specialevents.domain.datetext.DateTextParser
 import com.ohadsam.specialevents.domain.groups.EventGroup
 import com.ohadsam.specialevents.domain.groups.GroupLogic
 import com.ohadsam.specialevents.domain.Tag
+import com.ohadsam.specialevents.domain.TextSearch
 import com.ohadsam.specialevents.ui.common.defaultEmoji
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
@@ -74,7 +75,7 @@ data class EditorState(
     val yearOptional: Boolean get() = type.yearly
 }
 
-class EditorViewModel(private val container: AppContainer, private val eventId: Long, private val initialDate: LocalDate? = null) : ViewModel() {
+class EditorViewModel(private val container: AppContainer, private val eventId: Long, private val initialDate: LocalDate? = null, private val forPersonId: Long? = null) : ViewModel() {
     private val _state = MutableStateFlow(EditorState())
     val state: StateFlow<EditorState> = _state.asStateFlow()
     private var original: SpecialEvent? = null
@@ -90,7 +91,20 @@ class EditorViewModel(private val container: AppContainer, private val eventId: 
             _state.value = if (event == null && eventId != 0L) {
                 _state.value.copy(loading = false, notFound = true)
             } else if (event == null) {
-                _state.value.copy(loading = false, knownTags = tags, allGroups = allGroups, date = initialDate?.let { EditorDate.today(it) } ?: _state.value.date)
+                // A new date for a person card starts with that person's name and contact details.
+                val person = forPersonId?.let { container.people.get(it) }
+                _state.value.copy(
+                    loading = false,
+                    knownTags = tags,
+                    allGroups = allGroups,
+                    date = initialDate?.let { EditorDate.today(it) } ?: _state.value.date,
+                    title = person?.name.orEmpty(),
+                    gender = person?.gender,
+                    relation = person?.relation.orEmpty(),
+                    contactLookupUri = person?.contactLookupUri,
+                    contactPhone = person?.phone,
+                    contactEmail = person?.email,
+                )
             } else {
                 val today = LocalDate.now()
                 EditorState(
@@ -267,12 +281,15 @@ class EditorViewModel(private val container: AppContainer, private val eventId: 
                     contactPhone = s.contactPhone,
                     contactEmail = s.contactEmail,
                     tags = tagNames.map { known[it.lowercase()] ?: Tag(name = it) },
+                    personId = personIdFor(base, personType, s.title),
                 )
                 val id = container.events.save(event)
                 // The previous photo file is only deleted once the change is really saved.
                 base?.photoUri?.takeIf { it != s.photoUri }?.let(PhotoStore::delete)
                 if (base == null) container.reminders.addDefaults(id, s.type)
                 container.groups.setGroupsOf(id, s.groupIds)
+                // A new or renamed person is recognised by name and put on the right card.
+                container.people.sync()
                 applyGroupTemplate(id, s.allGroups.filter { it.id in s.groupIds }, addedGroups.isNotEmpty())
                 _state.update { it.copy(saving = false, savedId = id) }
             } catch (e: kotlinx.coroutines.CancellationException) {
@@ -286,6 +303,16 @@ class EditorViewModel(private val container: AppContainer, private val eventId: 
         }
     }
 
+    /** The card this date belongs to after the save: the one it came with, the one it was created for, or none when it now names someone else. */
+    private suspend fun personIdFor(base: SpecialEvent?, personType: Boolean, title: String): Long? {
+        if (base == null) return forPersonId
+        val current = base.personId?.takeIf { it > 0 } ?: return base.personId
+        if (!personType) return current
+        val card = container.people.get(current) ?: return null
+        val same = TextSearch.normalize(card.name) == TextSearch.normalize(title)
+        return if (same) current else null
+    }
+
     /** A newly joined group's reminders replace the default ones, but never rules the user edited. */
     private suspend fun applyGroupTemplate(eventId: Long, groups: List<EventGroup>, joinedNew: Boolean) {
         if (!joinedNew) return
@@ -293,8 +320,8 @@ class EditorViewModel(private val container: AppContainer, private val eventId: 
         if (GroupLogic.mayApplyTemplate(container.reminders.forEvent(eventId))) container.reminders.replaceForEvent(eventId, GroupLogic.templateFor(group, eventId))
     }
 
-    class Factory(private val container: AppContainer, private val eventId: Long, private val initialDate: LocalDate? = null) : ViewModelProvider.Factory {
+    class Factory(private val container: AppContainer, private val eventId: Long, private val initialDate: LocalDate? = null, private val personId: Long? = null) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
-        override fun <T : ViewModel> create(modelClass: Class<T>): T = EditorViewModel(container, eventId, initialDate) as T
+        override fun <T : ViewModel> create(modelClass: Class<T>): T = EditorViewModel(container, eventId, initialDate, personId) as T
     }
 }

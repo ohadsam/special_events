@@ -77,7 +77,7 @@ import com.ohadsam.specialevents.ui.upcoming.milestoneLabel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun DetailScreen(viewModel: DetailViewModel, onBack: () -> Unit, onEdit: () -> Unit, onEditReminders: () -> Unit, onGreet: () -> Unit, onOpenChecklist: () -> Unit, onShare: () -> Unit, onPrintCard: () -> Unit, onOpenFamily: () -> Unit) {
+fun DetailScreen(viewModel: DetailViewModel, onBack: () -> Unit, onEdit: () -> Unit, onEditReminders: () -> Unit, onGreet: () -> Unit, onOpenChecklist: () -> Unit, onShare: () -> Unit, onPrintCard: () -> Unit, onOpenFamily: () -> Unit, onOpenPerson: (Long) -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var menuOpen by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
@@ -203,6 +203,11 @@ fun DetailScreen(viewModel: DetailViewModel, onBack: () -> Unit, onEdit: () -> U
                     Text(
                         if (state.checklist.total == 0) stringResource(R.string.detail_checklist) else stringResource(R.string.detail_checklist_progress, state.checklist.done, state.checklist.total),
                     )
+                }
+            }
+            event.personId?.takeIf { it > 0 }?.let { personId ->
+                Section(stringResource(R.string.person_title)) {
+                    OutlinedButton(onClick = { onOpenPerson(personId) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.person_open_card)) }
                 }
             }
             if (event.type in FamilyGraph.PERSON_TYPES) {

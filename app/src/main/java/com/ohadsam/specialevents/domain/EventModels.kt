@@ -50,4 +50,6 @@ data class SpecialEvent(
     val calendarSync: CalendarSyncMode = CalendarSyncMode.FOLLOW,
     /** A boy's birthday card also shows the Shabbat (parsha) of his bar mitzvah. */
     val showMitzvah: Boolean = false,
+    /** The person card this date belongs to (see `Person`); null = not linked. */
+    val personId: Long? = null,
 )

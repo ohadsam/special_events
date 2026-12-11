@@ -13,6 +13,7 @@ import com.ohadsam.specialevents.data.BackupRepository
 import com.ohadsam.specialevents.data.ChecklistRepository
 import com.ohadsam.specialevents.data.EventRepository
 import com.ohadsam.specialevents.data.FamilyRepository
+import com.ohadsam.specialevents.data.PeopleRepository
 import com.ohadsam.specialevents.data.GroupRepository
 import com.ohadsam.specialevents.data.GreetingRepository
 import com.ohadsam.specialevents.data.ReminderRepository
@@ -56,12 +57,13 @@ class AppContainer(private val context: Context) {
 
     val groups: GroupRepository by lazy { GroupRepository(database) }
     val family: FamilyRepository by lazy { FamilyRepository(database) }
+    val people: PeopleRepository by lazy { PeopleRepository(database, events) }
 
     /** A settings section another screen wants opened (the update prompt asks for "updates"); the screen clears it once shown. */
     val settingsSection = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
     val gcal: com.ohadsam.specialevents.calsync.GoogleCalendarSync by lazy { com.ohadsam.specialevents.calsync.GoogleCalendarSync(context.applicationContext, events, settings, logger) }
     val undoDelete: com.ohadsam.specialevents.data.UndoDelete by lazy { com.ohadsam.specialevents.data.UndoDelete(backups, events) }
-    val backups: BackupRepository by lazy { BackupRepository(database, events, reminders, checklists, greetings, groups, family) }
+    val backups: BackupRepository by lazy { BackupRepository(database, events, reminders, checklists, greetings, groups, family, people) }
 
     val settings: SettingsRepository = SettingsRepository(
         PreferenceDataStoreFactory.create(

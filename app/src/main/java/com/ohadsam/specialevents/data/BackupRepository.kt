@@ -8,6 +8,7 @@ import com.ohadsam.specialevents.domain.backup.BackupData
 import com.ohadsam.specialevents.domain.backup.BackupPlanner
 import com.ohadsam.specialevents.domain.backup.ImportMode
 import com.ohadsam.specialevents.domain.backup.ImportPreview
+import com.ohadsam.specialevents.domain.people.PersonCard
 import kotlinx.coroutines.flow.first
 
 /** Reads everything for a backup and writes an imported backup back, all-or-nothing. */
@@ -19,6 +20,7 @@ class BackupRepository(
     private val greetings: GreetingRepository,
     private val groups: GroupRepository,
     private val family: FamilyRepository,
+    private val people: PeopleRepository,
 ) {
     suspend fun snapshot(): BackupData = BackupData(
         events = events.allEvents.first(),
@@ -28,6 +30,7 @@ class BackupRepository(
         groups = groups.snapshot().first,
         members = groups.snapshot().second.map { it.eventId to it.groupId },
         links = family.snapshot(),
+        people = people.snapshot(),
     )
 
     suspend fun preview(incoming: BackupData, mode: ImportMode): ImportPreview =
@@ -49,13 +52,15 @@ class BackupRepository(
                 events.delete(it.id)
                 replacedPhotos += it.photoUri
             }
+            replacedPhotos += people.deleteAll()
         }
         val known = if (mode == ImportMode.REPLACE) HashSet<String>() else current.map(BackupPlanner::key).toHashSet()
+        val personIds = people.importAll(incoming.people)
         val idMap = HashMap<Long, Long>()
         var added = 0
         for (event in incoming.events) {
             if (!known.add(BackupPlanner.key(event))) continue
-            val newId = events.save(event.copy(id = 0, photoUri = null, contactLookupUri = null))
+            val newId = events.save(event.copy(id = 0, photoUri = null, contactLookupUri = null, personId = event.personId?.let { if (it == PersonCard.NONE) it else personIds[it] }))
             idMap[event.id] = newId
             // Events that arrive without reminders (a spreadsheet, or a share without them) start with the usual ones for their type.
             if (defaultReminders && incoming.rules.none { it.eventId == event.id }) reminders.addDefaults(newId, event.type)
@@ -69,6 +74,8 @@ class BackupRepository(
         importTemplates(incoming, groupIds)
         // Family ties follow their events to the new ids; a tie whose event was not added (a duplicate) is dropped.
         family.addAll(incoming.links.mapNotNull { l -> idMap[l.fromId]?.let { f -> idMap[l.toId]?.let { t -> l.copy(fromId = f, toId = t, viaId = l.viaId?.let(idMap::get)) } } })
+        // Dates that arrived without a card (an older backup, a spreadsheet, a share) are recognised by name.
+        people.sync()
         added
     }
 

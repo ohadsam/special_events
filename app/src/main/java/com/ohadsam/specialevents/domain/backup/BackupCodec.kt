@@ -15,6 +15,7 @@ import com.ohadsam.specialevents.domain.checklist.ChecklistKind
 import com.ohadsam.specialevents.domain.family.LinkKind
 import com.ohadsam.specialevents.domain.family.PersonLink
 import com.ohadsam.specialevents.domain.greetings.GreetingTemplate
+import com.ohadsam.specialevents.domain.people.Person
 import com.ohadsam.specialevents.domain.groups.EventGroup
 import com.ohadsam.specialevents.domain.reminders.Channel
 import com.ohadsam.specialevents.domain.reminders.OffsetUnit
@@ -77,6 +78,7 @@ object BackupCodec {
             put("templates", JsonArray(data.templates.map(::templateJson)))
             put("groups", JsonArray(data.groups.map(::groupJson)))
             put("members", JsonArray(data.members.map { (e, g) -> buildJsonObject { put("eventId", e); put("groupId", g) } }))
+            put("people", JsonArray(data.people.map(::personJson)))
             put("links", JsonArray(data.links.map { l -> buildJsonObject { put("from", l.fromId); put("to", l.toId); put("kind", l.kind.name); l.viaId?.let { put("via", it) } } }))
         },
     )
@@ -109,7 +111,7 @@ object BackupCodec {
                 )
             },
         )
-        return DecodeResult.Ok(data, root.str("exportedAt"), skipped, root.str("kind") ?: KIND_BACKUP)
+        return DecodeResult.Ok(data.copy(people = read<Person>("people") { parsePerson(it) }), root.str("exportedAt"), skipped, root.str("kind") ?: KIND_BACKUP)
     }
 
     private fun eventJson(e: SpecialEvent) = buildJsonObject {
@@ -127,6 +129,7 @@ object BackupCodec {
         put("afterSunset", e.afterSunset)
         if (e.calendarSync != CalendarSyncMode.FOLLOW) put("calendarSync", e.calendarSync.name)
         if (e.showMitzvah) put("showMitzvah", true)
+        e.personId?.let { put("personId", it) }
         put("timeMinutes", e.timeMinutes)
         put("notes", e.notes)
         put("colorArgb", e.colorArgb)
@@ -157,6 +160,7 @@ object BackupCodec {
             afterSunset = o.bool("afterSunset") ?: false,
             calendarSync = enumOf<CalendarSyncMode>(o.str("calendarSync")) ?: CalendarSyncMode.FOLLOW,
             showMitzvah = o.bool("showMitzvah") ?: false,
+            personId = o.long("personId"),
             timeMinutes = o.int("timeMinutes")?.takeIf { it in 0 until MAX_MINUTES },
             notes = o.str("notes")?.take(MAX_TEXT),
             colorArgb = o.int("colorArgb"),
@@ -170,6 +174,26 @@ object BackupCodec {
             },
         )
     }
+
+    private fun personJson(p: Person) = buildJsonObject {
+        put("id", p.id)
+        put("name", p.name)
+        put("gender", p.gender?.name)
+        put("phone", p.phone)
+        put("email", p.email)
+        put("relation", p.relation)
+        put("notes", p.notes)
+    }
+
+    private fun parsePerson(o: JsonObject): Person? = Person(
+        id = o.long("id") ?: return null,
+        name = o.str("name")?.trim()?.take(MAX_TITLE)?.takeIf { it.isNotEmpty() } ?: return null,
+        gender = enumOf<Gender>(o.str("gender")),
+        phone = o.str("phone")?.take(MAX_TITLE),
+        email = o.str("email")?.take(MAX_TITLE),
+        relation = o.str("relation")?.take(MAX_TITLE),
+        notes = o.str("notes")?.take(MAX_TEXT),
+    )
 
     /** A list of rules as JSON text, for places that store a reminder template (groups). */
     fun encodeRules(rules: List<ReminderRule>): String = JsonArray(rules.map(::ruleJson)).toString()

@@ -27,6 +27,12 @@ interface EventDao {
     @Query("DELETE FROM events WHERE id = :id")
     suspend fun delete(id: Long)
 
+    @Query("UPDATE events SET personId = :personId WHERE id = :id")
+    suspend fun setPerson(id: Long, personId: Long?)
+
+    @Query("UPDATE events SET personId = NULL WHERE personId = :personId")
+    suspend fun clearPerson(personId: Long)
+
     @Query("DELETE FROM event_tags WHERE eventId = :eventId")
     suspend fun clearTags(eventId: Long)
 
@@ -128,6 +134,24 @@ interface ChecklistDao {
 
     @Query("UPDATE checklist_items SET done = 0 WHERE eventId = :eventId")
     suspend fun clearDone(eventId: Long)
+}
+
+@Dao
+interface PeopleDao {
+    @Query("SELECT * FROM people ORDER BY id")
+    fun observeAll(): Flow<List<PersonEntity>>
+
+    @Query("SELECT * FROM people WHERE id = :id")
+    suspend fun get(id: Long): PersonEntity?
+
+    @Insert
+    suspend fun insert(person: PersonEntity): Long
+
+    @Update
+    suspend fun update(person: PersonEntity)
+
+    @Query("DELETE FROM people WHERE id = :id")
+    suspend fun delete(id: Long)
 }
 
 @Dao

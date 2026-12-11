@@ -32,6 +32,7 @@ object GlobalIndex {
         Setting(R.string.settings_country_code, R.string.settings_country_code_desc, "section:greetings"),
         Setting(R.string.settings_groups, R.string.settings_groups_desc, "route:groups"),
         Setting(R.string.settings_templates, R.string.settings_templates_desc, "route:templates"),
+        Setting(R.string.settings_people, R.string.settings_people_desc, "route:people"),
         Setting(R.string.settings_family, R.string.settings_family_desc, "route:family"),
         Setting(R.string.settings_app_lock, R.string.settings_app_lock_desc, "section:security"),
         Setting(R.string.settings_hide_content, R.string.settings_hide_content_desc, "section:security"),

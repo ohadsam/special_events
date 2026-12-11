@@ -40,6 +40,23 @@ data class EventEntity(
     @ColumnInfo(defaultValue = "FOLLOW") val calendarSync: String = "FOLLOW",
     // Added in schema v12 (see Migrations.ADD_EVENT_SHOW_MITZVAH).
     @ColumnInfo(defaultValue = "0") val showMitzvah: Boolean = false,
+    // Added in schema v14 (see Migrations.ADD_EVENT_PERSON_ID): the person card this date belongs to; no foreign key, the repository unlinks.
+    val personId: Long? = null,
+)
+
+/** A person card: the one place for a person's contact details; their dates are the events whose `personId` points here. */
+@Entity(tableName = "people")
+data class PersonEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val gender: String? = null,
+    val phone: String? = null,
+    val email: String? = null,
+    val contactLookupUri: String? = null,
+    val photoUri: String? = null,
+    val relation: String? = null,
+    val notes: String? = null,
+    val createdAt: Long,
 )
 
 @Entity(tableName = "tags", indices = [Index(value = ["name"], unique = true)])

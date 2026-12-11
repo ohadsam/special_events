@@ -41,6 +41,7 @@ object EventMapper {
             updatedAt = e.updatedAt,
             calendarSync = enumOrNull<CalendarSyncMode>(e.calendarSync) ?: CalendarSyncMode.FOLLOW,
             showMitzvah = e.showMitzvah,
+            personId = e.personId,
         )
     }
 
@@ -73,6 +74,7 @@ object EventMapper {
         updatedAt = now,
         calendarSync = event.calendarSync.name,
         showMitzvah = event.showMitzvah,
+        personId = event.personId,
     )
 
     private inline fun <reified E : Enum<E>> enumOrNull(name: String): E? = enumValues<E>().firstOrNull { it.name == name }

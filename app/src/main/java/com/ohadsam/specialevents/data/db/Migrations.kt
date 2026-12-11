@@ -166,5 +166,18 @@ object Migrations {
         }
     }
 
-    val ALL: Array<Migration> = arrayOf(V1_TO_V2, V2_TO_V3, V3_TO_V4, V4_TO_V5, V5_TO_V6, V6_TO_V7, V7_TO_V8, V8_TO_V9, V9_TO_V10, V10_TO_V11, V11_TO_V12, V12_TO_V13)
+    const val ADD_EVENT_PERSON_ID = "ALTER TABLE `events` ADD COLUMN `personId` INTEGER"
+
+    const val CREATE_PEOPLE =
+        "CREATE TABLE IF NOT EXISTS `people` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `gender` TEXT, `phone` TEXT, `email` TEXT, " +
+            "`contactLookupUri` TEXT, `photoUri` TEXT, `relation` TEXT, `notes` TEXT, `createdAt` INTEGER NOT NULL)"
+
+    val V13_TO_V14 = object : Migration(13, 14) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(ADD_EVENT_PERSON_ID)
+            db.execSQL(CREATE_PEOPLE)
+        }
+    }
+
+    val ALL: Array<Migration> = arrayOf(V1_TO_V2, V2_TO_V3, V3_TO_V4, V4_TO_V5, V5_TO_V6, V6_TO_V7, V7_TO_V8, V8_TO_V9, V9_TO_V10, V10_TO_V11, V11_TO_V12, V12_TO_V13, V13_TO_V14)
 }
