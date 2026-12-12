@@ -65,13 +65,18 @@ object DateTextParser {
         var t = clean(text)
         if (t.isEmpty()) return DateParse.Failure(DateParseError.EMPTY)
         val warnings = LinkedHashSet<ParseWarning>()
+        // "אמא של דנה ...": the relation is read first and cut out, so a name like "מאי" is not taken for the month May.
+        val relationRead = RelationText.read(t)
+        val relation = relationRead.hit
+        t = relationRead.remainder
+        if (t.isEmpty()) return DateParse.Failure(DateParseError.EMPTY)
 
         val afterSunset = AFTER_SUNSET.containsMatchIn(t)
         t = t.replace(AFTER_SUNSET, " ")
         // "yesterday", "לפני שבועיים": read before the age pattern can mistake "3 שנים" for an age.
         RelativeDate.read(t, today)?.let { d ->
             val found = Core.Found(CalendarBasis.GREGORIAN, d.year, d.monthValue, d.dayOfMonth)
-            return DateParse.Ok(finish(found, afterSunset, null, null, today, warnings) ?: return DateParse.Failure(DateParseError.INVALID_DATE))
+            return DateParse.Ok(finish(found, afterSunset, null, null, today, warnings) ?: return DateParse.Failure(DateParseError.INVALID_DATE), relation)
         }
         val age = AGE.find(t)?.let { m -> m.groups.drop(1).firstNotNullOfOrNull { it?.value }?.toIntOrNull()?.takeIf { it in 0..MAX_AGE } }
         t = t.replace(AGE, " ")
@@ -81,7 +86,7 @@ object DateTextParser {
         val core = readCore(t, today, warnings) ?: return DateParse.Failure(failureOf(t))
         if (core is Core.Missing) return DateParse.Failure(core.error)
         core as Core.Found
-        return DateParse.Ok(finish(core, afterSunset, age, weekday, today, warnings) ?: return DateParse.Failure(DateParseError.INVALID_DATE))
+        return DateParse.Ok(finish(core, afterSunset, age, weekday, today, warnings) ?: return DateParse.Failure(DateParseError.INVALID_DATE), relation)
     }
 
     private sealed interface Core {

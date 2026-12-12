@@ -51,7 +51,8 @@ data class ParsedDate(
 enum class DateParseError { EMPTY, NO_MONTH, NO_DAY, INVALID_DATE }
 
 sealed interface DateParse {
-    data class Ok(val date: ParsedDate) : DateParse
+    /** [relation] is a family relation found in the same sentence ("אמא של דנה"), if any. */
+    data class Ok(val date: ParsedDate, val relation: RelationHit? = null) : DateParse
 
     data class Failure(val error: DateParseError) : DateParse
 }

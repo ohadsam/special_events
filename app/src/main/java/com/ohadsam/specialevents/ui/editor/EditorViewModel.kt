@@ -43,6 +43,8 @@ data class EditorState(
     val gender: Gender? = null,
     val date: EditorDate = EditorDate.today(LocalDate.now()),
     val relation: String = "",
+    /** The relation last filled in from the free-text date sentence, so it can be refreshed while the user keeps typing. */
+    val autoRelation: String = "",
     val notes: String = "",
     val tags: List<String> = emptyList(),
     val newTag: String = "",
@@ -159,15 +161,22 @@ class EditorViewModel(private val container: AppContainer, private val eventId: 
         val today = LocalDate.now()
         val parse = if (text.isBlank()) null else DateTextParser.parse(text, today)
         val found = (parse as? DateParse.Ok)?.date?.takeIf { !it.needsYear }
+        val relation = (parse as? DateParse.Ok)?.relation
         _state.update { s ->
-            s.copy(dateText = text, dateParse = parse, date = found?.toEditorDate(today) ?: s.date, basisUserSet = s.basisUserSet || found != null)
+            s.copy(
+                dateText = text, dateParse = parse, date = found?.toEditorDate(today) ?: s.date, basisUserSet = s.basisUserSet || found != null,
+                // Fills the relation while it is empty or still what was filled from the sentence (it changes as the name is typed); a value the user typed wins.
+                relation = if (relation != null && (s.relation.isBlank() || s.relation == s.autoRelation)) relation.label else s.relation,
+                autoRelation = relation?.label ?: s.autoRelation,
+                gender = if (relation != null && s.gender == null) relation.gender else s.gender,
+            )
         }
     }
 
     fun pickParsedYear(year: Int) {
         val ok = _state.value.dateParse as? DateParse.Ok ?: return
         val chosen = ok.date.withYear(year)
-        _state.update { it.copy(dateParse = DateParse.Ok(chosen), date = chosen.toEditorDate(LocalDate.now()), basisUserSet = true) }
+        _state.update { it.copy(dateParse = DateParse.Ok(chosen, ok.relation), date = chosen.toEditorDate(LocalDate.now()), basisUserSet = true) }
     }
 
     fun setRelation(value: String) = _state.update { it.copy(relation = value) }
