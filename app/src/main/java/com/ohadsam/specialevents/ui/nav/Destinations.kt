@@ -30,10 +30,10 @@ object Routes {
     const val PERSON = "person/{id}"
 
     fun person(id: Long) = "person/$id"
-    const val FAMILY = "family?focus={focus}"
+    const val FAMILY = "family?focus={focus}&add={add}"
 
     /** [eventId] centres the tree on that person (any of their events). */
-    fun family(eventId: Long? = null) = "family" + (eventId?.let { "?focus=$it" } ?: "")
+    fun family(eventId: Long? = null, add: Boolean = false) = "family" + (eventId?.let { "?focus=$it" + if (add) "&add=true" else "" } ?: "")
 
     /** [eventId] opens the greeting card for that event. */
     fun print(eventId: Long? = null, tree: Boolean = false) = "print?event=${eventId ?: -1}&tree=$tree"

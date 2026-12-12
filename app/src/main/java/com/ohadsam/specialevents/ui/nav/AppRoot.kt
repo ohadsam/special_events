@@ -412,11 +412,15 @@ private fun AppScaffold(container: AppContainer, nav: NavHostController, pending
                         type = NavType.LongType
                         defaultValue = -1L
                     },
+                    navArgument("add") {
+                        type = NavType.BoolType
+                        defaultValue = false
+                    },
                 ),
             ) { entry ->
                 val focus = entry.arguments?.getLong("focus")?.takeIf { it >= 0 }
                 val vm: FamilyViewModel = viewModel(key = "family-$focus", factory = FamilyViewModel.Factory(container, focus))
-                FamilyScreen(vm, onBack = { nav.popBackStack() }, onOpenEvent = { nav.navigate(Routes.detail(it)) }, onPrint = { nav.navigate(Routes.print(tree = true)) })
+                FamilyScreen(vm, onBack = { nav.popBackStack() }, onOpenEvent = { nav.navigate(Routes.detail(it)) }, onPrint = { nav.navigate(Routes.print(tree = true)) }, startAdding = entry.arguments?.getBoolean("add") == true)
             }
             composable(Routes.PEOPLE) {
                 val vm: PeopleViewModel = viewModel(factory = PeopleViewModel.Factory(container))
@@ -441,6 +445,7 @@ private fun AppScaffold(container: AppContainer, nav: NavHostController, pending
                     onAddDate = { nav.navigate(Routes.editor(0L, personId = id)) },
                     onShareDates = { nav.navigate(Routes.share(it)) },
                     onOpenTree = { nav.navigate(Routes.family(it)) },
+                    onAddTie = { nav.navigate(Routes.family(it, add = true)) },
                 )
             }
             composable(Routes.GROUPS) {

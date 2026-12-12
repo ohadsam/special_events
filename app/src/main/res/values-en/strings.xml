@@ -1173,4 +1173,21 @@
     <string name="view_saved_name">View name</string>
     <string name="view_saved_delete">Delete the view %1$s</string>
     <string name="sharefield_people">Person card</string>
+    <string name="family_sug_title">Suggested ties</string>
+    <string name="family_sug_after_title">More ties that follow from this</string>
+    <string name="family_sug_hint">Tick the ties that are right and apply them in one tap. What is not ticked is not created.</string>
+    <string name="family_sug_none">No suggestions right now. When you add partners, children or parents, suggestions appear here.</string>
+    <string name="family_sug_all">Select all</string>
+    <string name="family_sug_none_ticked">Clear all</string>
+    <string name="family_sug_apply">Create %1$d ticked ties</string>
+    <string name="family_sug_hide">Hide the %1$d unticked</string>
+    <string name="family_sug_coparent">%1$s is also a parent of %2$s (partner of %3$s)</string>
+    <string name="family_sug_relation_text">%1$s: \"%2$s\" – create the tie?</string>
+    <string name="family_suggest_open">Suggested ties</string>
+    <string name="family_text_label">Write the tie in words</string>
+    <string name="family_text_hint">For example: mother of Dana, wife of Yossi</string>
+    <string name="family_text_understood">Understood: %1$s %2$s %3$s</string>
+    <string name="family_text_unclear">No single matching person yet — pick from the list or type the full name</string>
+    <string name="person_family_ties">Family ties</string>
+    <string name="person_no_ties">No family ties on this card yet.</string>
 </resources>

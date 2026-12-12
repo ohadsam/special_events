@@ -7,6 +7,7 @@ import com.ohadsam.specialevents.AppContainer
 import com.ohadsam.specialevents.data.prefs.AppSettings
 import com.ohadsam.specialevents.domain.SpecialEvent
 import com.ohadsam.specialevents.domain.UpcomingItem
+import com.ohadsam.specialevents.domain.family.LinkKind
 import com.ohadsam.specialevents.domain.people.Person
 import com.ohadsam.specialevents.domain.people.PersonCard
 import java.time.LocalDate
@@ -27,10 +28,15 @@ data class PersonState(
     val others: List<SpecialEvent> = emptyList(),
     val settings: AppSettings = AppSettings(),
     val deleted: Boolean = false,
+    /** The family ties of this person's dates, worded by the screen. */
+    val ties: List<Tie> = emptyList(),
 )
 
+/** One family tie of the card: [mineIsFrom] = the card's date is the parent (PARENT) or the first of the pair. */
+data class Tie(val kind: LinkKind, val otherName: String, val mineIsFrom: Boolean)
+
 class PersonViewModel(private val container: AppContainer, private val personId: Long) : ViewModel() {
-    val state: StateFlow<PersonState> = combine(container.people.cards, container.events.allEvents, container.settings.settings) { cards, events, settings ->
+    val state: StateFlow<PersonState> = combine(container.people.cards, container.events.allEvents, container.settings.settings, container.family.links) { cards, events, settings, links ->
         val card = cards.firstOrNull { it.person.id == personId }
         if (card == null) {
             PersonState(loading = false, settings = settings, deleted = true)
@@ -42,9 +48,20 @@ class PersonViewModel(private val container: AppContainer, private val personId:
                 next = card.activeEvents.mapNotNull { e -> nextOf(e, today, settings)?.let { e.id to it } }.toMap(),
                 others = events.filter { it.personId != personId && !it.archived }.sortedBy { it.title },
                 settings = settings,
+                ties = tiesOf(card, events, links),
             )
         }
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), PersonState())
+
+    private fun tiesOf(card: PersonCard, events: List<SpecialEvent>, links: List<com.ohadsam.specialevents.domain.family.PersonLink>): List<Tie> {
+        val mine = card.events.map { it.id }.toSet()
+        val byId = events.associateBy { it.id }
+        return links.filter { it.kind != LinkKind.SAME && (it.fromId in mine || it.toId in mine) && !(it.fromId in mine && it.toId in mine) }.mapNotNull { l ->
+            val fromMe = l.fromId in mine
+            val other = byId[if (fromMe) l.toId else l.fromId] ?: return@mapNotNull null
+            Tie(l.kind, other.personName?.takeIf { it.isNotBlank() } ?: other.title, fromMe)
+        }
+    }
 
     fun save(person: Person) {
         viewModelScope.launch { container.people.save(person) }

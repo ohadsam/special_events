@@ -11,6 +11,9 @@ import com.ohadsam.specialevents.domain.TextSearch
 import com.ohadsam.specialevents.domain.family.FamilyGraph
 import com.ohadsam.specialevents.domain.family.FamilyLayout
 import com.ohadsam.specialevents.domain.family.GedcomImport
+import com.ohadsam.specialevents.domain.family.LinkCandidate
+import com.ohadsam.specialevents.domain.family.LinkSuggester
+import com.ohadsam.specialevents.domain.family.LinkSuggestion
 import com.ohadsam.specialevents.domain.family.PersonLink
 import com.ohadsam.specialevents.domain.family.TreeLayout
 import com.ohadsam.specialevents.domain.family.TreeScope
@@ -43,11 +46,16 @@ data class FamilyState(
     val unlinked: List<SpecialEvent> = emptyList(),
     /** The event the screen was opened for when that person has no ties yet. */
     val pendingEvent: SpecialEvent? = null,
+    /** Every tie the app can suggest now (also shown as a count in the toolbar). */
+    val suggestions: List<LinkSuggestion> = emptyList(),
     val settings: AppSettings = AppSettings(),
     val today: LocalDate = LocalDate.now(),
 )
 
 class FamilyViewModel(private val container: AppContainer, private val initialEventId: Long?) : ViewModel() {
+    /** The event the screen was opened for (null = no one in particular). */
+    val initialFocus: Long? get() = initialEventId
+
     private val focusEvent = MutableStateFlow(initialEventId)
     private val scope = MutableStateFlow(TreeScope.ALL)
     private val query = MutableStateFlow("")
@@ -80,6 +88,7 @@ class FamilyViewModel(private val container: AppContainer, private val initialEv
                 links = inputs.links,
                 unlinked = events.filter { it.type in FamilyGraph.PERSON_TYPES && it.id !in inTree },
                 pendingEvent = focus?.takeIf { focusPerson == null }?.let { id -> events.firstOrNull { it.id == id } },
+                suggestions = LinkSuggester.all(graph, events, dismissedOf(inputs.settings)),
                 settings = inputs.settings,
                 today = LocalDate.now(),
             )
@@ -119,9 +128,42 @@ class FamilyViewModel(private val container: AppContainer, private val initialEv
         query.value = text
     }
 
+    /** Suggestions that follow from the tie just added (parents of the partner's children, ...), shown once to tick which to keep. */
+    private val _proposal = MutableStateFlow<List<LinkSuggestion>>(emptyList())
+    val proposal: StateFlow<List<LinkSuggestion>> = _proposal
+
     fun addLink(link: PersonLink) {
-        viewModelScope.launch { container.family.add(link) }
+        val s = state.value
+        viewModelScope.launch {
+            container.family.add(link)
+            val dismissed = dismissedOf(s.settings)
+            val after = FamilyGraph.build(s.events, s.links + link.normalized())
+            _proposal.value = withContext(Dispatchers.Default) { LinkSuggester.newlyPossible(s.graph, after, s.events, dismissed) }
+        }
     }
+
+    fun closeProposal() {
+        _proposal.value = emptyList()
+    }
+
+    /** Saves the ticked suggestions as ties. */
+    fun applySuggestions(chosen: List<LinkSuggestion>) {
+        if (chosen.isEmpty()) return
+        viewModelScope.launch { container.family.addAll(chosen.map { it.link }) }
+    }
+
+    /** Hides suggestions the user does not want, so they are not offered again. */
+    fun dismissSuggestions(hidden: List<LinkSuggestion>) {
+        if (hidden.isEmpty()) return
+        viewModelScope.launch {
+            container.settings.update { it.copy(dismissedLinkSuggestions = (dismissedOf(it) + hidden.map { h -> h.key }).joinToString(",")) }
+        }
+    }
+
+    private fun dismissedOf(settings: AppSettings): Set<String> = settings.dismissedLinkSuggestions.split(",").filter { it.isNotBlank() }.toSet()
+
+    /** Everyone a written tie ("אמא של דנה") can name. */
+    fun linkCandidates(except: Set<Long>): List<LinkCandidate> = candidates(except).map { LinkCandidate(it.id, it.personName?.takeIf { n -> n.isNotBlank() } ?: it.title) }
 
     fun removeLink(link: PersonLink) {
         viewModelScope.launch { container.family.remove(link) }

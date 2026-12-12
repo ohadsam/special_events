@@ -70,6 +70,7 @@ fun PersonScreen(
     onAddDate: () -> Unit,
     onShareDates: (List<Long>) -> Unit,
     onOpenTree: (Long) -> Unit,
+    onAddTie: (Long) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -138,6 +139,23 @@ fun PersonScreen(
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = onAddDate) { Text(stringResource(R.string.person_add_date)) }
                     if (state.others.isNotEmpty()) OutlinedButton(onClick = { picking = true }) { Text(stringResource(R.string.person_add_existing)) }
+                }
+            }
+            Section(stringResource(R.string.person_family_ties)) {
+                if (state.ties.isEmpty()) Text(stringResource(R.string.person_no_ties), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                state.ties.forEach { t ->
+                    Text(
+                        when (t.kind) {
+                            com.ohadsam.specialevents.domain.family.LinkKind.PARENT -> stringResource(if (t.mineIsFrom) R.string.family_link_parent_of else R.string.family_link_child_of, t.otherName)
+                            else -> stringResource(R.string.family_link_spouse_of, t.otherName)
+                        },
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val tieEvent = (card.events.firstOrNull { it.type in com.ohadsam.specialevents.domain.family.FamilyGraph.PERSON_TYPES } ?: card.events.firstOrNull())
+                    Button(onClick = { tieEvent?.let { onAddTie(it.id) } }, enabled = tieEvent != null) { Text(stringResource(R.string.family_add_relation)) }
+                    OutlinedButton(onClick = { tieEvent?.let { onOpenTree(it.id) } }, enabled = tieEvent != null) { Text(stringResource(R.string.person_open_tree)) }
                 }
             }
             card.person.notes?.let { Section(stringResource(R.string.detail_section_notes)) { Text(it, style = MaterialTheme.typography.bodyLarge) } }

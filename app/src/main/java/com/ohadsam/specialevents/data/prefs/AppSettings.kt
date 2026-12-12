@@ -42,6 +42,8 @@ data class AppSettings(
     val upcomingCollapsed: Boolean = false,
     /** Named arrangements of the upcoming list, as JSON (see `SavedViews`). */
     val savedViews: String = "",
+    /** Keys of family-tie suggestions the user hid ("from>to:KIND", comma separated). */
+    val dismissedLinkSuggestions: String = "",
     /** The starting groups were added once; deleting one later must not bring it back. */
     val groupsSeeded: Boolean = false,
     /** The first-run welcome was shown (or skipped) once. */

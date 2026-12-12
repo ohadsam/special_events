@@ -1181,4 +1181,21 @@
     <string name="view_saved_name">שם התצוגה</string>
     <string name="view_saved_delete">מחק את התצוגה %1$s</string>
     <string name="sharefield_people">כרטיס האדם</string>
+    <string name="family_sug_title">הצעות לקשרים</string>
+    <string name="family_sug_after_title">עוד קשרים שנובעים מזה</string>
+    <string name="family_sug_hint">סמנו את הקשרים הנכונים והחילו אותם בלחיצה אחת. מה שלא מסומן נשאר לא נוצר.</string>
+    <string name="family_sug_none">אין כרגע הצעות. כשתוסיפו בני זוג, ילדים או הורים, ההצעות יופיעו כאן.</string>
+    <string name="family_sug_all">בחר הכל</string>
+    <string name="family_sug_none_ticked">נקה הכל</string>
+    <string name="family_sug_apply">צור %1$d קשרים מסומנים</string>
+    <string name="family_sug_hide">הסתר את %1$d הלא מסומנים</string>
+    <string name="family_sug_coparent">%1$s הוא/היא גם הורה של %2$s (בן/בת הזוג של %3$s)</string>
+    <string name="family_sug_relation_text">%1$s: ״%2$s״ – ליצור את הקשר?</string>
+    <string name="family_suggest_open">הצעות לקשרים</string>
+    <string name="family_text_label">כתבו קשר במילים</string>
+    <string name="family_text_hint">למשל: אמא של דנה, בן זוג של יוסי</string>
+    <string name="family_text_understood">הבנתי: %1$s %2$s ‏%3$s</string>
+    <string name="family_text_unclear">לא מצאתי אדם אחד מתאים — בחרו מהרשימה או הוסיפו שם מלא</string>
+    <string name="person_family_ties">קשרים משפחתיים</string>
+    <string name="person_no_ties">עוד לא נוצרו קשרים משפחתיים לכרטיס הזה.</string>
 </resources>
