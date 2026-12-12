@@ -184,3 +184,4 @@ Notification timing, permission flows, visuals, TalkBack.
 - English UI: add `values-en`, then make layout direction follow the locale.
 - v0.47.0: printable week sheet (`PrintKind.WEEK`); candle lighting 20 min in Israeli cities (Jerusalem 40, diaspora 18). Haifa's customary 30 not applied.
 - v0.48.0: daily summary includes fast/candle/exit times (`DayTimes.forSummary`); fast times in per-event reminders is no longer open.
+- v0.49.0: optional sender name in share files (`senderName`, `from` in the file, shown on import). Open: QR/link sharing, DB encryption, Hebrew-month picker, named saved views, relation-in-sentence parsing, speech input, emoji pack, widget locked-content hiding, people cards in share files.
