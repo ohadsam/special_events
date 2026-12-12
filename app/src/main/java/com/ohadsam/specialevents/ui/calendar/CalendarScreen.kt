@@ -128,6 +128,7 @@ private fun CalendarContent(state: CalendarState, vm: CalendarViewModel, onOpenE
     if (pickingMonth) {
         MonthYearPickerDialog(
             initial = prefs.anchor,
+            hebrewFirst = state.settings.calendarMode == com.ohadsam.specialevents.data.prefs.CalendarMode.HEBREW,
             onPick = {
                 pickingMonth = false
                 vm.open(it, CalendarLevel.MONTH)

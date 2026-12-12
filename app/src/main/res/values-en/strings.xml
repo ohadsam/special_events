@@ -1166,4 +1166,6 @@
     <string name="settings_sender_name">My name in shared files</string>
     <string name="settings_sender_name_desc">It shows to whoever receives a share file from me, so they know who sent it. Leave empty to add no name.</string>
     <string name="share_import_from">Sent by %1$s</string>
+    <string name="calendar_pick_hebrew">Hebrew year</string>
+    <string name="calendar_pick_gregorian">Gregorian year</string>
 </resources>
