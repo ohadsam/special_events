@@ -1168,4 +1168,8 @@
     <string name="share_import_from">Sent by %1$s</string>
     <string name="calendar_pick_hebrew">Hebrew year</string>
     <string name="calendar_pick_gregorian">Gregorian year</string>
+    <string name="view_saved">Saved views</string>
+    <string name="view_saved_save">Save the current view</string>
+    <string name="view_saved_name">View name</string>
+    <string name="view_saved_delete">Delete the view %1$s</string>
 </resources>

@@ -1176,4 +1176,8 @@
     <string name="share_import_from">נשלח על ידי %1$s</string>
     <string name="calendar_pick_hebrew">שנה עברית</string>
     <string name="calendar_pick_gregorian">שנה לועזית</string>
+    <string name="view_saved">תצוגות שמורות</string>
+    <string name="view_saved_save">שמירת התצוגה הנוכחית</string>
+    <string name="view_saved_name">שם התצוגה</string>
+    <string name="view_saved_delete">מחק את התצוגה %1$s</string>
 </resources>

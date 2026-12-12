@@ -40,6 +40,8 @@ data class AppSettings(
     val upcomingDisplay: DisplayMode = DisplayMode.CARDS,
     /** The list opens with every group folded (tap a heading to open it); "expand all" turns this off. */
     val upcomingCollapsed: Boolean = false,
+    /** Named arrangements of the upcoming list, as JSON (see `SavedViews`). */
+    val savedViews: String = "",
     /** The starting groups were added once; deleting one later must not bring it back. */
     val groupsSeeded: Boolean = false,
     /** The first-run welcome was shown (or skipped) once. */

@@ -11,7 +11,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.InputChip
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.remember
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -33,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.ohadsam.specialevents.R
 import com.ohadsam.specialevents.domain.views.DisplayMode
 import com.ohadsam.specialevents.domain.views.GroupBy
+import com.ohadsam.specialevents.domain.views.SavedViews
 import com.ohadsam.specialevents.domain.views.SortBy
 import com.ohadsam.specialevents.ui.common.AppIcons
 import com.ohadsam.specialevents.ui.common.GregorianDatePickerDialog
@@ -47,6 +53,7 @@ import java.time.LocalDate
 fun ViewOptionsSheet(state: UpcomingState, actions: ViewActions, onDismiss: () -> Unit) {
     var pickingFrom by rememberSaveable { mutableStateOf(false) }
     var pickingTo by rememberSaveable { mutableStateOf(false) }
+    var namingView by rememberSaveable { mutableStateOf(false) }
     val spec = state.spec
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -58,6 +65,23 @@ fun ViewOptionsSheet(state: UpcomingState, actions: ViewActions, onDismiss: () -
                 AssistChip(onClick = { actions.applyPreset(GroupBy.TYPE, true) }, label = { Text(stringResource(R.string.preset_types)) })
                 AssistChip(onClick = { actions.applyPreset(GroupBy.PROXIMITY, false) }, label = { Text(stringResource(R.string.preset_default)) })
             }
+            val saved = remember(state.settings.savedViews) { SavedViews.decode(state.settings.savedViews) }
+            Heading(R.string.view_saved)
+            if (saved.isNotEmpty()) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    saved.forEach { v ->
+                        InputChip(
+                            selected = false,
+                            onClick = { actions.applySaved(v) },
+                            label = { Text(v.name) },
+                            trailingIcon = {
+                                Icon(AppIcons.Close, contentDescription = stringResource(R.string.view_saved_delete, v.name), modifier = Modifier.size(18.dp).clickable { actions.deleteView(v.name) })
+                            },
+                        )
+                    }
+                }
+            }
+            OutlinedButton(onClick = { namingView = true }) { Text(stringResource(R.string.view_saved_save)) }
             Heading(R.string.view_display)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 DisplayMode.entries.forEach { m -> FilterChip(selected = state.settings.upcomingDisplay == m, onClick = { actions.setDisplay(m) }, label = { Text(stringResource(m.labelRes())) }, leadingIcon = { Icon(m.icon(), contentDescription = null, modifier = Modifier.size(18.dp)) }) }
@@ -107,6 +131,16 @@ fun ViewOptionsSheet(state: UpcomingState, actions: ViewActions, onDismiss: () -
             }
         }
     }
+    if (namingView) {
+        var name by rememberSaveable { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { namingView = false },
+            title = { Text(stringResource(R.string.view_saved_save)) },
+            text = { OutlinedTextField(value = name, onValueChange = { name = it.take(SavedViews.MAX_NAME) }, singleLine = true, label = { Text(stringResource(R.string.view_saved_name)) }) },
+            confirmButton = { TextButton(onClick = { actions.saveView(name); namingView = false }, enabled = name.isNotBlank()) { Text(stringResource(R.string.action_save)) } },
+            dismissButton = { TextButton(onClick = { namingView = false }) { Text(stringResource(R.string.action_cancel)) } },
+        )
+    }
     if (pickingFrom) {
         GregorianDatePickerDialog(
             initial = spec.filter.from ?: LocalDate.now(),
@@ -148,4 +182,7 @@ data class ViewActions(
     val setCollapsed: (Boolean) -> Unit,
     val applyPreset: (GroupBy, Boolean) -> Unit,
     val showInCalendar: (com.ohadsam.specialevents.domain.UpcomingItem) -> Unit,
+    val applySaved: (com.ohadsam.specialevents.domain.views.SavedView) -> Unit = {},
+    val saveView: (String) -> Unit = {},
+    val deleteView: (String) -> Unit = {},
 )

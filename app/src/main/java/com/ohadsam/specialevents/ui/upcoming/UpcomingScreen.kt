@@ -114,6 +114,9 @@ fun UpcomingScreen(
             setDisplay = viewModel::setDisplay,
             setCollapsed = viewModel::setCollapsed,
             applyPreset = viewModel::applyPreset,
+            applySaved = viewModel::applySaved,
+            saveView = viewModel::saveCurrentView,
+            deleteView = viewModel::deleteSavedView,
             showInCalendar = {
                 viewModel.showInCalendar(it)
                 onOpenCalendar()

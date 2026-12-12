@@ -15,6 +15,8 @@ import com.ohadsam.specialevents.domain.views.ItemGroup
 import com.ohadsam.specialevents.domain.views.SortBy
 import com.ohadsam.specialevents.domain.views.ViewEngine
 import com.ohadsam.specialevents.domain.views.ViewFilter
+import com.ohadsam.specialevents.domain.views.SavedView
+import com.ohadsam.specialevents.domain.views.SavedViews
 import com.ohadsam.specialevents.domain.views.ViewSpec
 import java.time.Clock
 import java.time.Duration
@@ -126,6 +128,24 @@ class UpcomingViewModel(
             upcomingCollapsed = DEFAULTS.upcomingCollapsed,
         )
     }
+
+    /** Applies a saved view: its grouping, order and display go to the settings, its filters to the list. */
+    fun applySaved(view: SavedView) {
+        filter.update { ViewFilter(types = view.types, tags = view.tags, groups = view.groups, milestonesOnly = view.milestonesOnly, from = it.from, to = it.to) }
+        save {
+            it.copy(upcomingGroupBy = view.groupBy, upcomingSortBy = view.sortBy, upcomingAscending = view.ascending, upcomingDisplay = view.display, upcomingCollapsed = view.collapsed)
+        }
+    }
+
+    /** Stores the current arrangement under [name] (replacing a view of the same name). */
+    fun saveCurrentView(name: String) {
+        val s = state.value
+        val f = s.spec.filter
+        val view = SavedView(name, s.spec.groupBy, s.spec.sortBy, s.spec.ascending, s.settings.upcomingDisplay, s.settings.upcomingCollapsed, f.types, f.tags, f.groups, f.milestonesOnly)
+        save { it.copy(savedViews = SavedViews.encode(SavedViews.upsert(SavedViews.decode(it.savedViews), view))) }
+    }
+
+    fun deleteSavedView(name: String) = save { it.copy(savedViews = SavedViews.encode(SavedViews.remove(SavedViews.decode(it.savedViews), name))) }
 
     /** "Show in calendar": the calendar tab opens on this day. */
     fun showInCalendar(item: UpcomingItem) {
