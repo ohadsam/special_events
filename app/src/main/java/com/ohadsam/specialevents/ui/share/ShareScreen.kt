@@ -141,6 +141,7 @@ private fun fieldLabel(f: ShareField): Int = when (f) {
     ShareField.REMINDERS -> R.string.sharefield_reminders
     ShareField.CHECKLIST -> R.string.sharefield_checklist
     ShareField.GROUPS -> R.string.sharefield_groups
+    ShareField.PEOPLE -> R.string.sharefield_people
 }
 
 private fun cardLabel(f: CardField): Int = when (f) {

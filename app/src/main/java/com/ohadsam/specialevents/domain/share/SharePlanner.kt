@@ -3,7 +3,7 @@ package com.ohadsam.specialevents.domain.share
 import com.ohadsam.specialevents.domain.backup.BackupData
 
 /** What goes along with a shared event. Dates and the title are always shared; everything else is the sender's choice. */
-enum class ShareField { NOTES, CONTACT, TAGS, STYLE, REMINDERS, CHECKLIST, GROUPS }
+enum class ShareField { NOTES, CONTACT, TAGS, STYLE, REMINDERS, CHECKLIST, GROUPS, PEOPLE }
 
 /** Builds the content of a share file from the owner's data. Pure. */
 object SharePlanner {
@@ -25,12 +25,27 @@ object SharePlanner {
                 iconKey = e.iconKey.takeIf { ShareField.STYLE in fields },
                 photoUri = null,
                 contactLookupUri = null,
-                personId = null,
+                personId = e.personId.takeIf { ShareField.PEOPLE in fields },
             )
         }
         val chosen = events.map { it.id }.toSet()
         val members = if (ShareField.GROUPS in fields) all.members.filter { (e, _) -> e in chosen } else emptyList()
         val groupIds = members.map { it.second }.toSet()
+        // A person card travels with its dates; contact details and notes only when those were chosen too, never the photo or device contact link.
+        val people = if (ShareField.PEOPLE in fields) {
+            val ids = events.mapNotNull { it.personId }.toSet()
+            all.people.filter { it.id in ids }.map { p ->
+                p.copy(
+                    phone = p.phone.takeIf { ShareField.CONTACT in fields },
+                    email = p.email.takeIf { ShareField.CONTACT in fields },
+                    notes = p.notes.takeIf { ShareField.NOTES in fields },
+                    contactLookupUri = null,
+                    photoUri = null,
+                )
+            }
+        } else {
+            emptyList()
+        }
         return BackupData(
             events = events,
             rules = if (ShareField.REMINDERS in fields) {
@@ -42,6 +57,7 @@ object SharePlanner {
             templates = emptyList(),
             groups = all.groups.filter { it.id in groupIds },
             members = members,
+            people = people,
         )
     }
 }

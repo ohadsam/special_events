@@ -1180,4 +1180,5 @@
     <string name="view_saved_save">שמירת התצוגה הנוכחית</string>
     <string name="view_saved_name">שם התצוגה</string>
     <string name="view_saved_delete">מחק את התצוגה %1$s</string>
+    <string name="sharefield_people">כרטיס האדם</string>
 </resources>
