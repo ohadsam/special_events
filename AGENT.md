@@ -186,3 +186,4 @@ Notification timing, permission flows, visuals, TalkBack.
 - v0.48.0: daily summary includes fast/candle/exit times (`DayTimes.forSummary`); fast times in per-event reminders is no longer open.
 - v0.49.0: optional sender name in share files (`senderName`, `from` in the file, shown on import). Open: QR/link sharing, DB encryption, Hebrew-month picker, named saved views, relation-in-sentence parsing, speech input, emoji pack, widget locked-content hiding, people cards in share files.
 - v0.50.0: Hebrew month/year in the calendar month picker. Open: QR/link sharing, DB encryption, named saved views, relation-in-sentence parsing, speech input, emoji pack, widget locked-content hiding, people cards in share files.
+- v0.51.0: named saved views (`SavedViews`), person card in share files (`ShareField.PEOPLE`). Open: QR/link sharing (needs lib + camera), DB encryption (data-loss risk), relation-in-sentence parsing, speech input, emoji pack, widget locked-content hiding.
