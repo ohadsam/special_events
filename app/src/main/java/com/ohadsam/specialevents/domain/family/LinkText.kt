@@ -58,6 +58,7 @@ object LinkText {
         val intent = parse(text)
         if (intent == null) {
             if (t.contains(" של") || t.contains(" of")) return emptyList()
+            // the common words come first, the rarer ones ("אמה") after them
             val pool = if (t.isEmpty()) OFFERED else (OFFERED + WORDS.map { it.first }).distinct().filter { it.startsWith(t) }
             return pool.take(MAX_COMPLETIONS).map { if (it.all { c -> c.code < ASCII_LIMIT }) "$it of " else "$it של " }
         }

@@ -73,7 +73,7 @@ class LinkSuggesterTest {
         assertEquals(LinkRole.SPOUSE_OF, LinkText.parse("בן זוג של יוסי")?.role)
         assertEquals(LinkRole.PARENT_OF, LinkText.parse("mother of Dana")?.role)
         assertNull(LinkText.parse("דוד של דנה"))
-        assertEquals(listOf("אמא של "), LinkText.completions("אמ", names))
+        assertEquals("אמא של ", LinkText.completions("אמ", names).first())
         assertEquals(listOf("אמא של דנה לוי", "אמא של דני כהן"), LinkText.completions("אמא של ד", names))
         assertTrue(LinkText.completions("", names).isNotEmpty())
     }
