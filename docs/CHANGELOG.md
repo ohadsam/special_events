@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.50.0
+- בורר חודש ושנה בלוח: `MonthYearPickerDialog` תומך בשנה ובחודשים עבריים (נפתח עברי כשהתצוגה עברית) עם כפתור החלפה ללועזי.
+
 ## 0.49.0
 - שם שולח אופציונלי בקבצי שיתוף: `AppSettings.senderName`, שדה `from` ב-`BackupCodec` (נקרא ל-`DecodeResult.Ok.sender`), מוצג בדיאלוג הייבוא.
 
