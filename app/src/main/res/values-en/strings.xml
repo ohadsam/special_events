@@ -1136,7 +1136,7 @@
     <string name="people_import_done">Added %1$d cards and %2$d birthdays.</string>
     <string name="person_save_contact">Save to this phone\'s contacts</string>
     <string name="help_people_title">People cards</string>
-    <string name="help_people_body">Settings → Greetings → People cards.\n• All of a person\'s dates (birthday, memorial, bar mitzvah, anniversary and more) on one card. The app recognises them by the linked contact or by name.\n• \"Cards\" shows one card per person; \"By date\" shows every date on its own, nearest first.\n• On a card: call, WhatsApp, e-mail and open the contact on this phone. Changing the phone or e-mail on a card updates all of that person\'s dates.\n• \"Add a date\" opens a new event with the person\'s name ready. \"Move to a card of its own\" suits two people with the same name.\n• Deleting a card: you can keep the dates (they will not be turned into a card again) or delete them too.\n• Export: a contact (vCard) for this phone\'s contacts, or a file of chosen dates. Import: a contacts file, backup or share, from the screen\'s menu.\n• Family ties: on a card, \"Add tie\" — type \"mother of Dana\" or start typing and pick a completion. After a new tie (e.g. spouses) the app offers to complete parent↔child ties; tick what to create. The star button in the family tree suggests more ties at any time. Grandparents are derived from parent-child ties.</string>
+    <string name="help_people_body">The People tab at the bottom of the screen (also reachable from an event card and from Settings).\n• All of a person\'s dates (birthday, memorial, bar mitzvah, anniversary and more) on one card. The app recognises them by the linked contact or by name.\n• \"Cards\" shows one card per person; \"By date\" shows every date on its own, nearest first.\n• On a card: call, WhatsApp, e-mail and open the contact on this phone. Changing the phone or e-mail on a card updates all of that person\'s dates.\n• \"Add a date\" opens a new event with the person\'s name ready. \"Move to a card of its own\" suits two people with the same name.\n• Deleting a card: you can keep the dates (they will not be turned into a card again) or delete them too.\n• Export: a contact (vCard) for this phone\'s contacts, or a file of chosen dates. Import: a contacts file, backup or share, from the screen\'s menu.\n• Family ties: \"Add tie\" on a person card, an event card or the family tree (the top card of the list). Write \"mother of Dana, Danny, Yossi\" — several ties in one line, comma separated; the first relation word applies to the names after it — or tick several people from the list. After adding, the app offers to complete parent↔child ties, and the star button in the tree suggests more at any time. Grandparents are derived from parent-child ties.</string>
     <string name="family_import_gedcom">Import from a GEDCOM file</string>
     <string name="family_import_none">No readable people were found in the file.</string>
     <string name="family_import_done">Added %1$d people, %2$d dates and %3$d ties to the tree.</string>
@@ -1344,4 +1344,18 @@
     <string name="sticker_use_emoji">Use a plain emoji instead</string>
     <string name="editor_icon_stickers">Stickers</string>
     <string name="greeting_sticker_pick">Add a sticker to the greeting</string>
+    <string name="ties_title">Family ties of %1$s</string>
+    <string name="ties_write_title">Write it in words</string>
+    <string name="ties_text_label">One tie, or several</string>
+    <string name="ties_text_hint">mother of Dana, Danny, Yossi</string>
+    <string name="ties_text_help">Several ties in one line, separated by commas. The first relation word also applies to the names after it, and you can switch it midway (\"mother of Dana, son of Yossi\").</string>
+    <string name="ties_unclear">Not recognised: %1$s</string>
+    <string name="ties_pick_title">Or pick from the list (as many as you like)</string>
+    <string name="ties_more_hint">There are more people: type in the search to narrow the list.</string>
+    <string name="ties_none_yet">No tie written or picked yet</string>
+    <string name="ties_summary">Ties to create: %1$d</string>
+    <string name="tab_people">People</string>
+    <string name="people_tree_card_body">See how your people are related and build the ties easily</string>
+    <string name="detail_family_section">Family</string>
+    <string name="detail_family_none">No family ties yet. You can add several at once.</string>
 </resources>

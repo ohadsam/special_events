@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import com.ohadsam.specialevents.ui.family.FamilyScreen
 import com.ohadsam.specialevents.ui.family.FamilyViewModel
+import com.ohadsam.specialevents.ui.family.TiesViewModel
 import com.ohadsam.specialevents.ui.people.PeopleScreen
 import com.ohadsam.specialevents.ui.people.PeopleViewModel
 import com.ohadsam.specialevents.ui.people.PersonScreen
@@ -254,7 +255,7 @@ private fun AppScaffold(container: AppContainer, nav: NavHostController, pending
                     onOpenCalendarSync = { nav.navigate(Routes.CALENDAR_SYNC) },
                     onOpenReview = { nav.navigate(Routes.YEAR_REVIEW) },
                     onOpenFamily = { nav.navigate(Routes.family()) },
-                    onOpenPeople = { nav.navigate(Routes.PEOPLE) },
+                    onOpenPeople = { nav.navigate(TopLevel.PEOPLE.route) { launchSingleTop = true } },
                     onOpenGroups = { nav.navigate(Routes.GROUPS) },
                     onOpenPrint = { nav.navigate(Routes.print()) },
                     onOpenGuide = { nav.navigate(Routes.guide()) },
@@ -265,7 +266,7 @@ private fun AppScaffold(container: AppContainer, nav: NavHostController, pending
             composable(Routes.DETAIL, arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
                 val id = entry.arguments?.getLong("id") ?: 0L
                 val vm: DetailViewModel = viewModel(key = "detail-$id", factory = DetailViewModel.Factory(container, id))
-                DetailScreen(vm, onBack = { nav.popBackStack() }, onEdit = { nav.navigate(Routes.editor(id)) }, onEditReminders = { nav.navigate(Routes.eventReminders(id)) }, onGreet = { nav.navigate(Routes.greeting(id)) }, onOpenChecklist = { nav.navigate(Routes.checklist(id)) }, onShare = { nav.navigate(Routes.share(listOf(id))) }, onPrintCard = { nav.navigate(Routes.print(id)) }, onOpenFamily = { nav.navigate(Routes.family(id)) }, onOpenPerson = { nav.navigate(Routes.person(it)) })
+                DetailScreen(vm, onBack = { nav.popBackStack() }, onEdit = { nav.navigate(Routes.editor(id)) }, onEditReminders = { nav.navigate(Routes.eventReminders(id)) }, onGreet = { nav.navigate(Routes.greeting(id)) }, onOpenChecklist = { nav.navigate(Routes.checklist(id)) }, onShare = { nav.navigate(Routes.share(listOf(id))) }, onPrintCard = { nav.navigate(Routes.print(id)) }, onOpenFamily = { nav.navigate(Routes.family(id)) }, onOpenPerson = { nav.navigate(Routes.person(it)) }, ties = viewModel(factory = TiesViewModel.Factory(container)))
             }
             composable(
                 Routes.EDITOR,
@@ -420,13 +421,13 @@ private fun AppScaffold(container: AppContainer, nav: NavHostController, pending
             ) { entry ->
                 val focus = entry.arguments?.getLong("focus")?.takeIf { it >= 0 }
                 val vm: FamilyViewModel = viewModel(key = "family-$focus", factory = FamilyViewModel.Factory(container, focus))
-                FamilyScreen(vm, onBack = { nav.popBackStack() }, onOpenEvent = { nav.navigate(Routes.detail(it)) }, onPrint = { nav.navigate(Routes.print(tree = true)) }, startAdding = entry.arguments?.getBoolean("add") == true)
+                FamilyScreen(vm, viewModel(factory = TiesViewModel.Factory(container)), onBack = { nav.popBackStack() }, onOpenEvent = { nav.navigate(Routes.detail(it)) }, onPrint = { nav.navigate(Routes.print(tree = true)) }, startAdding = entry.arguments?.getBoolean("add") == true)
             }
             composable(Routes.PEOPLE) {
                 val vm: PeopleViewModel = viewModel(factory = PeopleViewModel.Factory(container))
                 PeopleScreen(
                     vm,
-                    onBack = { nav.popBackStack() },
+                    onOpenFamily = { nav.navigate(Routes.family()) },
                     onOpenPerson = { nav.navigate(Routes.person(it)) },
                     onOpenEvent = { nav.navigate(Routes.detail(it)) },
                     onShareDates = { nav.navigate(Routes.share()) },
@@ -445,7 +446,7 @@ private fun AppScaffold(container: AppContainer, nav: NavHostController, pending
                     onAddDate = { nav.navigate(Routes.editor(0L, personId = id)) },
                     onShareDates = { nav.navigate(Routes.share(it)) },
                     onOpenTree = { nav.navigate(Routes.family(it)) },
-                    onAddTie = { nav.navigate(Routes.family(it, add = true)) },
+                    ties = viewModel(factory = TiesViewModel.Factory(container)),
                 )
             }
             composable(Routes.GROUPS) {

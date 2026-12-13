@@ -128,24 +128,6 @@ class FamilyViewModel(private val container: AppContainer, private val initialEv
         query.value = text
     }
 
-    /** Suggestions that follow from the tie just added (parents of the partner's children, ...), shown once to tick which to keep. */
-    private val _proposal = MutableStateFlow<List<LinkSuggestion>>(emptyList())
-    val proposal: StateFlow<List<LinkSuggestion>> = _proposal
-
-    fun addLink(link: PersonLink) {
-        val s = state.value
-        viewModelScope.launch {
-            container.family.add(link)
-            val dismissed = dismissedOf(s.settings)
-            val after = FamilyGraph.build(s.events, s.links + link.normalized())
-            _proposal.value = withContext(Dispatchers.Default) { LinkSuggester.newlyPossible(s.graph, after, s.events, dismissed) }
-        }
-    }
-
-    fun closeProposal() {
-        _proposal.value = emptyList()
-    }
-
     /** Saves the ticked suggestions as ties. */
     fun applySuggestions(chosen: List<LinkSuggestion>) {
         if (chosen.isEmpty()) return
@@ -162,17 +144,9 @@ class FamilyViewModel(private val container: AppContainer, private val initialEv
 
     private fun dismissedOf(settings: AppSettings): Set<String> = settings.dismissedLinkSuggestions.split(",").filter { it.isNotBlank() }.toSet()
 
-    /** Everyone a written tie ("אמא של דנה") can name. */
-    fun linkCandidates(except: Set<Long>): List<LinkCandidate> = candidates(except).map { LinkCandidate(it.id, it.personName?.takeIf { n -> n.isNotBlank() } ?: it.title) }
-
     fun removeLink(link: PersonLink) {
         viewModelScope.launch { container.family.remove(link) }
     }
-
-    /** People events a new tie can point at (everyone who stands for a person, except the person themselves). */
-    fun candidates(except: Set<Long>): List<SpecialEvent> = state.value.events.filter { it.type in FamilyGraph.PERSON_TYPES && it.id !in except }
-
-    fun weddings(): List<SpecialEvent> = state.value.events.filter { it.type == EventType.ANNIVERSARY }
 
     class Factory(private val container: AppContainer, private val eventId: Long?) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")

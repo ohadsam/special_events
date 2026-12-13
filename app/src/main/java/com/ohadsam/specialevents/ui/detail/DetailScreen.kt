@@ -1,5 +1,8 @@
 package com.ohadsam.specialevents.ui.detail
 
+import com.ohadsam.specialevents.ui.family.tieText
+import com.ohadsam.specialevents.ui.family.TiesViewModel
+import com.ohadsam.specialevents.ui.family.TiesHost
 import com.ohadsam.specialevents.domain.EventType
 import com.ohadsam.specialevents.domain.family.FamilyGraph
 import com.ohadsam.specialevents.ui.common.AppIcons
@@ -77,10 +80,12 @@ import com.ohadsam.specialevents.ui.upcoming.milestoneLabel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun DetailScreen(viewModel: DetailViewModel, onBack: () -> Unit, onEdit: () -> Unit, onEditReminders: () -> Unit, onGreet: () -> Unit, onOpenChecklist: () -> Unit, onShare: () -> Unit, onPrintCard: () -> Unit, onOpenFamily: () -> Unit, onOpenPerson: (Long) -> Unit) {
+fun DetailScreen(viewModel: DetailViewModel, onBack: () -> Unit, onEdit: () -> Unit, onEditReminders: () -> Unit, onGreet: () -> Unit, onOpenChecklist: () -> Unit, onShare: () -> Unit, onPrintCard: () -> Unit, onOpenFamily: () -> Unit, onOpenPerson: (Long) -> Unit, ties: TiesViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var menuOpen by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var addingTie by remember { mutableStateOf(false) }
+    val tieList by viewModel.ties.collectAsStateWithLifecycle()
     LaunchedEffect(state.deleted) { if (state.deleted) onBack() }
     val event = state.event
     val toggleDescription = stringResource(R.string.detail_reminder_toggle)
@@ -99,6 +104,13 @@ fun DetailScreen(viewModel: DetailViewModel, onBack: () -> Unit, onEdit: () -> U
                         Box {
                             IconButton(onClick = { menuOpen = true }) { Icon(AppIcons.More, contentDescription = stringResource(R.string.action_more)) }
                             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                                if (event.type in FamilyGraph.PERSON_TYPES) {
+                                    event.personId?.takeIf { it > 0 }?.let { personId ->
+                                        DropdownMenuItem(text = { Text(stringResource(R.string.person_open_card)) }, onClick = { menuOpen = false; onOpenPerson(personId) })
+                                    }
+                                    DropdownMenuItem(text = { Text(stringResource(R.string.family_add_relation)) }, onClick = { menuOpen = false; addingTie = true })
+                                    DropdownMenuItem(text = { Text(stringResource(R.string.family_open_tree)) }, onClick = { menuOpen = false; onOpenFamily() })
+                                }
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.detail_menu_print)) },
                                     onClick = {
@@ -183,6 +195,21 @@ fun DetailScreen(viewModel: DetailViewModel, onBack: () -> Unit, onEdit: () -> U
                     }
                 }
             }
+            if (event.type in FamilyGraph.PERSON_TYPES) {
+                Section(stringResource(R.string.detail_family_section)) {
+                    if (tieList.isEmpty()) {
+                        Text(stringResource(R.string.detail_family_none), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    tieList.forEach { Text(tieText(it), style = MaterialTheme.typography.bodyLarge) }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = { addingTie = true }) { Text(stringResource(R.string.family_add_relation)) }
+                        OutlinedButton(onClick = onOpenFamily) { Text(stringResource(R.string.family_open_tree)) }
+                        event.personId?.takeIf { it > 0 }?.let { personId ->
+                            OutlinedButton(onClick = { onOpenPerson(personId) }) { Text(stringResource(R.string.person_open_card)) }
+                        }
+                    }
+                }
+            }
             Section(stringResource(R.string.detail_section_reminders)) {
                 if (state.rules.isEmpty()) Text(stringResource(R.string.detail_reminders_none), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 state.rules.forEach { rule ->
@@ -205,22 +232,13 @@ fun DetailScreen(viewModel: DetailViewModel, onBack: () -> Unit, onEdit: () -> U
                     )
                 }
             }
-            event.personId?.takeIf { it > 0 }?.let { personId ->
-                Section(stringResource(R.string.person_title)) {
-                    OutlinedButton(onClick = { onOpenPerson(personId) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.person_open_card)) }
-                }
-            }
-            if (event.type in FamilyGraph.PERSON_TYPES) {
-                Section(stringResource(R.string.family_title)) {
-                    OutlinedButton(onClick = onOpenFamily, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.family_open_tree)) }
-                }
-            }
             event.notes?.let { Section(stringResource(R.string.detail_section_notes)) { Text(it, style = MaterialTheme.typography.bodyLarge) } }
             Tags(event.tags.map { it.name })
             Tags(state.groups.map { listOfNotNull(it.emoji, it.name).joinToString(" ") })
         }
     }
 
+    TiesHost(ties, event.takeIf { addingTie }, onClose = { addingTie = false })
     if (confirmDelete && event != null) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },

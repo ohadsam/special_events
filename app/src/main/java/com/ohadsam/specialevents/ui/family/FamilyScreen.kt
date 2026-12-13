@@ -104,7 +104,7 @@ private const val PHOTO_PX = 96
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FamilyScreen(viewModel: FamilyViewModel, onBack: () -> Unit, onOpenEvent: (Long) -> Unit, onPrint: () -> Unit, startAdding: Boolean = false) {
+fun FamilyScreen(viewModel: FamilyViewModel, ties: TiesViewModel, onBack: () -> Unit, onOpenEvent: (Long) -> Unit, onPrint: () -> Unit, startAdding: Boolean = false) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var searching by rememberSaveable { mutableStateOf(false) }
@@ -113,7 +113,6 @@ fun FamilyScreen(viewModel: FamilyViewModel, onBack: () -> Unit, onOpenEvent: (L
     var adding by remember { mutableStateOf<SpecialEvent?>(null) }
     var showSuggestions by rememberSaveable { mutableStateOf(false) }
     var autoOpened by rememberSaveable { mutableStateOf(false) }
-    val proposal by viewModel.proposal.collectAsStateWithLifecycle()
     // Opened from a person's card with "add a family tie": the dialog for that person appears at once.
     androidx.compose.runtime.LaunchedEffect(state.loading, startAdding) {
         if (startAdding && !autoOpened && !state.loading) {
@@ -215,29 +214,7 @@ fun FamilyScreen(viewModel: FamilyViewModel, onBack: () -> Unit, onOpenEvent: (L
             onDismiss = { showSuggestions = false },
         )
     }
-    if (proposal.isNotEmpty()) {
-        LinkSuggestionsSheet(
-            titleRes = R.string.family_sug_after_title,
-            suggestions = proposal,
-            onApply = viewModel::applySuggestions,
-            onHide = viewModel::dismissSuggestions,
-            onDismiss = viewModel::closeProposal,
-        )
-    }
-    adding?.let { person ->
-        AddLinkDialog(
-            person = person,
-            linkCandidates = viewModel.linkCandidates(setOf(person.id) + (state.graph.personOfEvent(person.id)?.eventIds.orEmpty())),
-            candidates = viewModel.candidates(setOf(person.id) + (state.graph.personOfEvent(person.id)?.eventIds.orEmpty())),
-            weddings = viewModel.weddings(),
-            onDismiss = { adding = null },
-            onSave = { link ->
-                viewModel.addLink(link)
-                viewModel.focusOn(person.id)
-                adding = null
-            },
-        )
-    }
+    TiesHost(ties, adding, onClose = { adding = null }, onSaved = { viewModel.focusOn(it.id) })
 }
 
 @Composable
@@ -445,89 +422,4 @@ private fun PersonSheet(
             }
         }
     }
-}
-
-/** Picks how [person] is tied to someone else; saved as one [PersonLink]. */
-@Composable
-private fun AddLinkDialog(person: SpecialEvent, linkCandidates: List<LinkCandidate>, candidates: List<SpecialEvent>, weddings: List<SpecialEvent>, onDismiss: () -> Unit, onSave: (PersonLink) -> Unit) {
-    var kind by rememberSaveable { mutableStateOf(0) }
-    var query by rememberSaveable { mutableStateOf("") }
-    var chosen by rememberSaveable { mutableStateOf<Long?>(null) }
-    var wedding by rememberSaveable { mutableStateOf<Long?>(null) }
-    val name = person.personName ?: person.title
-    var sentence by rememberSaveable { mutableStateOf("") }
-    val resolved = remember(sentence, linkCandidates) { LinkText.resolve(sentence, linkCandidates) }
-    val completions = remember(sentence, linkCandidates) { LinkText.completions(sentence, linkCandidates).filter { it.trim() != sentence.trim() } }
-    val shown = candidates.filter { query.isBlank() || (it.personName ?: it.title).contains(query.trim(), ignoreCase = true) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.family_link_title, name)) },
-        text = {
-            Column(Modifier.heightIn(max = 480.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedTextField(
-                    value = sentence,
-                    onValueChange = { sentence = it },
-                    label = { Text(stringResource(R.string.family_text_label)) },
-                    placeholder = { Text(stringResource(R.string.family_text_hint)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                if (resolved != null) {
-                    Text(
-                        stringResource(R.string.family_text_understood, name, resolved.word, resolved.candidate.name),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                } else if (sentence.isNotBlank()) {
-                    if (completions.isEmpty()) Text(stringResource(R.string.family_text_unclear), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    completions.forEach { c ->
-                        Text(c, Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { sentence = c }.padding(vertical = 12.dp), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
-                    }
-                } else {
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        completions.forEach { c -> FilterChip(selected = false, onClick = { sentence = c }, label = { Text(c.trim()) }) }
-                    }
-                }
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(R.string.family_kind_parent, R.string.family_kind_child, R.string.family_kind_spouse, R.string.family_kind_same).forEachIndexed { i, label ->
-                        FilterChip(selected = kind == i, onClick = { kind = i }, label = { Text(stringResource(label)) })
-                    }
-                }
-                OutlinedTextField(query, { query = it }, label = { Text(stringResource(R.string.family_pick_person)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                if (candidates.isEmpty()) Text(stringResource(R.string.family_no_candidates), style = MaterialTheme.typography.bodyMedium)
-                LazyColumn(Modifier.heightIn(max = 220.dp)) {
-                    items(shown, key = { it.id }) { e ->
-                        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { chosen = e.id }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text((com.ohadsam.specialevents.domain.stickers.Stickers.iconText(e.iconKey, "") + " " + (e.personName ?: e.title)).trim(), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = if (chosen == e.id) MaterialTheme.colorScheme.primary else Color.Unspecified, fontWeight = if (chosen == e.id) FontWeight.Bold else FontWeight.Normal)
-                        }
-                    }
-                }
-                if (kind == 2 && weddings.isNotEmpty()) {
-                    Text(stringResource(R.string.family_pick_wedding), style = MaterialTheme.typography.labelLarge)
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(selected = wedding == null, onClick = { wedding = null }, label = { Text(stringResource(R.string.family_no_wedding)) })
-                        weddings.forEach { w -> FilterChip(selected = wedding == w.id, onClick = { wedding = w.id }, label = { Text(w.title) }) }
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(
-                enabled = chosen != null || resolved != null,
-                onClick = {
-                    resolved?.let { onSave(it.linkFor(person.id)); return@TextButton }
-                    val other = chosen ?: return@TextButton
-                    onSave(
-                        when (kind) {
-                            0 -> PersonLink(person.id, other, LinkKind.PARENT)
-                            1 -> PersonLink(other, person.id, LinkKind.PARENT)
-                            2 -> PersonLink(person.id, other, LinkKind.SPOUSE, wedding)
-                            else -> PersonLink(person.id, other, LinkKind.SAME)
-                        },
-                    )
-                },
-            ) { Text(stringResource(R.string.family_save_link)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
-    )
 }

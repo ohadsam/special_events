@@ -1,5 +1,8 @@
 package com.ohadsam.specialevents.ui.people
 
+import com.ohadsam.specialevents.ui.family.tieText
+import com.ohadsam.specialevents.ui.family.TiesViewModel
+import com.ohadsam.specialevents.ui.family.TiesHost
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -70,11 +73,12 @@ fun PersonScreen(
     onAddDate: () -> Unit,
     onShareDates: (List<Long>) -> Unit,
     onOpenTree: (Long) -> Unit,
-    onAddTie: (Long) -> Unit = {},
+    ties: TiesViewModel,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var menu by remember { mutableStateOf(false) }
+    var addingTie by remember { mutableStateOf<SpecialEvent?>(null) }
     var editing by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     var picking by remember { mutableStateOf(false) }
@@ -145,22 +149,20 @@ fun PersonScreen(
                 if (state.ties.isEmpty()) Text(stringResource(R.string.person_no_ties), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 state.ties.forEach { t ->
                     Text(
-                        when (t.kind) {
-                            com.ohadsam.specialevents.domain.family.LinkKind.PARENT -> stringResource(if (t.mineIsFrom) R.string.family_link_parent_of else R.string.family_link_child_of, t.otherName)
-                            else -> stringResource(R.string.family_link_spouse_of, t.otherName)
-                        },
+                        tieText(t),
                         style = MaterialTheme.typography.bodyLarge,
                     )
                 }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     val tieEvent = (card.events.firstOrNull { it.type in com.ohadsam.specialevents.domain.family.FamilyGraph.PERSON_TYPES } ?: card.events.firstOrNull())
-                    Button(onClick = { tieEvent?.let { onAddTie(it.id) } }, enabled = tieEvent != null) { Text(stringResource(R.string.family_add_relation)) }
+                    Button(onClick = { addingTie = tieEvent }, enabled = tieEvent != null) { Text(stringResource(R.string.family_add_relation)) }
                     OutlinedButton(onClick = { tieEvent?.let { onOpenTree(it.id) } }, enabled = tieEvent != null) { Text(stringResource(R.string.person_open_tree)) }
                 }
             }
             card.person.notes?.let { Section(stringResource(R.string.detail_section_notes)) { Text(it, style = MaterialTheme.typography.bodyLarge) } }
         }
     }
+    TiesHost(ties, addingTie, onClose = { addingTie = null })
     if (editing && card != null) {
         PersonEditDialog(
             initial = card.person,

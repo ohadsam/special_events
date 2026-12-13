@@ -185,6 +185,18 @@ object AppIcons {
         }
     }
 
+    val People: ImageVector by lazy {
+        icon("People", autoMirror = false) {
+        path("M8 8A4 4 0 1 0 16 8A4 4 0 1 0 8 8 M4 21C4 16.5 7.5 14 12 14C16.5 14 20 16.5 20 21", stroke = 2f)
+        }
+    }
+
+    val FamilyTree: ImageVector by lazy {
+        icon("FamilyTree", autoMirror = false) {
+        path("M9 3H15V8H9Z M3 16H9V21H3Z M15 16H21V21H15Z M12 8V12 M6 16V12H18V16", stroke = 2f)
+        }
+    }
+
     val Upcoming: ImageVector by lazy {
         icon("Upcoming", autoMirror = false) {
         path("M3 6H21V21H3Z M7 3V8 M17 3V8 M3 11H21 M9 16L11 18 16 13", stroke = 2f)

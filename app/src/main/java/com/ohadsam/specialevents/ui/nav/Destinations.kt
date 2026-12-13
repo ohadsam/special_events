@@ -9,6 +9,7 @@ import com.ohadsam.specialevents.ui.common.AppIcons
 enum class TopLevel(val route: String, @StringRes val label: Int, val icon: ImageVector) {
     UPCOMING("upcoming", R.string.tab_upcoming, AppIcons.Upcoming),
     CALENDAR("calendar", R.string.tab_calendar, AppIcons.Calendar),
+    PEOPLE("people", R.string.tab_people, AppIcons.People),
     SETTINGS("settings", R.string.tab_settings, AppIcons.Settings),
 }
 

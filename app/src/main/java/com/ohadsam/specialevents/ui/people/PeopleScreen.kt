@@ -53,7 +53,7 @@ import com.ohadsam.specialevents.ui.upcoming.countdownText
 /** All person cards, as combined cards or as a flat list of their dates; with search and a button to add a card. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PeopleScreen(viewModel: PeopleViewModel, onBack: () -> Unit, onOpenPerson: (Long) -> Unit, onOpenEvent: (Long) -> Unit, onShareDates: () -> Unit, onImportOther: (android.net.Uri) -> Unit) {
+fun PeopleScreen(viewModel: PeopleViewModel, onOpenFamily: () -> Unit, onOpenPerson: (Long) -> Unit, onOpenEvent: (Long) -> Unit, onShareDates: () -> Unit, onImportOther: (android.net.Uri) -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var creating by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
@@ -66,8 +66,8 @@ fun PeopleScreen(viewModel: PeopleViewModel, onBack: () -> Unit, onOpenPerson: (
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.people_title)) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(AppIcons.Back, contentDescription = stringResource(R.string.action_back)) } },
                 actions = {
+                    IconButton(onClick = onOpenFamily) { Icon(AppIcons.FamilyTree, contentDescription = stringResource(R.string.family_title)) }
                     HelpButton(HelpTopic.PEOPLE)
                     Box {
                         IconButton(onClick = { menu = true }) { Icon(AppIcons.Export, contentDescription = stringResource(R.string.people_export_all)) }
@@ -97,6 +97,7 @@ fun PeopleScreen(viewModel: PeopleViewModel, onBack: () -> Unit, onOpenPerson: (
                 state.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                 state.total == 0 -> Empty()
                 else -> {
+                    FamilyTreeCard(onOpenFamily)
                     OutlinedTextField(
                         value = state.query,
                         onValueChange = viewModel::setQuery,
@@ -203,4 +204,19 @@ private fun PeopleLightPreview() {
 @Composable
 private fun PeopleDarkPreview() {
     SpecialEventsTheme(darkTheme = true) { Column { Empty(); CardItem(CardRow(PersonCard(Person(name = "דנה לוי"), emptyList()), null), onClick = {}) } }
+}
+
+/** The family tree, offered right on the people list so nobody has to know it lives in the settings. */
+@Composable
+private fun FamilyTreeCard(onOpen: () -> Unit) {
+    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onOpen)) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Icon(AppIcons.FamilyTree, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.family_title), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.people_tree_card_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Icon(AppIcons.ChevronEnd, contentDescription = null)
+        }
+    }
 }

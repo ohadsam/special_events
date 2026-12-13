@@ -23,7 +23,7 @@ class SmokeTest {
 
     @Test
     fun bottomNavigationShowsAllTabs() {
-        listOf(R.string.tab_upcoming, R.string.tab_calendar, R.string.tab_settings).forEach {
+        listOf(R.string.tab_upcoming, R.string.tab_calendar, R.string.tab_people, R.string.tab_settings).forEach {
             rule.onAllNodesWithText(text(it)).onFirst().assertExists()
         }
     }

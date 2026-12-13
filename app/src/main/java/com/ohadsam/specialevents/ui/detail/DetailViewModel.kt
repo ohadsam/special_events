@@ -1,5 +1,8 @@
 package com.ohadsam.specialevents.ui.detail
 
+import com.ohadsam.specialevents.domain.family.Ties
+import com.ohadsam.specialevents.domain.family.Tie
+import com.ohadsam.specialevents.domain.family.FamilyGraph
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -63,6 +66,13 @@ class DetailViewModel(private val container: AppContainer, private val eventId: 
             )
         }
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), DetailState())
+
+    /** The family ties of this event's person, shown on the card so they are one tap away from adding more. */
+    val ties: StateFlow<List<Tie>> = combine(container.events.allEvents, container.family.links) { events, links ->
+        val live = events.filter { !it.archived }
+        val mine = FamilyGraph.build(live, links).personOfEvent(eventId)?.eventIds ?: setOf(eventId)
+        Ties.of(mine, events, links)
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
     fun delete() {
         viewModelScope.launch {
