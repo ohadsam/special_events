@@ -18,6 +18,8 @@ object UpdateMath {
     const val RELEASE_PAGE = "https://github.com/ohadsam/special_events/releases/tag/latest"
     const val VERSION_URL = "https://github.com/ohadsam/special_events/releases/download/latest/version.json"
     const val DEFAULT_APK_URL = "https://github.com/ohadsam/special_events/releases/download/latest/SpecialEvents.apk"
+    // Release downloads redirect to storage URLs carrying long signed query strings (well over 400 characters).
+    const val MAX_URL_CHARS = 2048
     const val MAX_MANIFEST_BYTES = 16 * 1024
     const val MAX_APK_BYTES = 150L * 1024 * 1024
 
@@ -27,7 +29,7 @@ object UpdateMath {
 
     /** HTTPS only, no credentials in the URL, host is github.com or *.githubusercontent.com (redirects of release downloads). */
     fun validUrl(url: String): Boolean {
-        if (url.length > 400 || !url.startsWith("https://")) return false
+        if (url.length > MAX_URL_CHARS || !url.startsWith("https://")) return false
         val rest = url.removePrefix("https://")
         val host = rest.substringBefore('/').substringBefore('?')
         if (host.isEmpty() || '@' in host || ':' in host || ' ' in host) return false

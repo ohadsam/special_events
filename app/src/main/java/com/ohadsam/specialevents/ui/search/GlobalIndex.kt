@@ -48,6 +48,22 @@ object GlobalIndex {
         Setting(R.string.settings_import_contacts, R.string.settings_import_contacts_desc, "route:import_contacts"),
         Setting(R.string.settings_logs, R.string.settings_logs_desc, "route:logs"),
         Setting(R.string.settings_reset_all, R.string.settings_reset_all_desc, "section:general"),
+        // The section headers themselves, so "security" or "backup" finds the section even when no single row has that word.
+        Setting(R.string.settings_section_appearance, null, "section:appearance"),
+        Setting(R.string.settings_section_calendar, null, "section:calendar"),
+        Setting(R.string.settings_section_date_rules, null, "section:date_rules"),
+        Setting(R.string.settings_section_reminders, null, "section:reminders"),
+        Setting(R.string.settings_section_greetings, null, "section:greetings"),
+        Setting(R.string.settings_section_security, R.string.settings_privacy_note, "section:security"),
+        Setting(R.string.settings_section_backup, null, "section:backup"),
+        Setting(R.string.settings_section_general, null, "section:general"),
+        Setting(R.string.update_check, R.string.updates_hint, "section:updates"),
+        Setting(R.string.settings_times_places, R.string.settings_times_places_desc, "section:reminders"),
+        Setting(R.string.settings_daily_summary_hour, null, "section:reminders"),
+        Setting(R.string.settings_sender_name, R.string.settings_sender_name_desc, "section:greetings"),
+        Setting(R.string.settings_app_lock_timeout, null, "section:security"),
+        Setting(R.string.settings_whats_new, null, "section:general"),
+        Setting(R.string.settings_about, null, "section:general"),
     )
 
     fun build(context: Context, customTemplates: List<GreetingTemplate>): List<GlobalEntry> {
