@@ -70,7 +70,7 @@ class DetailViewModel(private val container: AppContainer, private val eventId: 
     /** The family ties of this event's person, shown on the card so they are one tap away from adding more. */
     val ties: StateFlow<List<Tie>> = combine(container.events.allEvents, container.family.links) { events, links ->
         val live = events.filter { !it.archived }
-        val mine = FamilyGraph.build(live, links).personOfEvent(eventId)?.eventIds ?: setOf(eventId)
+        val mine = FamilyGraph.build(live, links).personOfEvent(eventId)?.eventIds?.toSet() ?: setOf(eventId)
         Ties.of(mine, events, links)
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
