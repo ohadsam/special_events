@@ -1,5 +1,6 @@
 package com.ohadsam.specialevents.ui.print
 
+import com.ohadsam.specialevents.ui.common.iconText
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -242,7 +243,7 @@ class PrintViewModel(private val container: AppContainer, private val initialEve
         val footer = if (s.includeDates && item != null) "${gregorianLong(item.date)} · ${item.hebrew.format()}" else null
         val accent = event.colorArgb?.let { "#%06X".format(it and 0xFFFFFF) } ?: s.style.accent
         val page = CardPage(
-            emoji = event.iconKey ?: event.type.defaultEmoji(),
+            emoji = event.iconText(),
             headline = headline,
             message = message,
             footer = footer,
@@ -280,7 +281,7 @@ class PrintViewModel(private val container: AppContainer, private val initialEve
         val people = graph.people.values.sortedBy { it.name }.map { p ->
             val own = p.eventIds.mapNotNull { byId[it] }
             val dates = own.mapNotNull { e ->
-                EventTimeline.forEvent(e, today, 1, settings.dateRules).firstOrNull()?.let { "${e.iconKey ?: e.type.defaultEmoji()} ${e.title} · ${gregorianLong(it.date)} · ${it.hebrew.format()}" }
+                EventTimeline.forEvent(e, today, 1, settings.dateRules).firstOrNull()?.let { "${e.iconText()} ${e.title} · ${gregorianLong(it.date)} · ${it.hebrew.format()}" }
             }
             YearbookPerson(p.name, own.firstNotNullOfOrNull { it.photoUri }?.let { PrintOutput.photoDataUri(it) }, FamilyText.lines(context, p, today, settings.calendarMode, compact = false), dates)
         }
@@ -314,7 +315,7 @@ class PrintViewModel(private val container: AppContainer, private val initialEve
         val labels = MonthLabels(
             weekdays = { sundayFirst -> weekdayLetters(sundayFirst) },
             mark = { markText(context, it) },
-            entry = { item -> (item.event.iconKey ?: item.event.type.defaultEmoji()) + " " + item.event.title + (item.number?.let { " ($it)" } ?: "") },
+            entry = { item -> item.event.iconText() + " " + item.event.title + (item.number?.let { " ($it)" } ?: "") },
             parsha = { date -> Parsha.ofShabbat(date, settings.inIsrael)?.let { context.getString(R.string.calendar_parsha, ParshaNames.label(it)) } },
         )
         val title = if (mode == CalendarMode.HEBREW) hebrewMonthYear(HebrewCalendar.fromLocalDate(first)) else gregorianMonthYear(first)
@@ -383,7 +384,7 @@ class PrintViewModel(private val container: AppContainer, private val initialEve
         val labels = YearLabels(
             monthTitle = { month -> java.time.Month.of(month).getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.getDefault()) },
             weekdays = { sundayFirst -> weekdayLetters(sundayFirst) },
-            entry = { item -> (item.event.iconKey ?: item.event.type.defaultEmoji()) + " " + item.event.title },
+            entry = { item -> item.event.iconText() + " " + item.event.title },
         )
         val title = context.getString(R.string.print_year_title, s.year)
         val subtitle = if (settings.calendarMode == CalendarMode.GREGORIAN) null else HebrewCalendar.yearLabel(HebrewCalendar.fromLocalDate(LocalDate.of(s.year, 7, 1)).year)

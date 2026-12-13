@@ -1,5 +1,6 @@
 package com.ohadsam.specialevents.reminders
 
+import com.ohadsam.specialevents.ui.common.iconText
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -78,7 +79,7 @@ class NotificationHelper(private val context: Context) {
         }
         val milestone = item.milestone?.gift?.let { " · " + context.getString(it.labelRes()) }.orEmpty()
         val dates = dateLabel(item.date, item.hebrew, mode)
-        val emoji = event.iconKey ?: event.type.defaultEmoji()
+        val emoji = event.iconText()
         if (plan.rule.channel != Channel.NOTIFICATION) {
             // A "time to greet" prompt: tapping it opens the greeting screen for that day.
             val title = context.getString(R.string.notif_greet_title, emoji, event.personName ?: event.title)

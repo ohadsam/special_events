@@ -1,5 +1,6 @@
 package com.ohadsam.specialevents.widget
 
+import com.ohadsam.specialevents.ui.common.iconText
 import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.os.Bundle
@@ -65,7 +66,7 @@ class EventWidgetConfigActivity : ComponentActivity() {
                                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    Text(event.iconKey ?: event.type.defaultEmoji(), style = MaterialTheme.typography.titleLarge)
+                                    Text(event.iconText(), style = MaterialTheme.typography.titleLarge)
                                     Text(event.title, style = MaterialTheme.typography.bodyLarge)
                                 }
                             }

@@ -1,5 +1,6 @@
 package com.ohadsam.specialevents.ui.people
 
+import com.ohadsam.specialevents.ui.common.iconText
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -61,7 +62,7 @@ fun GroupedEventRows(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Checkbox(checked = e.id in selected, onCheckedChange = null)
-                Text((e.iconKey ?: e.type.defaultEmoji()) + " " + e.title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                Text(e.iconText() + " " + e.title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                 trailing(e)
             }
         }

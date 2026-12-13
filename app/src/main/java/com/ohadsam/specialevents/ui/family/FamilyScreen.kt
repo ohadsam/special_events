@@ -264,7 +264,7 @@ private fun EmptyTree(unlinked: List<SpecialEvent>, pending: SpecialEvent?, onPi
             item { Text(stringResource(R.string.family_unlinked_title), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 12.dp)) }
             items(unlinked, key = { it.id }) { e ->
                 Text(
-                    (e.iconKey ?: "") + " " + (e.personName ?: e.title),
+                    com.ohadsam.specialevents.domain.stickers.Stickers.iconText(e.iconKey, "") + " " + (e.personName ?: e.title),
                     Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onPick(e) }.padding(vertical = 12.dp),
                     style = MaterialTheme.typography.bodyLarge,
                 )
@@ -498,7 +498,7 @@ private fun AddLinkDialog(person: SpecialEvent, linkCandidates: List<LinkCandida
                 LazyColumn(Modifier.heightIn(max = 220.dp)) {
                     items(shown, key = { it.id }) { e ->
                         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { chosen = e.id }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(((e.iconKey ?: "") + " " + (e.personName ?: e.title)).trim(), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = if (chosen == e.id) MaterialTheme.colorScheme.primary else Color.Unspecified, fontWeight = if (chosen == e.id) FontWeight.Bold else FontWeight.Normal)
+                            Text((com.ohadsam.specialevents.domain.stickers.Stickers.iconText(e.iconKey, "") + " " + (e.personName ?: e.title)).trim(), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = if (chosen == e.id) MaterialTheme.colorScheme.primary else Color.Unspecified, fontWeight = if (chosen == e.id) FontWeight.Bold else FontWeight.Normal)
                         }
                     }
                 }

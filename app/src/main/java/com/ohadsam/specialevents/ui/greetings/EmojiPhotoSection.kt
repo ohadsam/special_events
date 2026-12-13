@@ -1,5 +1,10 @@
 package com.ohadsam.specialevents.ui.greetings
 
+import com.ohadsam.specialevents.ui.stickers.StickerShare
+import com.ohadsam.specialevents.ui.stickers.StickerPickerSheet
+import com.ohadsam.specialevents.ui.stickers.StickerImage
+import com.ohadsam.specialevents.domain.stickers.Stickers
+import androidx.compose.ui.platform.LocalContext
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -34,7 +39,10 @@ import com.ohadsam.specialevents.R
 @Composable
 fun EmojiPhotoSection(emojis: List<String>, onEmoji: (String) -> Unit, onSendPhoto: (Uri) -> Unit) {
     var photo by rememberSaveable { mutableStateOf<Uri?>(null) }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { if (it != null) photo = it }
+    var stickerId by rememberSaveable { mutableStateOf<String?>(null) }
+    var showStickers by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { if (it != null) { photo = it; stickerId = null } }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.greeting_emoji), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
         Row(Modifier.horizontalScroll(rememberScrollState())) {
@@ -44,14 +52,26 @@ fun EmojiPhotoSection(emojis: List<String>, onEmoji: (String) -> Unit, onSendPho
                 }
             }
         }
+        OutlinedButton(onClick = { showStickers = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.greeting_sticker_pick)) }
         OutlinedButton(onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(if (photo == null) R.string.greeting_photo_pick else R.string.greeting_photo_replace))
         }
         photo?.let { uri ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Stickers.find(stickerId?.let(Stickers::key))?.let { StickerImage(it, Modifier.size(56.dp)) }
                 Button(onClick = { onSendPhoto(uri) }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.greeting_photo_send)) }
-                TextButton(onClick = { photo = null }) { Text(stringResource(R.string.greeting_photo_remove)) }
+                TextButton(onClick = { photo = null; stickerId = null }) { Text(stringResource(R.string.greeting_photo_remove)) }
             }
+        }
+        if (showStickers) {
+            StickerPickerSheet(
+                selectedId = stickerId,
+                onPick = { st ->
+                    StickerShare.uri(context, st)?.let { photo = it; stickerId = st.id }
+                    showStickers = false
+                },
+                onDismiss = { showStickers = false },
+            )
         }
     }
 }

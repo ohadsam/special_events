@@ -13,6 +13,7 @@ import com.ohadsam.specialevents.calendar.SpecialAge
 import com.ohadsam.specialevents.data.prefs.CalendarMode
 import com.ohadsam.specialevents.data.prefs.ThemeMode
 import com.ohadsam.specialevents.domain.EventType
+import com.ohadsam.specialevents.domain.SpecialEvent
 import com.ohadsam.specialevents.domain.TypeFilter
 import com.ohadsam.specialevents.domain.UpcomingGroup
 import com.ohadsam.specialevents.domain.reminders.Channel
@@ -41,6 +42,9 @@ fun EventType.labelRes(): Int = when (this) {
     EventType.FAMILY -> R.string.type_family
     EventType.CUSTOM -> R.string.type_custom
 }
+
+/** The icon as text, for places that cannot show a sticker picture (the sticker's emoji stand-in is used). */
+fun SpecialEvent.iconText(): String = com.ohadsam.specialevents.domain.stickers.Stickers.iconText(iconKey, type.defaultEmoji())
 
 /** Default emoji icon of a type; the user can pick another one per event. */
 fun EventType.defaultEmoji(): String = when (this) {

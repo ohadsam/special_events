@@ -1,5 +1,6 @@
 package com.ohadsam.specialevents.widget
 
+import com.ohadsam.specialevents.ui.common.iconText
 import android.content.Context
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -86,7 +87,7 @@ class UpcomingWidget : GlanceAppWidget() {
             GlanceModifier.fillMaxWidth().padding(vertical = 5.dp).clickable(openApp(context, Routes.detail(event.id))),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(event.iconKey ?: event.type.defaultEmoji(), style = TextStyle(fontSize = 20.sp), modifier = GlanceModifier.padding(end = 8.dp))
+            Text(event.iconText(), style = TextStyle(fontSize = 20.sp), modifier = GlanceModifier.padding(end = 8.dp))
             Column(GlanceModifier.defaultWeight()) {
                 Text(widgetText(context, settings.hideWidgetDetails, event.title), maxLines = 1, style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Medium))
                 Text(listOfNotNull(dateLabel(item.date, item.hebrew, settings.calendarMode), numberLabel(context, item)).joinToString(" · "), maxLines = 1, style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 11.sp))

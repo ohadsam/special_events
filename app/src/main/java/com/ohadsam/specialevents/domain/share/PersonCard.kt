@@ -1,6 +1,7 @@
 package com.ohadsam.specialevents.domain.share
 
 import com.ohadsam.specialevents.calendar.CalendarBasis
+import com.ohadsam.specialevents.domain.stickers.Stickers
 import com.ohadsam.specialevents.calendar.HebrewCalendar
 import com.ohadsam.specialevents.calendar.HebrewDate
 import com.ohadsam.specialevents.domain.EventType
@@ -55,7 +56,7 @@ object PersonCard {
     }
 
     private fun titleLine(e: SpecialEvent, fields: Set<CardField>, labels: CardLabels): String {
-        val emoji = e.iconKey?.let { "$it " }.orEmpty()
+        val emoji = Stickers.iconText(e.iconKey, "").let { if (it.isEmpty()) "" else "$it " }
         return if (CardField.TYPE in fields) "$emoji${labels.type(e.type)} — ${e.title}" else "$emoji${e.title}"
     }
 

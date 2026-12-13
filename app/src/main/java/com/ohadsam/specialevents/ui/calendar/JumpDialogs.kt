@@ -1,5 +1,6 @@
 package com.ohadsam.specialevents.ui.calendar
 
+import com.ohadsam.specialevents.ui.common.iconText
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -60,7 +61,7 @@ fun EventJumpDialog(events: List<SpecialEvent>, onPick: (SpecialEvent) -> Unit, 
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        Text(e.iconKey ?: e.type.defaultEmoji(), style = MaterialTheme.typography.titleLarge)
+                        Text(e.iconText(), style = MaterialTheme.typography.titleLarge)
                         Text(e.title, style = MaterialTheme.typography.bodyLarge)
                     }
                 }

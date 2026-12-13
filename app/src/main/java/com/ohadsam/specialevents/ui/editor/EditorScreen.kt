@@ -1,5 +1,7 @@
 package com.ohadsam.specialevents.ui.editor
 
+import com.ohadsam.specialevents.ui.stickers.StickerPickerSheet
+import com.ohadsam.specialevents.domain.stickers.Stickers
 import com.ohadsam.specialevents.ui.common.AppIcons
 import com.ohadsam.specialevents.ui.help.HelpTopic
 import com.ohadsam.specialevents.ui.help.HelpButton
@@ -391,9 +393,11 @@ private fun MoreOptions(state: EditorState, vm: EditorViewModel) {
             minLines = 2,
             modifier = Modifier.fillMaxWidth(),
         )
+        var showStickers by rememberSaveable { mutableStateOf(false) }
         Text(stringResource(R.string.editor_icon), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             FilterChip(selected = state.chosenEmoji == null, onClick = { vm.setEmoji(null) }, label = { Text(stringResource(R.string.editor_icon_auto, state.emoji)) })
+            FilterChip(selected = Stickers.isKey(state.chosenEmoji), onClick = { showStickers = true }, label = { Text(stringResource(R.string.editor_icon_stickers)) })
             state.emojiOptions.forEach { e ->
                 Box(
                     Modifier.size(48.dp).clip(CircleShape)
@@ -402,6 +406,14 @@ private fun MoreOptions(state: EditorState, vm: EditorViewModel) {
                     contentAlignment = Alignment.Center,
                 ) { Text(e, fontSize = 24.sp) }
             }
+        }
+        if (showStickers) {
+            StickerPickerSheet(
+                selectedId = Stickers.find(state.chosenEmoji)?.id,
+                onPick = { vm.setEmoji(Stickers.key(it.id)); showStickers = false },
+                onDismiss = { showStickers = false },
+                onClear = { vm.setEmoji(null); showStickers = false },
+            )
         }
         Text(stringResource(R.string.editor_color), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

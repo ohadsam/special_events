@@ -1,5 +1,6 @@
 package com.ohadsam.specialevents.widget
 
+import com.ohadsam.specialevents.ui.common.iconText
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
@@ -92,7 +93,7 @@ class EventWidget : GlanceAppWidget() {
                     val next = EventTimeline.forEvent(event, LocalDate.now(), 1, settings.dateRules).firstOrNull()
                     val mine = Checklist.ordered(items.filter { it.eventId == event.id })
                     Row(GlanceModifier.fillMaxWidth().clickable(openApp(context, Routes.detail(event.id))), verticalAlignment = Alignment.CenterVertically) {
-                        Text(event.iconKey ?: event.type.defaultEmoji(), style = TextStyle(fontSize = 22.sp), modifier = GlanceModifier.padding(end = 8.dp))
+                        Text(event.iconText(), style = TextStyle(fontSize = 22.sp), modifier = GlanceModifier.padding(end = 8.dp))
                         Column(GlanceModifier.defaultWeight()) {
                             Text(widgetText(context, settings.hideWidgetDetails, event.title), maxLines = 1, style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Bold))
                             if (next != null) {

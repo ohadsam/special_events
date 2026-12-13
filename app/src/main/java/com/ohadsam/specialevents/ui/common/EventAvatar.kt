@@ -23,6 +23,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import com.ohadsam.specialevents.contacts.PhotoStore
+import com.ohadsam.specialevents.domain.stickers.Stickers
+import com.ohadsam.specialevents.ui.stickers.StickerImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -36,14 +38,18 @@ fun EventAvatar(photoUri: String?, emoji: String, color: Color, size: Dp, emojiS
     val bitmap by produceState<ImageBitmap?>(initialValue = null, photoUri, px) {
         value = photoUri?.let { withContext(Dispatchers.IO) { PhotoStore.thumb(it, px)?.asImageBitmap() } }
     }
+    val sticker = Stickers.find(emoji)
     Box(Modifier.size(size).clip(CircleShape).background(color), contentAlignment = Alignment.Center) {
         val image = bitmap
         if (image != null) {
             Image(image, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(size))
         } else if (badge != null) {
             Image(painterResource(badge), contentDescription = null, modifier = Modifier.size(size))
+        } else if (sticker != null) {
+            // A sticker is a picture, not a glyph: it sits inside the colour disc with a little air around it.
+            StickerImage(sticker, Modifier.size(size * 0.82f), described = false)
         } else {
-            Text(emoji, fontSize = emojiSize)
+            Text(Stickers.iconText(emoji, "✨"), fontSize = emojiSize)
         }
     }
 }

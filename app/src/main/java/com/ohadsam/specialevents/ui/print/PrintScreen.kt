@@ -1,5 +1,6 @@
 package com.ohadsam.specialevents.ui.print
 
+import com.ohadsam.specialevents.ui.common.iconText
 import android.content.Intent
 import android.webkit.WebView
 import androidx.compose.foundation.background
@@ -216,7 +217,7 @@ fun PrintScreen(viewModel: PrintViewModel, onBack: () -> Unit) {
 
     if (pickEvent) {
         EventPickerDialog(
-            events = state.events.map { it.id to ((it.iconKey ?: it.type.defaultEmoji()) + " " + it.title) },
+            events = state.events.map { it.id to (it.iconText() + " " + it.title) },
             onPick = {
                 pickEvent = false
                 viewModel.setCardEvent(it)
@@ -230,7 +231,7 @@ fun PrintScreen(viewModel: PrintViewModel, onBack: () -> Unit) {
 @Composable
 private fun CardOptions(state: PrintState, vm: PrintViewModel, onPickEvent: () -> Unit) {
     val event = state.events.firstOrNull { it.id == state.cardEventId }
-    OutlinedButton(onClick = onPickEvent, modifier = Modifier.fillMaxWidth()) { Text(event?.let { (it.iconKey ?: it.type.defaultEmoji()) + " " + it.title } ?: stringResource(R.string.print_pick_event)) }
+    OutlinedButton(onClick = onPickEvent, modifier = Modifier.fillMaxWidth()) { Text(event?.let { it.iconText() + " " + it.title } ?: stringResource(R.string.print_pick_event)) }
     OutlinedTextField(state.headline, vm::setHeadline, label = { Text(stringResource(R.string.print_headline)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
     Text(stringResource(R.string.print_message_template), style = MaterialTheme.typography.labelLarge)
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

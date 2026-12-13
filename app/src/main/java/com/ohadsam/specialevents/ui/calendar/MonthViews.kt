@@ -1,5 +1,6 @@
 package com.ohadsam.specialevents.ui.calendar
 
+import com.ohadsam.specialevents.ui.common.iconText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -114,7 +115,7 @@ private fun DayCell(cell: GridCell, state: CalendarState, modifier: Modifier, on
         }
         if (items.isNotEmpty()) {
             Row {
-                items.take(MAX_EMOJI_IN_CELL).forEach { Text(it.event.iconKey ?: it.event.type.defaultEmoji(), fontSize = 12.sp) }
+                items.take(MAX_EMOJI_IN_CELL).forEach { Text(it.event.iconText(), fontSize = 12.sp) }
                 if (items.size > MAX_EMOJI_IN_CELL) Text("+${items.size - MAX_EMOJI_IN_CELL}", fontSize = 10.sp)
             }
         }
